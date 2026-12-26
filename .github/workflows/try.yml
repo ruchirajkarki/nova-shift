@@ -18,7 +18,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: game
@@ -115,20 +115,17 @@ jobs:
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/;0,/^architectures\/x86_64=false/s//architectures\/x86_64=true/' export_presets.cfg
           ~/godot/godot --headless --export-release Android build/emulator.apk
+          sed -i 's/^enabled=PackedStringArray.*/enabled=PackedStringArray()/' project.godot
+          rm -r android/build/src/main/java/novashift
+          ~/godot/godot --headless --export-release Android build/plain.apk
           ls -la build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apks
-          path: game/build/*.apk
-          compression-level: 0
-          retention-days: 3
       - name: On an emulator
-        timeout-minutes: 12
+        timeout-minutes: 14
         working-directory: .
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
+          PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           image="system-images;android-34;google_apis;x86_64"
           sdkmanager --install emulator platform-tools "$image" < /dev/null | tail -3
           echo no | avdmanager create avd -n phone -k "$image" -d pixel_5
@@ -136,18 +133,23 @@ jobs:
           emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > shots/emulator.log 2>&1 &
           timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
           app=np.info.ruchirajkarki.novashift
-          adb install game/build/emulator.apk
-          for i in 1 2 3; do adb shell am force-stop $app; sleep 2; adb shell am start -W -n $app/com.godot.game.GodotAppLauncher | grep -E "Time|State"; sleep 4; done
-          adb logcat -c; adb shell am force-stop $app; sleep 1
+          for f in game/build/*.apk; do echo "::notice title=size::$(basename $f) $(stat -c %s $f)"; done
+          echo "::notice title=inside::$(unzip -v game/build/nova-shift.apk | awk '$8 ~ /dex$/ {d+=$3} $8 ~ /^lib/ {l+=$3} $8 ~ /^assets/ {a+=$3} $8 ~ /^res/ {r+=$3} END {print "dex " d ", lib " l ", assets " a ", res " r}')"
+          echo "::notice title=may::$(aapt2 dump permissions game/build/nova-shift.apk | tr '\n' ' ')"
+          for v in plain emulator plain emulator; do
+            adb install -r game/build/$v.apk > /dev/null
+            t=""
+            for i in 1 2 3 4; do
+              adb shell am force-stop $app; sleep 1.5
+              t="$t $(adb shell am start -W -n $app/com.godot.game.GodotAppLauncher | awk '/TotalTime/ {print $2}')"; sleep 3
+            done
+            echo "::notice title=start $v::$t ms, $(adb shell dumpsys meminfo $app | awk '/TOTAL PSS/ {print $3}') KB"
+          done
+          adb shell am force-stop $app; adb logcat -c
           adb shell am start -n $app/com.godot.game.GodotAppLauncher
-          for i in $(seq 10 45); do sleep 1.6; adb exec-out screencap -p > shots/$i.png; done
-          adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumed" | head
-          adb shell input keyevent BACK; sleep 3; adb exec-out screencap -p > shots/50.png
-          adb shell input tap 1000 180; sleep 4; adb exec-out screencap -p > shots/51.png
-          adb logcat -d | grep -iE "godot|NovaAds|AndroidRuntime|TRY|Ads" | tail -200 > shots/log.txt; tail -60 shots/log.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: shots
-          retention-days: 3
+          for i in $(seq 1 40); do sleep 3
+            adb logcat -d | grep -q "TRY ended" && break
+            adb logcat -d | grep -q "The ad is up" && [ $i -gt 14 ] && adb shell input keyevent BACK
+          done
+          adb logcat -d | grep -E "TRY|NovaAds|FATAL|AndroidRuntime" | cut -c1-300 | tail -9 | while read -r l; do echo "::notice title=log::$l"; done
+          adb logcat -d | grep "TRY ended"
