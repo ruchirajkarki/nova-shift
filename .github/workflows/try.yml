@@ -129,7 +129,7 @@ jobs:
           adb shell settings put system font_scale 1.3; out="$out | letters $(alive) $(again)"; was=$(adb shell pidof $app)
           adb shell cmd uimode night yes; out="$out | night $(alive) $(again)"; was=$(adb shell pidof $app)
           adb shell settings put secure font_weight_adjustment 300; out="$out | bold $(alive) $(again)"; was=$(adb shell pidof $app)
-          adb shell settings put secure theme_customization_overlay_packages '\'{"android.theme.customization.system_palette":"FF0000","android.theme.customization.accent_color":"FF0000"}\''; out="$out | colours $(alive) $(again)"; was=$(adb shell pidof $app)
+          adb shell "settings put secure theme_customization_overlay_packages '{\"android.theme.customization.system_palette\":\"FF0000\",\"android.theme.customization.accent_color\":\"FF0000\"}'"; out="$out | colours $(alive) $(again)"; was=$(adb shell pidof $app)
           adb shell wm size 1080x2000; out="$out | size $(alive) $(again)"; was=$(adb shell pidof $app)
           echo "::notice title=changes::$out"
           n=0; out=""

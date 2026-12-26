@@ -10,7 +10,7 @@ diff -ru a/src/main/AndroidManifest.xml b/src/main/AndroidManifest.xml
              android:screenOrientation="landscape"
              android:windowSoftInputMode="adjustResize"
 -            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
-+            android:configChanges="mcc|mnc|fontScale|fontWeightAdjustment|colorMode|touchscreen|grammaticalGender|layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
++            android:configChanges="assetsPaths|mcc|mnc|fontScale|fontWeightAdjustment|colorMode|touchscreen|grammaticalGender|layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
              android:resizeableActivity="false"
              tools:ignore="UnusedAttribute" />
          <activity-alias
