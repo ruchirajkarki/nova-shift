@@ -93,6 +93,10 @@ jobs:
           echo "${GODOT/-/.}" > android/.build_version
           mkdir -p android/build/src/main/java/novashift
           cp addons/nova_ads/NovaAds.java android/build/src/main/java/novashift
+          # Google's kit brings far more code than one ad needs: leave out what nobody calls.
+          cp addons/nova_ads/keep.pro android/build
+          sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
+          grep -q "minifyEnabled true" android/build/build.gradle
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.
