@@ -82,6 +82,10 @@ jobs:
           echo "${GODOT/-/.}" > android/.build_version
           mkdir -p android/build/src/main/java/flatborn
           cp addons/nova_ads/NovaAds.java android/build/src/main/java/flatborn
+          # Without these, a change of the letter size, the SIM card or the like, while the game is open,
+          # has Android start its window again, and Godot can only answer that by ending the game.
+          sed -i 's/android:configChanges="/&mcc|mnc|fontScale|fontWeightAdjustment|colorMode|touchscreen|grammaticalGender|/' android/build/src/main/AndroidManifest.xml
+          grep -q 'fontScale|' android/build/src/main/AndroidManifest.xml
           # Google's kit brings far more code than one ad needs: leave out what nobody calls.
           cp addons/nova_ads/keep.pro android/build
           sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
@@ -116,16 +120,22 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
-          out=""; d=0
-          for i in $(seq 1 22); do
+          echo "::notice title=flags::$(grep -A40 'name="configChanges"' "$ANDROID_HOME/platforms/android-36/data/res/values/attrs_manifest.xml" | grep -oE 'flag name="[a-zA-Z]+" value="[0-9a-fx]+"' | tr '\n' ' ')"
+          adb install -r game/build/emulator.apk > /dev/null
+          again() { adb logcat -b all -d | grep -E "wm_relaunch|am_relaunch" | grep $app | cut -c20-240 | tr '\r\n' '  '; }
+          alive() { sleep 6; if [ "$(adb shell pidof $app)" = "$was" ]; then echo "alive"; else echo "DEAD"; fi; }
+          adb logcat -b all -c || true
+          adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 12; was=$(adb shell pidof $app); out="started $was"
+          adb shell settings put system font_scale 1.3; out="$out | letters $(alive) $(again)"
+          adb shell cmd uimode night yes; out="$out | night $(alive) $(again)"
+          adb shell settings put secure font_weight_adjustment 300; out="$out | bold $(alive) $(again)"
+          adb shell settings put secure theme_customization_overlay_packages '\'{"android.theme.customization.system_palette":"FF0000","android.theme.customization.accent_color":"FF0000"}\''; out="$out | colours $(alive) $(again)"
+          adb shell wm size 1080x2000; out="$out | size $(alive) $(again)"
+          echo "::notice title=changes::$out"
+          n=0; out=""
+          for i in $(seq 1 14); do
             adb uninstall $app > /dev/null 2>&1; adb install game/build/emulator.apk > /dev/null; adb logcat -b all -c || true
             adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 8
-            if [ "$(adb shell pidof $app | wc -w)" = 1 ]; then out="$out +"; else
-              d=$((d+1)); out="$out DEAD"; adb logcat -d -b all > dead.txt
-              pid=$(grep -E "am_proc_died|has died" dead.txt | grep $app | grep -oE "pid [0-9]+|\[0,[0-9]+" | grep -oE "[0-9]+$" | head -1)
-              echo "::notice title=dead $d pid $pid::$(grep -E "^[^ ]+ [^ ]+ +$pid " dead.txt | cut -c7-14,32-190 | tail -32 | tr '\r\n' '  ')"
-              echo "::notice title=around $d::$(grep -n -m1 -E "Process $app .* has died" dead.txt | cut -d: -f1 | xargs -I{} sh -c 'head -{} dead.txt | tail -30' | cut -c7-18,20-180 | tr '\r\n' '  ')"
-              [ $d = 3 ] && break
-            fi
+            if [ "$(adb shell pidof $app | wc -w)" = 1 ]; then out="$out +"; else out="$out DEAD $(again)"; fi
           done
           echo "::notice title=turns::$out"
