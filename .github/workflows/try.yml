@@ -126,7 +126,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          for f in game/build/*.apk; do echo "::notice title=size::$(basename $f) $(stat -c %s $f)"; done
+          echo "::notice title=size::$(cd game/build && stat -c '%n %s' *.apk | tr '\n' ' ')"
           echo "::notice title=inside::$(unzip -v game/build/nova-shift.apk | awk '$8 ~ /dex$/ {d+=$3} $8 ~ /^lib/ {l+=$3} $8 ~ /^assets/ {a+=$3} $8 ~ /^res/ {r+=$3} END {print "dex " d ", lib " l ", assets " a ", res " r}')"
           echo "::notice title=may::$(aapt2 dump permissions game/build/nova-shift.apk | tr '\n' ' ')"
           image="system-images;android-34;google_apis;x86_64"
@@ -146,13 +146,14 @@ jobs:
               adb shell am force-stop $app; sleep 1.5
               t="$t $(adb shell am start -W -n $app/com.godot.game.GodotAppLauncher | awk '/TotalTime/ {print $2}')"; sleep 3
             done
-            echo "::notice title=start $v::$t ms, $(adb shell dumpsys meminfo $app | awk '/TOTAL PSS/ {print $3}') KB"
+            all="$all | $v:$t ms, $(adb shell dumpsys meminfo $app | awk '/TOTAL PSS/ {print $3}') KB"
           done
+          echo "::notice title=start::$all"
           adb shell am force-stop $app; adb logcat -c
           adb shell am start -n $app/com.godot.game.GodotAppLauncher
           for i in $(seq 1 40); do sleep 3
             adb logcat -d | grep -q "TRY ended" && break
             adb logcat -d | grep -q "The ad is up" && [ $i -gt 14 ] && adb shell input keyevent BACK
           done
-          adb logcat -d | grep -E "TRY|NovaAds|FATAL|AndroidRuntime" | cut -c1-300 | tail -9 | while read -r l; do echo "::notice title=log::$l"; done
+          adb logcat -d | grep -E "TRY|NovaAds|FATAL|AndroidRuntime" | cut -c32-260 | tail -16 > last.log; echo "::notice title=log::$(tr '\r\n' '  ' < last.log)"
           adb logcat -d | grep "TRY ended"
