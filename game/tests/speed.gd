@@ -54,7 +54,7 @@ func _ready() -> void:
 			while Game.rooms[i].id != id:
 				i += 1
 			main.open_room(i)
-			way = Game.rooms[i].way
+			way = Game.rooms[i].way.duplicate()
 			for n in int(arg.get_slice("@", 1)) if "@" in arg else 0:
 				while main.screen.show_.lost > 0:
 					await get_tree().process_frame

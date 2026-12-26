@@ -111,7 +111,7 @@ func rise(row: float) -> Vector3:
 	if stage().free:
 		return (Vector3.UP * apart.x - back() * (STRIP + apart.y)) * row * open
 	# Under a roof each row needs all of its own height, or the roof before it would hide it.
-	return Vector3(0, maxf(apart.x, room.size.y - 1.7) if is_roofed() else apart.x, -(stage().depth() + apart.y)) * row * open
+	return Vector3(0, maxf(apart.x, room.size.y - 2.7) if is_roofed() else apart.x, -(stage().depth() + apart.y)) * row * open
 
 
 ## Towards who is looking, along the floor.
