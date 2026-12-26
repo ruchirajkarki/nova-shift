@@ -1,4 +1,4 @@
-"""The music of Nova Shift, made from the notes below. Written for this game, no recordings.
+"""The music of Flatborn, made from the notes below. Written for this game, no recordings.
 
 One tune for the whole game, in layers that all run together. A change of dimension only
 changes how much of each you hear: one note on the Line, the melody in the Flat, chords

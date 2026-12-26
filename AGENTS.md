@@ -1,4 +1,4 @@
-# For everyone who works on Nova Shift, people and AI agents
+# For everyone who works on Flatborn, people and AI agents
 
 Read `docs/design.md` before you change how the game plays, and update it in the same change. Sections marked
 **[Decided]** are the owner's word; **[Proposed]** ones need the owner's yes before you build on them.

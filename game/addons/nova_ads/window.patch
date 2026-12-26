@@ -1,0 +1,44 @@
+Android closes a game's window and opens it again when something about the phone changes that the
+game doesn't say it can take: the letter size, the SIM card, the colours of the system. Godot then
+ends the game. This says what a game drawn by itself can take, and starts it again for the rest.
+
+diff -ru a/src/main/AndroidManifest.xml b/src/main/AndroidManifest.xml
+--- a/src/main/AndroidManifest.xml
++++ b/src/main/AndroidManifest.xml
+@@ -38,7 +38,7 @@
+             android:supportsPictureInPicture="true"
+             android:screenOrientation="landscape"
+             android:windowSoftInputMode="adjustResize"
+-            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
++            android:configChanges="assetsPaths|mcc|mnc|fontScale|fontWeightAdjustment|colorMode|touchscreen|grammaticalGender|layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
+             android:resizeableActivity="false"
+             tools:ignore="UnusedAttribute" />
+         <activity-alias
+diff -ru a/src/main/java/com/godot/game/GodotApp.java b/src/main/java/com/godot/game/GodotApp.java
+--- a/src/main/java/com/godot/game/GodotApp.java
++++ b/src/main/java/com/godot/game/GodotApp.java
+@@ -89,8 +89,24 @@
+ 		runOnUiThread(updateWindowAppearance);
+ 	}
+ 
++	// Whether Android closes this window only to open it again.
++	private static boolean again = false;
++
++	@Override
++	public void onDestroy() {
++		again = isChangingConfigurations();
++		super.onDestroy();
++	}
++
+ 	@Override
+ 	public void onGodotForceQuit(Godot instance) {
++		if (again) {
++			// The engine can't start twice in one process, and would leave the player at the phone's start
++			// screen. So the whole app starts again, and the game with it.
++			again = false;
++			onGodotRestartRequested(instance);
++			return;
++		}
+ 		if (!BuildConfig.FLAVOR.equals("instrumented")) {
+ 			// For instrumented builds, we disable force-quitting to allow the instrumented tests to complete
+ 			// successfully, otherwise they fail when the process crashes.
