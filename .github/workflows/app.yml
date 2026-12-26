@@ -37,6 +37,13 @@ jobs:
         with:
           path: ~/godot
           key: godot-${{ env.GODOT }}-android-web-2
+      - name: Keep what the Android project needs, too
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.GODOT }}-${{ hashFiles('game/addons/nova_ads/plugin.gd') }}
       - name: Get Godot from its own releases
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
