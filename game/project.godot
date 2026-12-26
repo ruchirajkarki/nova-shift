@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; Nova Shift: one project for the Android app and a browser version.
+; Flatborn: one project for the Android app and a browser version.
 
 config_version=5
 
 [application]
 
-config/name="Nova Shift"
+config/name="Flatborn"
 config/version="0.1.0"
 config/description="A small light finds one more direction."
 run/main_scene="res://main.tscn"
@@ -18,8 +18,15 @@ config/icon="res://icon.png"
 
 Page="*res://src/page.gd"
 Settings="*res://src/settings.gd"
+Ads="*res://src/ads.gd"
 Game="*res://src/game.gd"
 Sound="*res://src/sound.gd"
+
+[ads]
+
+app="ca-app-pub-3940256099942544~3347511713"
+rewarded="ca-app-pub-3940256099942544/5224354917"
+for_children=true
 
 [debug]
 
@@ -32,6 +39,10 @@ window/size/viewport_height=720
 window/stretch/aspect="expand"
 window/handheld/orientation=6
 window/energy_saving/keep_screen_on=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/nova_ads/plugin.cfg")
 
 [gui]
 

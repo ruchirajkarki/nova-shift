@@ -1,4 +1,4 @@
-"""Makes every sound effect of Nova Shift from nothing but sums: no recordings.
+"""Makes every sound effect of Flatborn from nothing but sums: no recordings.
 
     python3 tools/sounds.py      (from apps/nova-shift; needs numpy and ffmpeg)
 

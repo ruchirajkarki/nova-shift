@@ -2,6 +2,8 @@ node_modules/
 .godot/
 __pycache__/
 build/
+# Godot's Android project, put there by the App workflow.
+game/android/
 .DS_Store
 .env*
 # Keys that sign a release for a store never belong here. Only the test key does.

@@ -163,7 +163,7 @@ for voice in VOICES:
     takes.append((voice, now))
 
 text = [
-    "Nova Shift: everything to record",
+    "Flatborn: everything to record",
     "",
     "%d lines in %d recordings, about %d characters." % (len(lines), len(takes), sum(len(l[2]) for l in lines)),
     "Each recording is one voice. Send the words between the two rulers as they stand, blank lines too:",

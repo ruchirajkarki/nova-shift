@@ -28,8 +28,16 @@ func _tally() -> String:
 	return "%d of %d" % [_part + 1, Game.guide.size()]
 
 
-## Nothing here counts.
+## Nothing here counts, or costs anything.
 func _record() -> void:
+	pass
+
+
+func _hint_price() -> int:
+	return 0
+
+
+func _pay_hint() -> void:
 	pass
 
 

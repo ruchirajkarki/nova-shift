@@ -143,6 +143,10 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 		say.call()))
 	all.add_child(note)
 	say.call()
+	if Ads.has_choices():
+		var ads := Ui.quiet_button("Your choices about ads", Ads.choices, 16)
+		ads.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		all.add_child(ads)
 	if forget.is_valid():
 		all.add_child(Ui.space(4))
 		all.add_child(Ui.rule())
@@ -165,6 +169,12 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 		sure.hide()
 		ask.add_child(sure)
 		all.add_child(ask)
+	return all
+
+
+static func coins(back: Callable) -> Control:
+	var all := panel("Coins", back)
+	all.add_child(Coins.new(func() -> void: pass))
 	return all
 
 
