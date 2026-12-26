@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Nova Shift rules: one room with up to four axes, a body as wide as the dimension it is in, four powers, time in beats, a solver that proves every room, the rooms, the story and the save. Pure TypeScript.",
+  "description": "Flatborn rules: one room with up to four axes, a body as wide as the dimension it is in, four powers, time in beats, a solver that proves every room, the rooms, the story and the save. Pure TypeScript.",
   "exports": {
     ".": "./src/index.ts"
   },

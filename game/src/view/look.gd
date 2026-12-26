@@ -1,6 +1,6 @@
 class_name Look
 extends RefCounted
-## How Nova Shift looks: warm black space, pale stone, smoked glass, and one warm living
+## How Flatborn looks: warm black space, pale stone, smoked glass, and one warm living
 ## light. Colour always means something: ember is Nova, mint the way out, amber keys, rose
 ## a guardian's light, chalk what you can't touch yet.
 

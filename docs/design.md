@@ -1,4 +1,4 @@
-# Nova Shift: game design document
+# Flatborn: game design document
 
 A puzzle game for Android about Nova, a small light on a line, who keeps finding one more direction. The same room is real
 in 1D, 2D, 3D and 4D at once. Nova folds down or unfolds up to find the way out.
@@ -11,7 +11,7 @@ in 1D, 2D, 3D and 4D at once. Nova folds down or unfolds up to find the way out.
 - **The look:** five realistic places, each in two lights, and Nova as the one warm living thing in them.
 - **The voice:** a storyteller, a guide and the characters all speak, with the words on screen.
 - **Where it stands:** the whole story, both endings and free play can be played in the Android app. A store release comes later.
-- **Still ahead:** more rooms, a store release, and co-op after that.
+- **Still ahead:** more rooms, coins for extra hints, a store release, and co-op after that.
 
 ### How to read this
 
@@ -26,14 +26,12 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-| #   | The choice                                 | Today                                                                                  | Suggestion                                                                                                          |
-| --- | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1   | Do hints ever cost anything? (7.7)         | Free and unlimited. They were to cost Khelghar's coins, which the game has left behind | Keep them free. A stuck player should never have to stop                                                            |
-| 2   | Does the name stay?                        | Nova Shift, chosen by the owner                                                        | Settle it before a store release. Nova Drift, a space shooter on Steam, is close, and nobody has checked trademarks |
-| 3   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building   | Listen to the four big bosses first                                                                                 |
-| 4   | Can chapters added later be skipped? (7.8) | There are none yet                                                                     | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension                       |
-| 5   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                         | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for            |
-| 6   | Is there a daily room?                     | Not built                                                                              | Not for the first release                                                                                           |
+| #   | The choice                                 | Today                                                                                | Suggestion                                                                                               |
+| --- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 1   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building | Listen to the four big bosses first                                                                      |
+| 2   | Can chapters added later be skipped? (7.8) | There are none yet                                                                   | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension            |
+| 3   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                       | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for |
+| 4   | Is there a daily room?                     | Not built                                                                            | Not for the first release                                                                                |
 
 ### Settled by the build, not by the owner
 
@@ -54,12 +52,14 @@ changed, but the rooms depend on the first six.
 
 ### Replaced, so nobody brings it back
 
-| It was once                                                   | Now, since 26 December 2026                                                                          |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A browser game on the website Khelghar                        | **[Decided]** An Android app with a repo of its own and no website. A Play Store release comes later |
-| Deep space, dark glass, polished and stylized                 | **[Decided]** Five realistic places (section 8)                                                      |
-| Three.js, with Tone.js for music and Howler.js for effects    | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
-| Khelghar's coins, accounts, rooms with friends and voice chat | Gone with the site. See choices 1 and 5                                                              |
+| It was once                                                | Now, since 26 December 2026                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| A browser game on the website Khelghar                     | **[Decided]** An Android app with a repo of its own and no website. A Play Store release comes later |
+| Deep space, dark glass, polished and stylized              | **[Decided]** Five realistic places (section 8)                                                      |
+| Three.js, with Tone.js for music and Howler.js for effects | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
+| The title Nova Shift                                       | **[Decided]** Flatborn. A game called NovaShift: Universe came out on Steam in September 2026.       |
+| Khelghar's coins                                           | **[Decided]** Coins of the game's own, earned by watching ads (7.7)                                  |
+| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. See choice 3                                                                     |
 
 ## What is built
 
@@ -76,8 +76,8 @@ Also in: the guide for new players, the main menu, a pause menu, settings and ho
 hints that light up when you are stuck and play as clips, a spoken story line before every room, the comic scenes, both endings, the
 scrolling map, free play, the music and the sound effects, and a save on the phone.
 
-Not in yet: ten more rooms, two for each place (asked for by the owner on 26 December 2026), co-op, bonus rooms in 5D and up,
-levels put together by a tool, a credits page, a setting for less movement, and a layout for left-handed players.
+Not in yet: coins and ads, co-op, bonus rooms in 5D and up, levels put together by a tool, a credits page, a setting for
+less movement, and a layout for left-handed players.
 
 **[Built]** Numbers the game had to pick:
 
@@ -136,7 +136,9 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 
 ## 1. High concept
 
-**[Decided]** The title is **Nova Shift**: Nova, and what he does. See choice 2.
+**[Decided]** The title is **Flatborn**: born in a small, flat world, and growing out of it. The hero is still
+Nova. The repo's name still says nova-shift. No game with the title Flatborn turned up in a search on 26 December 2026, but
+nobody has checked trademarks.
 
 > One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
@@ -525,7 +527,7 @@ on the map. When he has all the pieces of a world, its boss door opens.
 - A room opens when the one before it is done, and stays open. So there is no door to see, and whoever reaches a
   boss has every piece before it.
 - Stars never lock anything. They are for pride.
-- No room is a dead stop: hints help anyone through, and a room finished with hints gives its piece and its stars all the same.
+- No room is a dead stop. Hints help anyone through, and a room finished with hints gives its piece and its stars all the same.
 
 **[Proposed]** Each piece shows a bit of the world's own picture, so a finished world is also a finished image.
 
@@ -548,7 +550,7 @@ is a common pattern, but no art, names or layout come from another game.
 - **Borders** are walls right across the map, one at the end of each world. Beating the big boss cracks them, and the
   ending changes them (2.3).
 - The map opens at your newest room. Seen story scenes can be watched again from it.
-- **Nothing but puzzles stands in the way:** no lives, no waiting, nothing to buy.
+- **Nothing but puzzles stands in the way:** no lives and no waiting.
 - The path is built from the list of rooms and drawn one stretch at a time, so it can grow.
 
 **[Proposed]** For when there are many more rooms: clearings with the chapters' names, a short list to jump by chapter, and a soft
@@ -577,13 +579,24 @@ Rules for whoever builds rooms:
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice. A hint is a short clip that shows how to do it.
 
-**[Decided]** While the game is being tested, hints are unlimited. What comes after that is choice 1.
+**[Decided]** Extra hints cost coins, and players earn coins by watching ads from Google. While the game is being tested, hints
+are unlimited.
 
 **[Built]**
 
 - **The first hint in a room says the idea,** and then plays the next stretch of the way from exactly where the player is, with a
   finger on the controls. Then it is the player's turn. Asking again shows the next stretch.
 - **When the room can't be finished** from where you are, the hint says so and points to undo.
+- Coins and ads aren't in the game yet. Until they are, every hint is free. How many are free, what an extra one costs and what
+  an ad earns are picked when they are built.
+
+**[Proposed]** What keeps it fair:
+
+- **The first hint in every room is free,** so nobody who is stuck has to stop.
+- **An ad plays only when the player asks for one,** to earn coins. Never before a room, after a room or in the middle of one.
+- **The price is on the button** before it is pressed. When there is no way on from here, the hint says so and costs nothing.
+- **Coins buy hints and nothing else.** Rooms, stars and the ending never depend on them.
+- **Without internet the game still plays.** There are no ads then, but free hints and coins already earned work.
 
 ### 7.8 The road to a thousand
 
@@ -594,7 +607,7 @@ is the player's choice. A hint is a short clip that shows how to do it.
 **[Proposed]** What growing must not break:
 
 - **Nobody should have to clear hundreds of rooms on a line before seeing 2D.** The chapters from launch are the main
-  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 4).
+  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 2).
 - **Worlds don't grow evenly.** A line has few ideas in it, so the Line gets few new chapters. Most of the growth goes to
   the Deep and the Open, where powers and dimensions combine.
 - **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
@@ -643,9 +656,6 @@ dimension. You start from a big world map.
 **[Decided]** Free play opens after the last boss, the Builder. By then players have had 4D's gentle lessons, and have fought all
 four bosses before meeting them at rest.
 
-**What the game does differently:** it still opens after the first boss, the Keeper of the Line, until `FREE_AFTER` in
-`rules/src/free.ts` says `builder`. Take this paragraph out in that change.
-
 ### 7.11 Co-op, after launch
 
 **[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
@@ -667,7 +677,7 @@ lies. Neither can finish alone, so the real puzzle is explaining what you see to
 - **Its own rooms.** Co-op gets a small set made for two, and the solver checks that neither player could do it alone.
 - **A bot as partner,** so nobody needs a friend at hand.
 
-Two things to settle when it begins: how the phones find each other (choice 5), and whether a beat passes when both have
+Two things to settle when it begins: how the phones find each other (choice 3), and whether a beat passes when both have
 moved or whenever either does.
 
 ## 8. Art direction
@@ -835,7 +845,7 @@ Voices finish their line while Nova moves.
 - **The guide** is a friend sitting beside you, who explains controls, hints and what went wrong.
 - **The characters** each have a voice that fits what they are: the Keeper very low and certain, the King vain and a little silly,
   the Builder old and gentle, the flat ones prim and quick, Nova small and curious. The owner hasn't said yet whether they fit
-  (choice 3).
+  (choice 1).
 - Every spoken line is on the screen too, and voices can be switched off.
 - A short remark waits for its turn, and is dropped if it comes too late to matter.
 
@@ -862,6 +872,8 @@ files that Godot plays in step.
 - **[Built]** The rules exist twice, in TypeScript for making and proving rooms and in GDScript for playing them. Tests compare the
   two act for act.
 - **[Built]** Progress and settings are saved on the phone, with no account and no server.
+- **[Decided]** Google's ads come into the app for earning coins (7.7). The build that everybody can download uses Google's test ads
+  only, and the real ad account's details stay out of this public repo.
 - **[Decided]** A Play Store release comes later. It needs a private signing key and a credits page first (see
   [handover.md](handover.md) and [credits.md](credits.md)).
 - Anything made elsewhere (models, sounds, fonts, pictures) goes in [credits.md](credits.md) in the same change.

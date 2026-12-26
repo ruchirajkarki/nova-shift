@@ -30,7 +30,7 @@ class Kit extends EditorExportPlugin:
 	func _get_android_manifest_application_element_contents(_platform: EditorExportPlatform, _debug: bool) -> String:
 		return """
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>
-        <meta-data android:name="org.godotengine.plugin.v2.NovaAds" android:value="novashift.NovaAds"/>
+        <meta-data android:name="org.godotengine.plugin.v2.NovaAds" android:value="flatborn.NovaAds"/>
 """ % _setting("ads/app")
 
 	## Where every player counts as a child, the app doesn't even ask for the advertising id.
