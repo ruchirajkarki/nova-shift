@@ -26,10 +26,9 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-| #   | The choice                               | Today                                                          | Suggestion                                                                                               |
-| --- | ---------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 1   | How do two players meet in co-op? (7.11) | Not built. The first plan used Khelghar's rooms and voice chat | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for |
-| 2   | Is there a daily room?                   | Not built                                                      | Not for the first release                                                                                |
+| #   | The choice             | Today     | Suggestion                |
+| --- | ---------------------- | --------- | ------------------------- |
+| 1   | Is there a daily room? | Not built | Not for the first release |
 
 ### Being reworked
 
@@ -63,7 +62,7 @@ changed, but the rooms depend on the first six.
 | Three.js, with Tone.js for music and Howler.js for effects | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
 | The title Nova Shift                                       | **[Decided]** Flatborn. A game called NovaShift: Universe came out on Steam in September 2026.       |
 | Khelghar's coins                                           | **[Decided]** Coins of the game's own, earned by watching ads (7.7)                                  |
-| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. See choice 1                                                                     |
+| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. Co-op is planned to use its server (7.11)                                        |
 
 ## What is built
 
@@ -662,7 +661,16 @@ four bosses before meeting them at rest.
 
 ### 7.11 Co-op, after launch
 
-**[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
+**[Decided]** The game launches as single player. A co-op mode for two players is planned after launch. The plan is to play over
+the internet through Khelghar's server, which is the owner's idea, so there is no second server to run or pay for. Nothing
+changes on that server now.
+
+The catch: when Khelghar is down or being updated, co-op stops. Single player never needs it.
+
+To check when co-op begins:
+
+- how a Godot app connects to that server
+- how much more load it can take
 
 **[Proposed]** Everything below.
 
@@ -681,8 +689,7 @@ lies. Neither can finish alone, so the real puzzle is explaining what you see to
 - **Its own rooms.** Co-op gets a small set made for two, and the solver checks that neither player could do it alone.
 - **A bot as partner,** so nobody needs a friend at hand.
 
-Two things to settle when it begins: how the phones find each other (choice 1), and whether a beat passes when both have
-moved or whenever either does.
+Still to settle when it begins: whether a beat passes when both have moved or whenever either does.
 
 ## 8. Art direction
 
