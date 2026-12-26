@@ -10,6 +10,8 @@ const EFFECTS := [
 	"star", "tap", "page", "lit",
 ]
 const VOICES := 10
+## How long a remark is worth waiting for, in thousandths of a second.
+const PATIENCE := 4000
 
 var _players := {}
 var _levels := {}
@@ -18,8 +20,9 @@ var _effects := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _voice := AudioStreamPlayer.new()
-## What to say when the line that is playing ends.
-var _then: Array[String] = []
+var _line := ""
+## What to say when the line that is playing ends: each line, and until when it is worth saying.
+var _then: Array[Array] = []
 var _quick := 0.7
 var _duck := 1.0
 
@@ -126,21 +129,33 @@ func can_speak() -> bool:
 	return ResourceLoader.exists("res://audio/voice/now-you.ogg")
 
 
-## Says a line, if there is a recording of it: audio/voice/<line>.ogg. A new line
-## takes over from the one before, unless it asks to wait for it.
+static func _recording(line: String) -> String:
+	return "res://audio/voice/%s.ogg" % line
+
+
+## Says a line and drops what was being said, or with `after` waits for that to end.
+## A line without a recording changes nothing.
 func say(line: String, after := false) -> void:
-	if after and _voice.playing:
-		_then.append(line)
+	if not Settings.speech or line == "" or not ResourceLoader.exists(_recording(line)):
 		return
-	_voice.stop()
+	if after and _voice.playing:
+		_then.append([line, INF])
+		return
 	if not after:
 		_then.clear()
-	if not Settings.speech or line == "":
-		return
-	var path := "res://audio/voice/%s.ogg" % line
-	if ResourceLoader.exists(path):
-		_voice.stream = load(path)
-		_voice.play()
+	_line = line
+	_voice.stream = load(_recording(line))
+	_voice.play()
+
+
+## Says something short about what just happened, never over another line. Only the newest
+## of these waits, and not for long: by then he is somewhere else.
+func remark(line: String) -> void:
+	if not _voice.playing:
+		say(line)
+	elif line != "" and line != _line:
+		_then = _then.filter(func(wait: Array) -> bool: return wait[1] == INF)
+		_then.append([line, Time.get_ticks_msec() + PATIENCE])
 
 
 func speaking() -> bool:
@@ -148,8 +163,10 @@ func speaking() -> bool:
 
 
 func _next_line() -> void:
-	if _then:
-		say(_then.pop_front(), true)
+	while _then and not _voice.playing:
+		var wait: Array = _then.pop_front()
+		if wait[1] > Time.get_ticks_msec():
+			say(wait[0], true)
 
 
 func hush() -> void:

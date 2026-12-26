@@ -64,7 +64,7 @@ const CAUGHT := {
 	"crushed": "The block pushed, and there was no room behind you.",
 	"light": "The light burned while you were in it.",
 	"ball": "The shape came through your layer. The rings show how big it will be there.",
-	"beam": "You were in its light. The faint beam is where it looks next.",
+	"beam": "You were in its light. The dashed lines show where it looks next.",
 	"foe": "It caught up with you. It takes a step whenever you do.",
 }
 

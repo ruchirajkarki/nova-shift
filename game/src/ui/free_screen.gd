@@ -59,12 +59,13 @@ func _listen() -> void:
 		if absi(off.x) <= NEAR and absi(off.z) <= NEAR and absi(off.y) <= NEAR and show_.in_slice(at):
 			says = folk.says
 			if says != _told:
-				Sound.say("free-%s" % folk.id)
+				Sound.remark("free-%s" % folk.id)
 				if not Game.met.has(folk.id):
 					Game.met.append(folk.id)
 					Game.save()
 			break
-	if says != _told and (says or state.moves > 4):
+	# The words stay up while they are being said, even when he walks on.
+	if says != _told and (says or (state.moves > 4 and not Sound.speaking())):
 		_told = says
 		_refresh()
 
