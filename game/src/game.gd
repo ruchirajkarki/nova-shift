@@ -28,7 +28,7 @@ var last := ""
 ## What became of the guide: NEW, SKIPPED or DONE.
 var guided := NEW
 ## A build for trying out only these rooms, from the first to the last: see trial.yml. Empty in the game.
-var trial := PackedStringArray(["passing", "box"]) if OS.has_feature("trial") or OS.has_environment("NOVA_TRIAL") else PackedStringArray()
+var trial := PackedStringArray(["passing", "builder"]) if OS.has_feature("trial") or OS.has_environment("NOVA_TRIAL") else PackedStringArray()
 
 
 func _ready() -> void:
