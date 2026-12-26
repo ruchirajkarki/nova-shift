@@ -15,8 +15,6 @@ const AMBER := Color("f0b545")
 const ROSE := Color("f0647c")
 const CHALK := Color("e9e6da")
 
-const AROUND := "res://art/real/around-%s.webp"
-
 ## How each world is lit and built: the light from above and below, its sun, its stone, its
 ## glass, its air, and what stands all round it.
 class Place:
@@ -27,42 +25,40 @@ class Place:
 	var glass: Color
 	var air: Color
 	var around: Texture2D
-	## The real place this chapter is in, or nothing where rooms stand in front of a picture.
+	## What it is built of, or nothing where it is a photograph.
 	var scenery := ""
 	var picture: Texture2D
 	## How much of the way round that picture goes, in degrees, where one looks down on it.
 	var wide := 360.0
 
-	func _init(from: String, a: String, b: String, light: String, s: String, g: String, far := "000000") -> void:
-		around = load(from)
+	func _init(name: String, a: String, b: String, light: String, s: String, g: String) -> void:
+		around = load("res://art/places/%s-around.webp" % name)
 		above = Color(a)
 		below = Color(b)
 		sun = Color(light)
 		stone = Color(s)
 		glass = Color(g)
-		air = Color(far)
+		air = below
 
 	## Built, and walked round by the camera.
 	static func built(name: String, a: String, b: String, light: String, s: String, g: String) -> Place:
-		var made := Place.new("res://art/places/%s-around.webp" % name, a, b, light, s, g)
+		var made := Place.new(name, a, b, light, s, g)
 		made.scenery = name
 		return made
 
 	## Only ever seen from one side, or from high above, so a photograph of it is enough.
 	static func photo(name: String, a: String, b: String, light: String, s: String, g: String, round_ := 360.0) -> Place:
-		var made := Place.new("res://art/places/%s-around.webp" % name, a, b, light, s, g)
+		var made := Place.new(name, a, b, light, s, g)
 		made.picture = load("res://art/places/%s.webp" % name)
 		made.wide = round_
 		return made
 
 
-## Where a room is: in the place of its chapter, or in the picture of its world. In this order:
-## light from above, light from below, sun, stone, glass.
-static func place(room: Room) -> Place:
-	match room.chapter:
+## Where a chapter is. In this order: light from above, light from below, sun, stone, glass.
+static func place(chapter: int) -> Place:
+	match chapter:
 		0:
-			if room.world < 4:
-				return Place.photo("desert", "d9b79a", "4a2c1c", "ffc98f", "e6c9a2", "a99a86")
+			return Place.photo("desert", "d9b79a", "4a2c1c", "ffc98f", "e6c9a2", "a99a86")
 		1:
 			return Place.photo("desert-dusk", "8f86b4", "3a2430", "d8a67c", "b9a08c", "8b84a6")
 		2:
@@ -79,20 +75,7 @@ static func place(room: Room) -> Place:
 			return Place.photo("beach-storm", "9fabb8", "33383e", "ffcf9c", "a9b0ba", "9ab4c0", 180)
 		8:
 			return Place.photo("snow", "cfe0fa", "6d7c98", "ffe6c6", "c4c9d2", "9cc8e6", 180)
-		9:
-			return Place.photo("snow-night", "7fa6b8", "1c3040", "b4c8e6", "a4b0c0", "86c4c8")
-	return world(room.world)
-
-
-static func world(number: int) -> Place:
-	match number:
-		1:
-			return Place.new(AROUND % "line", "c9b7a2", "2a1c18", "ffd9ae", "a89c94", "8d8378", "3a2015")
-		2:
-			return Place.new(AROUND % "flat", "f3e6cd", "274058", "fff3df", "ffffff", "9fc0cc", "29506c")
-		3:
-			return Place.new(AROUND % "deep", "e8f2e2", "174440", "fff6e0", "cfdccb", "8fd0bd", "1b4a42")
-	return Place.new(AROUND % "open", "e6e0f0", "3a3a5c", "ffe2bd", "f4ece6", "b9c4ee", "5c5878")
+	return Place.photo("snow-night", "7fa6b8", "1c3040", "b4c8e6", "a4b0c0", "86c4c8")
 
 
 ## True where the picture has to be light: no bumps, no mirrors.

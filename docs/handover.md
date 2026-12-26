@@ -7,7 +7,7 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 
 - The whole game is in Godot 4.7.2 (`game/`): 50 rooms in ten chapters, four big bosses, two endings and free play.
 - All 196 lines the game can say are recorded and in the app, with captions.
-- The app is on the branch `builds`: `nova-shift.apk` (about 42 MB) and `nova-shift-small.apk` (about 30 MB, with the engine
+- The app is on the branch `builds`: `nova-shift.apk` (about 44 MB) and `nova-shift-small.apk` (about 32 MB, with the engine
   from `engine.yml`). Every push to `main` that touches `game/` makes a new build. The build number is the run number of the App
   workflow.
 - Newest changes: a guardian's light is solid red where it looks now and dashed where it looks next, and voices finish while
@@ -38,32 +38,35 @@ on the branch `trial/realistic-places` took more than four times as long. What m
 
 A place adds less than 1 MB to the app. High has polished floors that mirror the place, low has no mirrors.
 
-### 3. The other chapters
+### 3. The other chapters: done
 
-The owner chose realistic places on 26 December and approved all five: desert ruins at sunset, snow with a frozen lake, a
-pebble beach, a marble courtyard and an old forest. Different chapters have different places. Puzzles, moves, solver checks,
-voices and saves stay as they are.
+The owner approved five places on 26 December. Each has two lights, so that every chapter looks new and each world has a home.
+Puzzles, moves, solver checks, voices and saves are as they were. The map and the pictures of the story show the same places.
 
-Five places in two lights each, so that every chapter looks new and each world has a home:
+| World       | Chapters                 | Place        | Light                                      | How it is made |
+| ----------- | ------------------------ | ------------ | ------------------------------------------ | -------------- |
+| 1, the Line | 1 Ahead, 2 Hold still    | Desert ruins | late sun, then dusk                        | photograph     |
+| 2, the Flat | 3 Up, 4 Over             | Old forest   | morning sun through leaves, then mist      | photograph     |
+| 3, the Deep | 5 Off the page, 6 Around | Marble court | noon, then evening with lanterns           | built          |
+| 4, the Open | 7 Shapes, 8 Boxes        | Pebble beach | bright day, then a storm light             | photograph     |
+| 4, the Open | 9 Between, 10 Everything | Snow and ice | clear day, then night with northern lights | photograph     |
 
-| World       | Chapters                 | Place        | Light                                       |
-| ----------- | ------------------------ | ------------ | ------------------------------------------- |
-| 1, the Line | 1 Ahead, 2 Hold still    | Desert ruins | late sun, then dusk with lamps              |
-| 2, the Flat | 3 Up, 4 Over             | Old forest   | morning sun through leaves, then mist       |
-| 3, the Deep | 5 Off the page, 6 Around | Marble court | noon, then evening with long column shadows |
-| 4, the Open | 7 Shapes, 8 Boxes        | Pebble beach | bright day, then a storm light              |
-| 4, the Open | 9 Between, 10 Everything | Snow and ice | clear day, then night with a green sky      |
+Free play is in the snow at night. Milliseconds for a frame, on this machine without a graphics card, at 1600 by 900, against the
+look before the places (first run at medium, except The closed box):
 
-- The pictures the owner approved are the measure. They are drawn by the scripts on `trial/realistic-places`, whose shapes and
-  materials can be taken over.
-- The sun's side is the constant `KEY`, in `real.gdshaderinc`, `shades.gdshader` and `kit.py`. A place with another sun needs it to
-  be a value of the place.
-- Rooms with holes in the floor stand on nothing in a place whose ground is at 0. Their ground has to lie lower.
-- Nova, the way out, glass and beams must be easy to see in every place. Keep the picture for mirrors (`-around`) as dark as the
-  court's, or crystals turn white.
+| Room                    | Medium, before | Medium, now | Low, before | Low, now |
+| ----------------------- | -------------- | ----------- | ----------- | -------- |
+| Ahead                   | 60             | 51          |             |          |
+| There is an up          | 75             | 64          | 41          | 34       |
+| The lamp that faces you | 119            | 109         | 52          | 57       |
+| The floor next door     | 77             | 66          |             |          |
+| Between                 | 94             | 82          |             |          |
+| The closed box          | 117            | 92          | 49          | 47       |
 
-One after another, each pushed when it is done. New rooms or more places only after all 50 are in, and only after the owner
-has heard the ideas. Say how big the app gets before it goes far over 42 MB, and keep the small one under 30 MB.
+The two apps are expected at about 44 and 32 MB. The small one is over the 30 MB that can be sent in a chat; the skins of the
+figures were packed tighter to win back most of a megabyte.
+
+New rooms or more places come only after the owner has heard the ideas.
 
 ### 4. Before a store
 
@@ -104,7 +107,7 @@ A change goes on a branch with a pull request into `main`. `App` runs after the 
 - The new beams, and voices while moving. Both were tested on a computer without a graphics card or a loudspeaker.
 - The small app with its own engine.
 - The voices of the characters, by ear, apart from the storyteller and the guide, whom the owner likes.
-- The marble court. It was only timed on a computer without a graphics card.
+- The real places. They were only timed on a computer without a graphics card.
 
 ## Known problems
 

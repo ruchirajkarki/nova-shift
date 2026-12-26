@@ -81,7 +81,7 @@ written and proven in `rules/`; `pnpm godot` writes them to `game/data/rooms.jso
   from the room's own blocks into one small picture (`src/view/shades.gd`).
 - **The look** is sculpted and lit beforehand (`tools/sculpt/README.md`): stone, places and everybody in them. The story
   scenes are photographs of the same actors (`tools/scenes`).
-- **Chapters stand in real places**, one after another. The first is the marble court, for the fifth chapter and the menu. A
+- **Every chapter is in a real place**: desert, forest, marble court, beach and snow, each in two lights. A
   place is lit once in Blender and only looked up in the game (`tools/places/README.md`, `src/view/scenery.gd`).
 - **Three pictures:** low, medium and high (`src/settings.gd`). Low has fewer pixels and simpler light, and takes about
   half as long to draw. High has every pixel, smooth edges and polished floors. Left on automatic, the game steps down by

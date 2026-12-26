@@ -96,7 +96,7 @@ grain={
 }
 around={
 "type": "sampler2D",
-"value": "res://art/real/around-flat.webp"
+"value": "res://art/places/court-around.webp"
 }
 sun={
 "type": "color",

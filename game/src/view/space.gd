@@ -1,16 +1,12 @@
 class_name Space
 extends Node3D
-## What is round a room, and drifting dust. A room stands in a real place, or it floats: the
-## Line and the Flat in front of one picture, the Deep and the Open in the middle of one with
-## pieces of rock adrift.
+## What is round a room, and drifting dust. The Deep stands in a place that is built, the Line
+## and the Flat before a photograph of one, and the Open hangs high up in the middle of one,
+## with pieces of rock adrift.
 
 const ROCKS := 26
 ## Across the picture behind a page.
 const BACK := 70.0
-const PICTURE := {
-	1: preload("res://art/real/gorge.webp"), 2: preload("res://art/real/canyon.webp"),
-	3: preload("res://art/real/deep.webp"), 4: preload("res://art/real/open.webp"),
-}
 
 var _look: ShaderMaterial
 var _back: MeshInstance3D
@@ -34,7 +30,7 @@ func _init(room: Room, place: Look.Place, many: int) -> void:
 	_round = room.world > 2
 	_look = Look.material(
 		preload("res://shaders/round.gdshader") if _round else preload("res://shaders/far.gdshader"),
-		{"picture": place.picture if place.picture else PICTURE[room.world], "wide": place.wide}
+		{"picture": place.picture, "wide": place.wide}
 	)
 	if _round:
 		_look.render_priority = Material.RENDER_PRIORITY_MAX
@@ -99,7 +95,7 @@ func update(show: Show, dt: float, camera: Rig) -> void:
 	_dust_look.set_shader_parameter("drift", _drift)
 	_dust_look.set_shader_parameter("falling", show.upright)
 	if _scenery:
-		_scenery.update(show, camera)
+		_scenery.update(show.spark, camera)
 		return
 	_look.set_shader_parameter("dim", 1 - show.spark * 0.45)
 	if not _round:

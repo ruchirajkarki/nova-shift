@@ -52,7 +52,25 @@ SN = m.put(
     height=m.math("ADD", m.math("MULTIPLY", m.noise(34, 6, 0.8), 0.5), m.noise(5, 5)),
     dist=0.05,
 )
-grid("snow", -80, 110, -125, 45, 0.17, snow_, SN)
+
+
+def inside(x, z):
+    """How far this is from the edge of the near snow."""
+    return np.minimum(np.minimum(x + 80, 110 - x), np.minimum(z + 125, 45 - z))
+
+
+def far(x, z):
+    hills = 150 * sm(-150, -1100, z) * np.abs(fb(x * 0.004, z * 0.004, 6, 88) - 0.32) * 2.2
+    return snow_(x * 0.5, z * 0.5) - 1.5 + hills
+
+
+def near(x, z):
+    """At its edge the near snow meets the far one."""
+    k = sm(0, 24, inside(x, z))
+    return snow_(x, z) * k + far(x, z) * (1 - k)
+
+
+grid("snow", -80, 110, -125, 45, 0.17, near, SN)
 grid(
     "far snow",
     -1200,
@@ -60,14 +78,11 @@ grid(
     -1900,
     300,
     6.0,
-    lambda x, z: snow_(x * 0.5, z * 0.5)
-    - 1.5
     # Under the near snow and the lake it keeps out of the way.
-    - 9 * sm(0, 12, np.minimum(np.minimum(x + 78, 108 - x), np.minimum(z + 122, 42 - z)))
-    + 150 * sm(-150, -1100, z) * np.abs(fb(x * 0.004, z * 0.004, 6, 88) - 0.32) * 2.2,
+    lambda x, z: far(x, z) - 9 * sm(6, 18, inside(x, z)),
     SN,
 )
-H = lambda x, z: float(snow_(np.array([x * 1.0]), np.array([z * 1.0]))[0])
+H = lambda x, z: float(near(np.array([x * 1.0]), np.array([z * 1.0]))[0])
 i_ = M("ice", 0.07, IOR=1.31)
 v = i_.node("TexVoronoi", feature="DISTANCE_TO_EDGE")
 v.inputs["Scale"].default_value = 0.30
@@ -221,6 +236,42 @@ for x, z, k, s in [
 ]:
     copy(fi[k], (x, H(x, z) - 0.4, z), (0, 0, rng.uniform(0, 6)), s)
 
+# At night the rooms can be turned right round, so there is a wood on the other sides as well.
+for i in range(190 if HOUR == "night" else 0):
+    a, d = rng.uniform(1.15, 5.13), rng.uniform(24, 120)
+    x, z = 16 + d * math.sin(a), 34 - d * math.cos(a)
+    y = H(x, z) if inside(x, z) > 0 else float(far(np.array([x]), np.array([z]))[0])
+    if fb(np.array([x * 0.03]), np.array([z * 0.03]), 3, 61)[0] < 0.42:
+        continue
+    if i % 9 == 0:
+        s = rng.uniform(2, 7)
+        copy(R_[i % 5], (x, y + s * 0.1, z), (0.2, 0.1, rng.uniform(0, 6)), (s, s * 0.85, s * 1.15))
+    else:
+        copy(fi[i % 2], (x, y - 0.4, z), (0, 0, rng.uniform(0, 6)), rng.uniform(0.7, 1.6))
+
+
+def northern_lights(wide, tall):
+    """Curtains of green light with stars behind them, all the way round."""
+    a = np.linspace(0, 2 * np.pi, wide, endpoint=False)[None, :]
+    up = (HIGH - (np.arange(tall) + 0.5) * (HIGH - LOW) / tall)[:, None]
+    ring = lambda k, seed, many=4: fb(np.cos(a) * k + 50, np.sin(a) * k + 50, many, seed)
+    t = np.clip(up / HIGH, 0, 1)[..., None]
+    c = np.array([26, 58, 78]) * (1 - t) + np.array([7, 15, 36]) * t
+    c = np.repeat(c, wide, 1)
+    r = np.random.default_rng(4)
+    for i in range(wide // 3):
+        y, x = int(tall * r.uniform(0, 0.25)), r.integers(wide)
+        c[y, x] += 190 * r.random() ** 4 * np.array([0.85, 0.95, 1.0])
+    for low, high, seed, strong in [(3, 14, 1, 1.0), (8, 12, 2, 0.75), (12, 9, 3, 0.5)]:
+        foot = low + 7 * (ring(2.2, seed) - 0.5) + 2.5 * (ring(9, seed + 10) - 0.5)
+        rise = np.maximum(up - foot, 0) / (high * (0.6 + 0.8 * ring(5, seed + 20)))
+        light = sm(-0.4, 0.9, up - foot) * np.exp(-2.2 * rise) * (0.55 + 0.9 * ring(60, seed + 30, 3))
+        light = (light * strong * sm(0.30, 0.54, ring(1.6, seed + 40)))[..., None]
+        tint = np.exp(-1.6 * rise)[..., None]
+        c += 150 * light * (np.array([0.25, 1.0, 0.62]) * tint + np.array([0.45, 0.35, 0.85]) * (1 - tint))
+    return np.uint8(np.clip(c, 0, 255))
+
+
 for o in list(sc.objects):
     if o.type == "MESH":
         o.location = o.location + Vector((-16, 34, -UP))
@@ -231,4 +282,4 @@ if HOUR == "day":
 else:
     sun((-0.35, 0.70, -0.40), 0.55, (0.62, 0.78, 1.0), 0.8)
     air((0.012, 0.035, 0.075), (0.03, 0.20, 0.17), 1.0)
-    view_round(f"{OUT}/snow-night", SIZE, SAMP, 360, 0.9)
+    view_round(f"{OUT}/snow-night", SIZE, SAMP, 360, 0.9, northern_lights)

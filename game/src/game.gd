@@ -40,6 +40,7 @@ func _ready() -> void:
 	free_data = data.free
 	free_room.id = "free"
 	free_room.world = 4
+	free_room.chapter = 9
 	free_room.title = "All of it"
 	free_room.shape(free_data)
 	if Page.framed:

@@ -190,8 +190,10 @@ def fern(seed, mat, fronds=9, L=3.0):
     return hide(mesh("fern", V, F, mat))
 
 
-def shoot(path, wide, tall, samples, exposure, rich=1.0):
-    """`rich` is how much stronger its colours and its darks are made afterwards."""
+def shoot(path, wide, tall, samples, exposure, rich=1.0, sky=None):
+    """`rich` is how much stronger its colours and its darks are made afterwards. `sky` paints another sky than
+    the one that lights it, given how wide and tall the picture is."""
+    sc.render.film_transparent = sky is not None
     cy.samples = samples
     cy.use_denoising = True
     cy.denoiser = "OPENIMAGEDENOISE"
@@ -206,7 +208,10 @@ def shoot(path, wide, tall, samples, exposure, rich=1.0):
     bpy.ops.render.render(write_still=True)
     from PIL import Image, ImageEnhance
 
-    im = Image.open(path + ".png").convert("RGB")
+    im = Image.open(path + ".png")
+    if sky:
+        im = Image.alpha_composite(Image.fromarray(sky(wide, tall)).convert("RGBA"), im)
+    im = im.convert("RGB")
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(rich)).enhance((1 + rich) / 2)
     im.save(path + ".webp", quality=88, method=6)
 
@@ -232,7 +237,7 @@ def photo(path, size, samples, exposure=0.0, rich=1.0):
 LOW, HIGH = -72, 24  # how far down and up the pictures all round go, in degrees
 
 
-def view_round(path, wide, samples, degrees=360, exposure=0.0):
+def view_round(path, wide, samples, degrees=360, exposure=0.0, sky=None):
     """What lies under and round a room that hangs in the air, seen from there. `degrees` is how much of the way
     round it goes, with the way the camera looks at first in the middle."""
     cam = camera((0, 0, 0))
@@ -240,4 +245,4 @@ def view_round(path, wide, samples, degrees=360, exposure=0.0):
     cam.panorama_type = "EQUIRECTANGULAR"
     cam.latitude_min, cam.latitude_max = math.radians(LOW), math.radians(HIGH)
     cam.longitude_min, cam.longitude_max = -math.radians(degrees / 2), math.radians(degrees / 2)
-    shoot(path, wide, round(wide * (HIGH - LOW) / degrees), samples, exposure)
+    shoot(path, wide, round(wide * (HIGH - LOW) / degrees), samples, exposure, sky=sky)

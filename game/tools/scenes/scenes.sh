@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photographs every picture of the story scenes and shrinks them into art/comic, and Nova
-# by himself into art/nova.webp.
+# by himself into art/nova.webp. Run tools/map_pictures.py before it when a place has changed.
 #   tools/scenes/scenes.sh [names]   (needs Godot, a screen or xvfb-run, and Python with Pillow)
 set -euo pipefail
 cd "$(dirname "$0")/../.."

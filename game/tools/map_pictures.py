@@ -1,6 +1,8 @@
 """The four places as they hang behind the map: softer and darker than in the rooms, so that the path reads.
 
     python3 tools/map_pictures.py <court.png>        writes art/sky/*.webp (needs Pillow)
+
+`court.png` comes from tools/scenes: SHOTS=<folder> godot tools/scenes/scenes.tscn -- court
 """
 
 import pathlib
@@ -10,7 +12,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 
 COURT = sys.argv[1]
 ART = pathlib.Path(__file__).parent.parent / "art"
-# The court is not a photograph: its picture is one of the game's own, `court.png`, taken with tests/shots.gd.
+# The court is not a photograph: its picture is one of the game's own, `court.png`.
 PLACES = {"line": ("desert", 0.9), "flat": ("forest", 0.9), "deep": ("court", 0.6), "open": ("snow", 0.55)}
 
 for name, (place, light) in PLACES.items():

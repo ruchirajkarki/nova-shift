@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/snow.webp-0b2b5d6874e04ca52466cd04b29db08e.ct
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.62
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
