@@ -93,7 +93,7 @@ public class NovaAds extends GodotPlugin {
 	public void watch() {
 		main.post(() -> {
 			wanted = true;
-			wait_();
+			beginWait();
 			ask();
 		});
 	}
@@ -123,9 +123,16 @@ public class NovaAds extends GodotPlugin {
 		});
 	}
 
-	private void wait_() {
+	private void beginWait() {
 		main.removeCallbacks(tooLong);
 		main.postDelayed(tooLong, PATIENCE);
+	}
+
+	/** No ad this time, if anyone is waiting for one. */
+	private void none() {
+		if (wanted) {
+			end("none");
+		}
 	}
 
 	private void end(String why) {
@@ -138,7 +145,7 @@ public class NovaAds extends GodotPlugin {
 	private void ask() {
 		Activity activity = getActivity();
 		if (activity == null) {
-			end("none");
+			none();
 			return;
 		}
 		if (asked) {
@@ -173,7 +180,7 @@ public class NovaAds extends GodotPlugin {
 		main.removeCallbacks(tooLong);
 		UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, error -> main.post(() -> {
 			if (wanted) {
-				wait_();
+				beginWait();
 			}
 			start(activity);
 		}));
@@ -181,9 +188,7 @@ public class NovaAds extends GodotPlugin {
 
 	private void start(Activity activity) {
 		if (!UserMessagingPlatform.getConsentInformation(activity).canRequestAds()) {
-			if (wanted) {
-				end("none");
-			}
+			none();
 			return;
 		}
 		if (started) {
@@ -240,9 +245,7 @@ public class NovaAds extends GodotPlugin {
 				main.post(() -> {
 					loading = false;
 					Log.w(TAG, "No ad: " + error.getMessage());
-					if (wanted) {
-						end("none");
-					}
+					none();
 				});
 			}
 		});
