@@ -113,6 +113,8 @@ func _add(mesh: Mesh, wears: String) -> Stand:
 
 func update(show: Show, camera: Rig) -> void:
 	_sky.global_position = camera.global_position
+	# Looking down, all of the picture is ground. Even hidden behind it, a sky costs a lot.
+	_sky.visible = camera.global_basis.z.y < sin(deg_to_rad(camera.fov / 2 + 1))
 	RenderingServer.global_shader_parameter_set("dim", 1 - show.spark * 0.45)
 	var from := camera.global_transform
 	if from.origin.distance_to(_from.origin) < 1 and from.basis.z.dot(_from.basis.z) > 0.9996:

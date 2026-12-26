@@ -25,17 +25,18 @@ See "Onboarding" in `docs/design.md`. All of its lines are recorded.
 Chapter 5, Off the page, and the menu stand in the marble court. `game/tools/places/README.md` says how a place is made and
 what the game gets from it.
 
-A frame takes a tenth to a quarter longer than in the old look, on this machine without a graphics card, at 1600 by 900: 137 ms
-against 125 in High and thin and 116 against 94 in The slit at medium, 55 against 49 at low. The trial on the branch
-`trial/realistic-places` took more than four times as long as the old look. What made the difference:
+A frame takes about as long as in the old look, on this machine without a graphics card, at 1600 by 900: 109 ms against 116 in
+High and thin and 93 against 88 in The slit at medium. In The slit it is 45 against 40 at low and 103 against 93 at high. The trial
+on the branch `trial/realistic-places` took more than four times as long. What made the difference:
 
 - All the light of a place is worked out beforehand, so the ground needs two looks at a picture and no sums.
-- What is outside the picture, or between the room and the camera, isn't drawn.
+- What is outside the picture, or between the room and the camera, isn't drawn. Neither is the sky when one looks down: even
+  behind the ground it took 13 ms.
 - Whole walls have a shader of their own that never throws a point away (`real_stone`). `real_stone_cut` takes over while a room
   folds. That made every room in the game lighter.
 - Pictures are looked up in one size, not blended between two (`use_nearest_mipmap_filter`).
 
-A place adds about 1 MB to the app. High has polished floors that mirror the place, low has no mirrors.
+A place adds less than 1 MB to the app. High has polished floors that mirror the place, low has no mirrors.
 
 ### 3. The other chapters
 
