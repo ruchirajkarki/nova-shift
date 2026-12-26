@@ -435,9 +435,10 @@ func _say(words: String) -> void:
 	_way_on = null
 	_note.text = words
 	_note_box.visible = words != ""
-	var line := Words.said(words) if words != room.nudge else "nudge-" + room.id
-	if line:
-		Sound.say(line)
+	if words and words == room.nudge:
+		Sound.say("nudge-" + room.id)
+	else:
+		Sound.remark(Words.said(words))
 	_place_words()
 
 
@@ -712,7 +713,7 @@ func _solved(s: Solver) -> void:
 	if _stuck >= STUCK_AFTER:
 		_stuck = 0
 		_light(true)
-		Sound.say("stuck")
+		Sound.remark("stuck")
 
 
 # The open middle of the picture: swipe for the dimension, or lean the view.

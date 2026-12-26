@@ -69,6 +69,7 @@ func _ready() -> void:
 	_check("the music steps back for it", Sound._duck < 0.6)
 	Sound.say("stuck")
 	_check("a new line takes over", Sound._voice.stream == load("res://audio/voice/stuck.ogg") and Sound._then.is_empty())
+	await _walking()
 	Settings.speech = false
 	Settings.changed.emit()
 	_check("voices off: silence at once", not Sound.speaking())
@@ -78,6 +79,40 @@ func _ready() -> void:
 	_check("the music comes back", Sound._duck > 0.95)
 	print("%d problems" % _bad)
 	get_tree().quit(mini(_bad, 1))
+
+
+## Whatever he does while someone speaks, they finish.
+func _walking() -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(main)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var cut: Array[String] = []
+	for i in Game.rooms.size() + 1:
+		if i < Game.rooms.size():
+			main.open_room(i)
+		else:
+			main.open_free()
+			Sound.say("free-keeper")
+		await get_tree().process_frame
+		var was := Sound._line
+		for n in 60:
+			main.screen.do([Rules.RIGHT, Rules.FAR, Rules.LEFT, Rules.NEAR, Rules.POWER, Rules.WAIT][n / 10])
+			if n % 10 == 9:
+				await get_tree().process_frame
+		if not Sound.speaking() or Sound._line != was:
+			cut.append("%s by %s" % [was, Sound._line])
+	_check("a line is never cut by what he does %s" % [cut], cut.is_empty())
+	Sound.hush()
+	Sound.say("tip-1")
+	Sound.remark("no-drop")
+	Sound.remark("no-roof")
+	_check("only the newest remark waits", Sound._then.size() == 1 and Sound._then[0][0] == "no-roof")
+	Sound._then[0][1] = 0
+	Sound._voice.stop()
+	Sound._next_line()
+	_check("and not for ever", not Sound.speaking())
+	main.queue_free()
 
 
 func _check(what: String, fine: bool) -> void:

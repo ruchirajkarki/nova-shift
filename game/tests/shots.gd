@@ -1,7 +1,8 @@
 extends Node
 ## Takes pictures of the game, for looking it over: run tests/shots.tscn with a list after --.
 ## Each one is <name>=<screen>[:room[:acts]], such as ceil=room:ceiling:0,0,20. "best<n>"
-## as acts plays n acts of the best way, and a fourth part calls the screen, such as help+help. SHOTS says where the pictures go.
+## as acts plays n acts of the best way through the first stage, "way<n>" of the whole room's,
+## and a fourth part calls the screen, such as help+help. SHOTS says where the pictures go.
 
 func _ready() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
@@ -60,10 +61,15 @@ func _ready() -> void:
 						var s := Solver.new(main.screen.room, main.screen.state)
 						s.run(-1)
 						acts = s.acts.slice(0, int(parts[2].substr(4)))
+					elif parts[2].begins_with("way"):
+						acts = main.screen.room.way.slice(0, int(parts[2].substr(3)))
 					else:
 						for a in parts[2].split(","):
 							acts.append(int(a))
 					for a in acts:
+						# A new stage has to come up before he can go on.
+						while main.screen.show_.lost > 0:
+							await get_tree().process_frame
 						main.screen.do(a)
 						await get_tree().process_frame
 				if parts.size() > 3:

@@ -53,15 +53,15 @@ class Beams extends Thing:
 		_told = told
 		for i in stage.beams.size():
 			var beam := stage.beams[i]
-			_draw_beam(show, beam, state, _pivots[i], 0.15)
+			_draw_beam(show, beam, state, _pivots[i], false)
 			var then := state.copy()
 			then.beat = (state.beat + 1) % stage.cycle
 			for old in _next[i].get_children():
 				old.queue_free()
 			if not state.held and beam.points(then.turn, then.beat) != beam.points(state.turn, state.beat):
-				_draw_beam(show, beam, then, _next[i], 0.05)
+				_draw_beam(show, beam, then, _next[i], true)
 
-	func _draw_beam(show: Show, beam: Room.Beam, s: State, pivot: Node3D, strength: float) -> void:
+	func _draw_beam(show: Show, beam: Room.Beam, s: State, pivot: Node3D, later: bool) -> void:
 		for old in pivot.get_children():
 			old.queue_free()
 		var p := beam.points(s.turn, s.beat)
@@ -106,7 +106,7 @@ class Beams extends Thing:
 				box.to[b] = beam.from[b] + v2
 				box.from[p.x] = mini(edge + p.y, edge + p.y * n)
 				box.to[p.x] = maxi(edge + p.y, edge + p.y * n)
-				_ray(show, pivot, box, p, strength)
+				_ray(show, pivot, box, p, later)
 
 	static func _all(long: PackedInt32Array, v: int, tall: int, from: int, to: int, n: int) -> bool:
 		for u in range(from, to + 1):
@@ -114,7 +114,7 @@ class Beams extends Thing:
 				return false
 		return true
 
-	func _ray(show: Show, pivot: Node3D, box: Box4, p: Vector2i, strength: float) -> void:
+	func _ray(show: Show, pivot: Node3D, box: Box4, p: Vector2i, later: bool) -> void:
 		var e := show.extent(box)
 		if not e.here:
 			return
@@ -123,7 +123,7 @@ class Beams extends Thing:
 		var cube := BoxMesh.new()
 		cube.size = Vector3.ONE
 		var ray := Look.mesh(cube, Look.material(preload("res://shaders/beam.gdshader"), {
-			"tint": Color(Look.ROSE, strength), "size_half": half,
+			"tint": Look.CHALK if later else Color("ff1f2e"), "later": later, "size_half": half,
 		}))
 		ray.custom_aabb = AABB(-half, half * 2)
 		# Its own x runs away from the source.
