@@ -256,9 +256,10 @@ PLACES = {"court": (court, ""), "forest": (forest, "-rough"), "beach": (beach, "
 
 # --- the shapes -------------------------------------------------------------------------------
 def cuts(length):
-    """Where a side is cut into flat pieces: close together at the worn edge, far apart between."""
-    ends = [0.0, 0.055, 0.15]
-    inside = [i * 0.5 for i in range(1, int(length * 2))]
+    """Where a side is cut into flat pieces: close together at the worn edge, a cell apart between.
+    The pictures bring back what so few pieces leave out."""
+    ends = [0.0, 0.15]
+    inside = [i for i in range(1, length)]
     return np.array(ends + inside + [length - e for e in reversed(ends)]) - length / 2
 
 
