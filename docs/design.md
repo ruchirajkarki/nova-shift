@@ -26,17 +26,14 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-The first one matters most, because it changes what players see today.
-
 | #   | The choice                                 | Today                                                                                  | Suggestion                                                                                                          |
 | --- | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1   | When does free play open? (7.10)           | After the first big boss, with all four dimensions                                     | After the last boss. Free play shows all four bosses at rest after their fights, and 4D before its gentle lessons   |
-| 2   | Do hints ever cost anything? (7.7)         | Free and unlimited. They were to cost Khelghar's coins, which the game has left behind | Keep them free. A stuck player should never have to stop                                                            |
-| 3   | Does the name stay?                        | Nova Shift, chosen by the owner                                                        | Settle it before a store release. Nova Drift, a space shooter on Steam, is close, and nobody has checked trademarks |
-| 4   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building   | Listen to the four big bosses first                                                                                 |
-| 5   | Can chapters added later be skipped? (7.8) | There are none yet                                                                     | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension                       |
-| 6   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                         | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for            |
-| 7   | Is there a daily room?                     | Not built                                                                              | Not for the first release                                                                                           |
+| 1   | Do hints ever cost anything? (7.7)         | Free and unlimited. They were to cost Khelghar's coins, which the game has left behind | Keep them free. A stuck player should never have to stop                                                            |
+| 2   | Does the name stay?                        | Nova Shift, chosen by the owner                                                        | Settle it before a store release. Nova Drift, a space shooter on Steam, is close, and nobody has checked trademarks |
+| 3   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building   | Listen to the four big bosses first                                                                                 |
+| 4   | Can chapters added later be skipped? (7.8) | There are none yet                                                                     | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension                       |
+| 5   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                         | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for            |
+| 6   | Is there a daily room?                     | Not built                                                                              | Not for the first release                                                                                           |
 
 ### Settled by the build, not by the owner
 
@@ -62,7 +59,7 @@ changed, but the rooms depend on the first six.
 | A browser game on the website Khelghar                        | **[Decided]** An Android app with a repo of its own and no website. A Play Store release comes later |
 | Deep space, dark glass, polished and stylized                 | **[Decided]** Five realistic places (section 8)                                                      |
 | Three.js, with Tone.js for music and Howler.js for effects    | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
-| Khelghar's coins, accounts, rooms with friends and voice chat | Gone with the site. See choices 2 and 6                                                              |
+| Khelghar's coins, accounts, rooms with friends and voice chat | Gone with the site. See choices 1 and 5                                                              |
 
 ## What is built
 
@@ -139,7 +136,7 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 
 ## 1. High concept
 
-**[Decided]** The title is **Nova Shift**: Nova, and what he does. See choice 3.
+**[Decided]** The title is **Nova Shift**: Nova, and what he does. See choice 2.
 
 > One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
@@ -580,7 +577,7 @@ Rules for whoever builds rooms:
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice. A hint is a short clip that shows how to do it.
 
-**[Decided]** While the game is being tested, hints are unlimited. What comes after that is choice 2.
+**[Decided]** While the game is being tested, hints are unlimited. What comes after that is choice 1.
 
 **[Built]**
 
@@ -597,7 +594,7 @@ is the player's choice. A hint is a short clip that shows how to do it.
 **[Proposed]** What growing must not break:
 
 - **Nobody should have to clear hundreds of rooms on a line before seeing 2D.** The chapters from launch are the main
-  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 5).
+  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 4).
 - **Worlds don't grow evenly.** A line has few ideas in it, so the Line gets few new chapters. Most of the growth goes to
   the Deep and the Open, where powers and dimensions combine.
 - **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
@@ -641,12 +638,13 @@ dimension. You start from a big world map.
 - **No limits.** Nothing is counted, and nothing can be lost.
 - **Reasons to wander:** 24 lights to find and seven people to meet, the four big bosses among them, at rest after their fights.
 - **The map** shows the whole place from above, with eight landmarks to go back to at any time.
-- It opens after the Keeper of the Line, with all four dimensions. Pause doesn't work there, since nothing moves by itself.
+- All four dimensions are there from the start. Pause doesn't work, since nothing moves by itself.
 
-**[Proposed]** Open it after the Builder instead (choice 1). Players then have 4D's gentle lessons behind them, and nobody meets the
-last three bosses resting before having fought them. The price is that it comes late. Opening it early with only the dimensions
-Nova has reached doesn't work well, because most of the place would be out of reach. It is one line, `FREE_AFTER` in
-`rules/src/free.ts`.
+**[Decided]** Free play opens after the last boss, the Builder. By then players have had 4D's gentle lessons, and have fought all
+four bosses before meeting them at rest.
+
+**What the game does differently:** it still opens after the first boss, the Keeper of the Line, until `FREE_AFTER` in
+`rules/src/free.ts` says `builder`. Take this paragraph out in that change.
 
 ### 7.11 Co-op, after launch
 
@@ -669,7 +667,7 @@ lies. Neither can finish alone, so the real puzzle is explaining what you see to
 - **Its own rooms.** Co-op gets a small set made for two, and the solver checks that neither player could do it alone.
 - **A bot as partner,** so nobody needs a friend at hand.
 
-Two things to settle when it begins: how the phones find each other (choice 6), and whether a beat passes when both have
+Two things to settle when it begins: how the phones find each other (choice 5), and whether a beat passes when both have
 moved or whenever either does.
 
 ## 8. Art direction
@@ -837,7 +835,7 @@ Voices finish their line while Nova moves.
 - **The guide** is a friend sitting beside you, who explains controls, hints and what went wrong.
 - **The characters** each have a voice that fits what they are: the Keeper very low and certain, the King vain and a little silly,
   the Builder old and gentle, the flat ones prim and quick, Nova small and curious. The owner hasn't said yet whether they fit
-  (choice 4).
+  (choice 3).
 - Every spoken line is on the screen too, and voices can be switched off.
 - A short remark waits for its turn, and is dropped if it comes too late to matter.
 
