@@ -43,16 +43,16 @@ The first one matters most, because it changes what players see today.
 These decisions didn't fit together by themselves. The game had to pick, and this is what it does. Any of them can still be
 changed, but the rooms depend on the first six.
 
-| What didn't fit                                                                 | What the game does                                                                                                     |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Going down a dimension has to be useful, but 2D is only a part of 3D            | Nova is thinner in lower dimensions and fits through smaller gaps (4.2)                                                |
-| 2D is seen from the side. Before, it was seen from above, like a map            | From the side, so there is an up to find                                                                               |
-| Gravity can be flipped. Before, there was none                                  | Things fall from 2D on. A line has no down                                                                             |
-| There are timing puzzles, but no timer                                          | Time moves one beat with each step (4.5)                                                                               |
-| Turn lines paths up "like an optical illusion", but everything is real geometry | Turn changes which slice Nova keeps when he goes flat, so the path really is joined                                    |
-| Phase passes through layers, but the slider already moves Nova through them     | The slider moves him where there is room. Phase makes him one layer thin, for gaps that are too tight                  |
-| Four powers and limited shifts are a lot to count                               | Most rooms give one power or none, and every stage leaves something to spare                                           |
-| One power button, but some fights need two powers                               | A power works only in its own dimension, so combining them costs shifts                                                |
+| What didn't fit                                                                 | What the game does                                                                                                           |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Going down a dimension has to be useful, but 2D is only a part of 3D            | Nova is thinner in lower dimensions and fits through smaller gaps (4.2)                                                      |
+| 2D is seen from the side. Before, it was seen from above, like a map            | From the side, so there is an up to find                                                                                     |
+| Gravity can be flipped. Before, there was none                                  | Things fall from 2D on. A line has no down                                                                                   |
+| There are timing puzzles, but no timer                                          | Time moves one beat with each step (4.5)                                                                                     |
+| Turn lines paths up "like an optical illusion", but everything is real geometry | Turn changes which slice Nova keeps when he goes flat, so the path really is joined                                          |
+| Phase passes through layers, but the slider already moves Nova through them     | The slider moves him where there is room. Phase makes him one layer thin, for gaps that are too tight                        |
+| Four powers and limited shifts are a lot to count                               | Most rooms give one power or none, and every stage leaves something to spare                                                 |
+| One power button, but some fights need two powers                               | A power works only in its own dimension, so combining them costs shifts                                                      |
 | A boss door opens with all of a world's map pieces                              | There is no door in the rooms. Each room opens when the one before it is done, so nobody gets to a boss with a piece missing |
 
 ### Replaced, so nobody brings it back
