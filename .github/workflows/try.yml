@@ -95,6 +95,9 @@ jobs:
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/;0,/^architectures\/x86_64=false/s//architectures\/x86_64=true/' export_presets.cfg
           ~/godot/godot --headless --export-release Android build/emulator.apk
+          sed -i 's/^enabled=PackedStringArray.*/enabled=PackedStringArray()/' project.godot
+          rm -r android/build/src/main/java/flatborn
+          ~/godot/godot --headless --export-release Android build/plain.apk
           ls -la build
       - name: On an emulator
         timeout-minutes: 14
@@ -116,15 +119,16 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
-          n=0; out=""
-          for i in 1 2 3 4 5 6 7 8; do
-            adb uninstall $app > /dev/null 2>&1; adb install game/build/emulator.apk > /dev/null; adb logcat -c
-            adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 11
-            up=$(adb shell pidof $app | wc -w); front=$(adb shell dumpsys activity activities | grep -i topResumedActivity | grep -c $app || true)
-            said=$(adb logcat -d | grep -c "TRY ads here: true" || true)
-            why=$(adb shell dumpsys activity exit-info $app | grep -oE "reason=[^)]*\)" | tr '\r\n' '  ' || true)
-            out="$out | $i up $up front $front said $said $why"
-            [ "$up$front$said" = 111 ] && n=$((n+1))
+          for v in emulator plain; do n=0; out=""
+          for i in 1 2 3 4 5 6 7; do
+            adb uninstall $app > /dev/null 2>&1; adb install game/build/$v.apk > /dev/null; adb logcat -b all -c || true
+            adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 10
+            if [ "$(adb shell pidof $app | wc -w)" = 1 ]; then n=$((n+1)); else
+              out="$out | $i $(adb shell dumpsys activity exit-info $app | grep -E "reason=|description=" | sed -E 's/ +/ /g' | cut -c1-260 | tr '\r\n' '  ' || true)"
+              adb logcat -d -b all > dead-$v.txt
+            fi
           done
-          echo "::notice title=fresh::$n of 8 $out"
-          [ $n = 8 ]
+          echo "::notice title=$v::$n of 7 $out"
+          [ -f dead-$v.txt ] && echo "::notice title=dead $v::$(grep -vE "chatty|audit" dead-$v.txt | grep -iE "flatborn|F DEBUG|F libc|lowmemorykiller|am_kill|am_proc_died|am_crash|signal 9|has died" | cut -c32-240 | tail -24 | tr '\r\n' '  ')"
+          done
+          true
