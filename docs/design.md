@@ -26,9 +26,8 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-| #   | The choice             | Today     | Suggestion                |
-| --- | ---------------------- | --------- | ------------------------- |
-| 1   | Is there a daily room? | Not built | Not for the first release |
+Nothing is waiting on 26 December 2026. A new choice goes here. Anything marked [Proposed] still needs the owner's yes before it
+is built.
 
 ### Being reworked
 
@@ -641,6 +640,9 @@ yet: every room so far is made by hand.
 - **Before a release, never while someone plays.** The chosen levels are saved like any other room. Everyone gets the same ones, and
   no phone has to run the solver to make a room.
 - **Every level remembers how it was made,** so it can be made again, or found if a piece turns out to have a fault.
+
+**[Decided]** There is no daily room in the first release. A new room every day needs a steady supply, so it can come up again once
+the tool puts rooms together.
 
 ### 7.10 Free play
 
