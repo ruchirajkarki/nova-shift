@@ -21,6 +21,8 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 - The ads are Google's (AdMob, Next-Gen SDK), one kind only: the player asks for it and gets coins. `game/src/ads.gd` talks to
   `game/addons/nova_ads/NovaAds.java`, and `plugin.gd` beside that puts Google's kit into the export. Nothing of Google's runs
   until the coins page is opened. That needs Godot's Gradle build, which the App workflow sets up in `game/android/`.
+- Godot ends the game when Android opens its window again after a change of the letter size, the SIM card or the like.
+  `game/addons/nova_ads/window.patch` changes Godot's Android project so that it stays open, or starts itself again.
 - The ad places in `game/project.godot` under `[ads]` are Google's own test ads. The real ones go beside them as `app.store` and
   `rewarded.store`, which only an export with the feature `store` reads. A build for testing must never ask for a real ad: Google
   can close the account for it.

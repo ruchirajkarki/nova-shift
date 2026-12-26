@@ -93,6 +93,8 @@ jobs:
           echo "${GODOT/-/.}" > android/.build_version
           mkdir -p android/build/src/main/java/flatborn
           cp addons/nova_ads/NovaAds.java android/build/src/main/java/flatborn
+          # So the game stays open when the phone's settings change. The file says how.
+          patch -p1 -d android/build < addons/nova_ads/window.patch
           # Google's kit brings far more code than one ad needs: leave out what nobody calls.
           cp addons/nova_ads/keep.pro android/build
           sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
