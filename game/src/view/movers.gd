@@ -297,8 +297,8 @@ class Folk extends Thing:
 				_add_eyes([Vector3(0, 0, 0.7), Vector3(0, 0, -0.7), Vector3(0.7, 0, 0), Vector3(-0.7, 0, 0)], 0.46,
 					Look.GUARDIAN, true)
 			"open":
-				_body.add_child(Look.mesh(Shapes.sphere(32), Look.skinned("ball", "rock", {
-					"tint": TINT.open, "across": 5.0,
+				_body.add_child(Look.mesh(Shapes.sphere(32), Look.skinned("ball", "ball", {
+					"tint": TINT.open * 1.6, "whole": 1.0,
 				})))
 				_add_eyes([Vector3(-0.28, 0.2, 0.86), Vector3(0.28, 0.2, 0.86)], 0.17, Color("6b5442"), true)
 			"builder":

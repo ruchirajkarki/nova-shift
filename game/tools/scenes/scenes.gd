@@ -147,7 +147,7 @@ func _nova(at: Vector3, yaw: float, how := {}, pose := {}) -> NovaFigure:
 
 
 func _stones(size: Vector3i, at: Vector3, turn := Vector3.ZERO, tint := Color.WHITE) -> Node3D:
-	var look := Look.skinned("stone", "stone", {"tint": _place.stone * tint})
+	var look := Look.skinned("stone", "stone-" + _place.kit, {"tint": _place.walls * tint})
 	return _put(Look.mesh(Masonry.block(size, int(at.x * 3) + size.x, false), look), at, turn)
 
 

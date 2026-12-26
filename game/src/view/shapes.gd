@@ -261,35 +261,56 @@ static func _facets(points: PackedVector3Array, colors: PackedColorArray) -> Arr
 
 ## The rock under a floor of this size, hanging down from y 0. Broken off, not built.
 static func underside(wide: float, deep: float, seed_: float) -> ArrayMesh:
-	var nx := clampi(int(wide / 1.1), 3, 22)
-	var nz := clampi(int(deep / 1.1), 3, 22)
-	var reach := minf(wide, deep)
-	var grid: Array[Vector3] = []
+	var nx := clampi(int(wide / 0.7), 4, 34)
+	var nz := clampi(int(deep / 0.7), 4, 34)
+	var reach := minf(minf(wide, deep), 9.0)
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
 	for j in nz + 1:
 		for i in nx + 1:
 			var u := float(i) / nx
 			var v := float(j) / nz
-			var rim := minf(minf(u, 1 - u) * wide, minf(v, 1 - v) * deep)
 			var p := Vector3((u - 0.5) * wide, 0, (v - 0.5) * deep)
-			var bulge := pow(clampf(rim / (reach * 0.5), 0, 1), 0.62)
-			var rough := _noise(p * 0.55, seed_)
-			var down := bulge * reach * (0.34 + 0.2 * rough) + (0.35 + 0.3 * rough if rim > 0.01 else 0.0)
+			var rim := minf(minf(u, 1 - u) * wide, minf(v, 1 - v) * deep)
+			var rough := _noise(p * 0.5, seed_)
+			var small := _noise(p * 1.3, seed_ + 9)
+			var bulge := pow(clampf(rim / (reach * 0.5), 0, 1), 0.7)
+			var down := bulge * reach * (0.24 + 0.13 * rough) + (0.22 + 0.16 * small if rim > 0.01 else 0.0)
+			# It broke along its beds, so it hangs in steps.
+			var step := down / 0.55
+			down = (floorf(step) + smoothstep(0.25, 0.8, fposmod(step, 1.0))) * 0.55
 			if rim > 0.01:
-				p.x += _noise(Vector3(p.z, p.y, p.x), seed_ + 3) * 0.3
-				p.z += _noise(p, seed_ + 5) * 0.3
+				p.x += small * 0.22
+				p.z += _noise(p, seed_ + 5) * 0.22
 			p.y = -maxf(0, down)
-			grid.append(p)
-	var points := PackedVector3Array()
-	var colors := PackedColorArray()
-	var low := reach * 0.5
+			points.append(p)
+			colors.append(Color(clampf(down / (reach * 0.42), 0, 1), 0, 0))
+	var index := PackedInt32Array()
+	var leans := PackedVector3Array()
+	leans.resize(points.size())
 	for j in nz:
 		for i in nx:
 			var k := j * (nx + 1) + i
-			var q := [grid[k], grid[k + 1], grid[k + nx + 2], grid[k + nx + 1]]
-			for n: int in ([0, 1, 2, 0, 2, 3] if (i + j) % 2 else [0, 1, 3, 1, 2, 3]):
-				points.append(q[n])
-				colors.append(Color(clampf(-q[n].y / low, 0, 1), 0, 0))
-	return _facets(points, colors)
+			var q := [k, k + 1, k + nx + 2, k + nx + 1]
+			for t: Array in ([[0, 1, 2], [0, 2, 3]] if (i + j) % 2 else [[0, 1, 3], [1, 2, 3]]):
+				var x: int = q[t[0]]
+				var y: int = q[t[1]]
+				var z: int = q[t[2]]
+				var n := (points[z] - points[x]).cross(points[y] - points[x])
+				index.append_array([x, y, z])
+				for m: int in [x, y, z]:
+					leans[m] += n
+	for i in leans.size():
+		leans[i] = leans[i].normalized()
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = points
+	a[Mesh.ARRAY_NORMAL] = leans
+	a[Mesh.ARRAY_COLOR] = colors
+	a[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return mesh
 
 
 ## A lump of rock about one across.

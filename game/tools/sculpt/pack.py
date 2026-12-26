@@ -23,8 +23,6 @@ def lines(name,size):
 for w in sys.argv[1:]:
     if w=='nova':
         c=Image.open(O+'nova_albedo.png').convert('RGB');c.putalpha(Image.open(O+'nova_glow.png').convert('L'));save(c,'nova-skin');lines('nova',1024)
-    if w=='stone':
-        save(Image.open(O+'stone_albedo.png').convert('RGB').resize((1024,1024),Image.LANCZOS),'stone-skin');lines('stone',1024)
     if w=='king':
         c=Image.open(O+'king_albedo.png').convert('RGB');c.putalpha(Image.open(O+'king_metal.png').convert('L'));save(c,'king-skin');lines('king',1024)
     if w in('keeper','socket','locksmith','builder','villager','follower'):

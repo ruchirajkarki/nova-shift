@@ -28,6 +28,9 @@ class Place:
 	## What it is built of, or nothing where it is a photograph.
 	var scenery := ""
 	var picture: Texture2D
+	## What its walls are laid from, and the light of the hour on them.
+	var kit := "court"
+	var walls := Color.WHITE
 	## How much of the way round that picture goes, in degrees, where one looks down on it.
 	var wide := 360.0
 
@@ -54,28 +57,44 @@ class Place:
 		return made
 
 
+	func laid(from: String, tint := "ffffff") -> Place:
+		kit = from
+		walls = Color(tint)
+		return self
+
+
+## What belongs to each kind of stone: what lies in its joints, how it looks sawn through, and
+## the raw rock under it. Tints for the pictures "cut" and "rock".
+const KITS := {
+	"court": {"rough": false, "fill": Color("9c8a75"), "cut": Color("fff6ea"), "rock": Color("fff0d8")},
+	"forest": {"rough": true, "fill": Color("4d5a2c"), "cut": Color("bfc6c2"), "rock": Color("dfe8d8")},
+	"beach": {"rough": true, "fill": Color(0.60, 0.62, 0.64), "cut": Color("9caab8"), "rock": Color("b8cbe0")},
+	"snow": {"rough": true, "fill": Color(1.25, 1.42, 1.70), "cut": Color("b0b6c6"), "rock": Color("bccbe6")},
+}
+
+
 ## Where a chapter is. In this order: light from above, light from below, sun, stone, glass.
 static func place(chapter: int) -> Place:
 	match chapter:
 		0:
-			return Place.photo("desert", "d9b79a", "4a2c1c", "ffc98f", "e6c9a2", "a99a86")
+			return Place.photo("desert", "d9b79a", "4a2c1c", "ffc98f", "e6c9a2", "a99a86").laid("court", "f2d2a6")
 		1:
-			return Place.photo("desert-dusk", "8f86b4", "3a2430", "d8a67c", "b9a08c", "8b84a6")
+			return Place.photo("desert-dusk", "8f86b4", "3a2430", "d8a67c", "b9a08c", "8b84a6").laid("court", "cdb09a")
 		2:
-			return Place.photo("forest", "dfe6c4", "33402a", "fff0c4", "c6c8ae", "9cc4ac")
+			return Place.photo("forest", "dfe6c4", "33402a", "fff0c4", "c6c8ae", "9cc4ac").laid("forest")
 		3:
-			return Place.photo("forest-mist", "c4d6dc", "2c3c40", "d2e0e2", "a9b4ae", "9ec4cc")
+			return Place.photo("forest-mist", "c4d6dc", "2c3c40", "d2e0e2", "a9b4ae", "9ec4cc").laid("forest", "e4ecec")
 		4:
-			return Place.built("court", "b4c8ea", "a89a86", "fff0d6", "fff0da", "6cc2a8")
+			return Place.built("court", "b4c8ea", "a89a86", "fff0d6", "fff0da", "6cc2a8").laid("court")
 		5:
-			return Place.built("court-evening", "8f97cf", "7d5c58", "9a86a0", "f0dcc6", "86b9c8")
+			return Place.built("court-evening", "8f97cf", "7d5c58", "9a86a0", "f0dcc6", "86b9c8").laid("court", "f0dfd0")
 		6:
-			return Place.photo("beach", "cfe2f2", "5a5a50", "fff1dc", "c9ccd0", "8fc6d0", 180)
+			return Place.photo("beach", "cfe2f2", "5a5a50", "fff1dc", "c9ccd0", "8fc6d0", 180).laid("beach")
 		7:
-			return Place.photo("beach-storm", "9fabb8", "33383e", "ffcf9c", "a9b0ba", "9ab4c0", 180)
+			return Place.photo("beach-storm", "9fabb8", "33383e", "ffcf9c", "a9b0ba", "9ab4c0", 180).laid("beach", "e6e8ec")
 		8:
-			return Place.photo("snow", "cfe0fa", "6d7c98", "ffe6c6", "c4c9d2", "9cc8e6", 180)
-	return Place.photo("snow-night", "7fa6b8", "1c3040", "b4c8e6", "a4b0c0", "86c4c8")
+			return Place.photo("snow", "cfe0fa", "6d7c98", "ffe6c6", "c4c9d2", "9cc8e6", 180).laid("snow")
+	return Place.photo("snow-night", "7fa6b8", "1c3040", "b4c8e6", "a4b0c0", "86c4c8").laid("snow", "dfe6f0")
 
 
 ## True where the picture has to be light: no bumps, no mirrors.

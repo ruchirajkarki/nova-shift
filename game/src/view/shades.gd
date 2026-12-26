@@ -6,6 +6,7 @@ extends SubViewport
 ## Points for each cell, and fewer where there are more cells to draw.
 const FINE := 14.0
 const MOST := 24
+const ORBS := 3
 
 var part: Vector4
 var _look := Look.material(preload("res://shaders/shades.gdshader"))
@@ -26,8 +27,10 @@ func _init(ground: Vector4) -> void:
 
 
 ## Where every wall is now, and the floor they stand on. `dark` is how much light each keeps off.
-func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat32Array, foot: Vector4) -> void:
-	var told := hash([lows, highs, dark, foot])
+## `orbs` are the balls as they are cut here: where each is, and how large.
+func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat32Array, foot: Vector4,
+		orbs: PackedVector4Array) -> void:
+	var told := hash([lows, highs, dark, foot, orbs])
 	if told == _told:
 		return
 	_told = told
@@ -40,4 +43,6 @@ func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat
 	_look.set_shader_parameter("dark", dark)
 	_look.set_shader_parameter("many", many)
 	_look.set_shader_parameter("foot", foot)
+	orbs.resize(ORBS)
+	_look.set_shader_parameter("orbs", orbs)
 	render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -3,13 +3,19 @@ extends RefCounted
 ## Walls, floors and blocks laid from a kit of sculpted stones, one mesh for each.
 
 const KIT := preload("res://art/real/stones.glb")
+## The same with uneven sides and worn edges, for places where no mason has been for long.
+const ROUGH := preload("res://art/real/stones-rough.glb")
 ## How long and how deep each stone of the kit is, in cells. All are one high.
 const SIZES: Array[Vector2i] = [
 	Vector2i(3, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 2),
 	Vector2i(3, 1), Vector2i(2, 1), Vector2i(2, 1), Vector2i(1, 1), Vector2i(1, 1),
 ]
 
-static var _stones: Array[Array] = []
+## How far from a joint it gets darker, and how dark it is right there.
+const JOINT := 0.32
+const DARK := 0.4
+
+static var _kits := {}
 ## The last few blocks laid, for when a room starts over.
 static var _laid := {}
 
@@ -19,27 +25,31 @@ var _tangent := PackedFloat32Array()
 var _uv := PackedVector2Array()
 var _colour := PackedColorArray()
 var _index := PackedInt32Array()
+var _from: Array
 var _random := RandomNumberGenerator.new()
 
 
-static func _kit() -> Array[Array]:
-	if _stones.is_empty():
-		var all := KIT.instantiate()
+static func _kit(rough: bool) -> Array:
+	if not _kits.has(rough):
+		var all := (ROUGH if rough else KIT).instantiate()
+		var stones := []
 		for i in SIZES.size():
-			_stones.append((all.find_child("stone%d" % i, true, false) as MeshInstance3D).mesh.surface_get_arrays(0))
+			stones.append((all.find_child("stone%d" % i, true, false) as MeshInstance3D).mesh.surface_get_arrays(0))
 		all.free()
-	return _stones
+		_kits[rough] = stones
+	return _kits[rough]
 
 
 ## A block of this many cells, round its own middle. Where nobody can walk round it, `page`
 ## leaves the back out and gives it a second row of depth.
-static func block(size: Vector3i, seed_: int, page: bool) -> ArrayMesh:
-	var key := [size, seed_, page]
+static func block(size: Vector3i, seed_: int, page: bool, rough := false) -> ArrayMesh:
+	var key := [size, seed_, page, rough]
 	if _laid.has(key):
 		return _laid[key]
 	if _laid.size() > 60:
 		_laid.clear()
 	var made := Masonry.new()
+	made._from = _kit(rough)
 	made._random.seed = seed_ * 7919 + size.x * 31 + size.y
 	var deep := 2 if page and size.z == 1 else size.z
 	for row in size.y:
@@ -121,20 +131,23 @@ func _set_stone(size: Vector3i, cell: Vector3i, foot: Vector2i, pick: Vector2i, 
 		return
 	var turn := (PI / 2 if pick.y else 0.0) + (PI if _random.randf() < 0.5 else 0.0)
 	var basis := Basis(Vector3.UP, turn)
-	basis = basis.rotated(Vector3.BACK, _random.randfn(0, 0.006)).rotated(Vector3.UP, _random.randfn(0, 0.01))
+	basis = basis.rotated(Vector3.BACK, _random.randfn(0, 0.011)).rotated(Vector3.UP, _random.randfn(0, 0.008))
 	var place := Vector3(
 		cell.x + foot.x / 2.0 - size.x / 2.0,
-		cell.y + 0.5 - size.y / 2.0 + _random.randfn(0, 0.012),
+		cell.y + 0.5 - size.y / 2.0 + clampf(_random.randfn(0, 0.022), -0.05, 0.05),
 		cell.z + foot.y / 2.0 - size.z / 2.0
 	)
 	if page:
 		place.z += _random.randf_range(-0.07, 0.07)
-	var shade := _random.randf_range(0.82, 1.1)
+	var shade := _random.randf_range(0.78, 1.1)
 	var warm := _random.randf_range(-0.05, 0.05)
-	_lay(_kit()[pick.x], Transform3D(basis, place), Color(shade * (1 + warm), shade, shade * (1 - warm)), hidden)
+	_lay(
+		_from[pick.x], Transform3D(basis, place), Color(shade * (1 + warm), shade, shade * (1 - warm)), hidden,
+		Vector3(foot.x, 1, foot.y) / 2
+	)
 
 
-func _lay(from: Array, to: Transform3D, tint: Color, hidden: Array) -> void:
+func _lay(from: Array, to: Transform3D, tint: Color, hidden: Array, half: Vector3) -> void:
 	var points: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = from[Mesh.ARRAY_NORMAL]
 	var tangents: PackedFloat32Array = from[Mesh.ARRAY_TANGENT]
@@ -163,8 +176,17 @@ func _lay(from: Array, to: Transform3D, tint: Color, hidden: Array) -> void:
 				var t := to.basis * Vector3(tangents[i * 4], tangents[i * 4 + 1], tangents[i * 4 + 2])
 				_tangent.append_array([t.x, t.y, t.z, tangents[i * 4 + 3]])
 				_uv.append(uvs[i])
-				_colour.append(tint)
+				_colour.append(tint * _dim(to.basis * points[i], hidden, half))
 			_index.append(kept[i])
+
+
+## How much light is left at this point of a stone: less and less towards a stone beside it.
+static func _dim(p: Vector3, hidden: Array, half: Vector3) -> float:
+	var dark := 0.0
+	for axis in 3:
+		if hidden[axis * 2 + (1 if p[axis] > 0 else 0)]:
+			dark = maxf(dark, 1 - (half[axis] - absf(p[axis])) / JOINT)
+	return 1 - DARK * dark * dark
 
 
 ## Left, right, down, up, away, towards us; or -1 on a rounded edge.

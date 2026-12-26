@@ -6,7 +6,9 @@ from outside. The places are made in `tools/places`. Run these from any empty fo
 | Script | Makes |
 | --- | --- |
 | `surfaces.py` | Sawn stone, raw rock and iron that repeat, straight into `art/real` |
-| `stones.py 1024 24` | The kit of cut stones: `out/stones.glb` and its pictures |
+| `stones.py <kit>` | One kind of cut stone: `court`, `forest`, `beach` or `snow`, straight into `art/real`. No Blender, about a minute |
+| `stones.py shapes` | The nine shapes all of them share, squared (`stones.glb`) and uneven (`stones-rough.glb`) |
+| `ball.py` | The skin of the great balls. No Blender. The white vein is in `shaders/real_ball.gdshader` |
 | `nova.py` (`nova.py preview` for a quick look) | Nova, his bones and his skin |
 | `king.py` | The Folded King's three collars |
 | `figures.py <name>` (`preview` too) | `keeper`, `socket` (the eye), `locksmith`, `builder`, `villager`, `follower` |
