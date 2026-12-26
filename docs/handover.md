@@ -13,11 +13,16 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 - Free play opens after the last boss (`FREE_AFTER` in `rules/src/free.ts`), as the owner chose. Until build 8 it was the first
   one. Who had it open there finds it closed until the Builder is done; the lights and people found stay in the save.
 - Extra hints cost coins, and an ad gives coins, as the owner chose. The first hint in a room is free. All the numbers are at the
-  top of `game/src/ui/coins.gd`; only a hint that was shown is paid for. `game/src/ads.gd` asks an Android plugin called
-  `NovaAds` for the ad. **That plugin isn't there yet:** Google's ads kit comes with AdMob's terms, so it waits for the owner's
-  yes. Without it there are no coins to earn, and hints stay free. `NOVA_ADS=earned`, `closed` or `none` pretends on a computer.
+  top of `game/src/ui/coins.gd`; only a hint that was shown is paid for. Where there are no ads, as in the browser version, hints
+  stay free. `NOVA_ADS=earned`, `closed` or `none` pretends to have ads on a computer.
+- The ads are Google's (AdMob, Next-Gen SDK), one kind only: the player asks for it and gets coins. `game/src/ads.gd` talks to
+  `game/addons/nova_ads/NovaAds.java`, and `plugin.gd` beside that puts Google's kit into the export. Nothing of Google's runs
+  until the coins page is opened. That needs Godot's Gradle build, which the App workflow sets up in `game/android/`.
 - The ad places in `game/project.godot` under `[ads]` are Google's own test ads. The real ones go beside them as `app.store` and
-  `rewarded.store`, which only an export with the feature `store` reads. A build for testing must never ask for a real ad.
+  `rewarded.store`, which only an export with the feature `store` reads. A build for testing must never ask for a real ad: Google
+  can close the account for it.
+- Every player is treated as a child (`ads/for_children`): ads for everyone, nothing personal, no advertising id. Ads pay less that
+  way. It stays until the owner says whom the game is for.
 - Newest changes: a guardian's light is solid red where it looks now and dashed where it looks next, and voices finish while
   Nova moves (`Sound.say` takes over, `Sound.remark` waits for its turn and gets stale after four seconds).
 - `old-web/` is the first version of the game, kept to look things up. Nothing uses it.
@@ -83,6 +88,8 @@ and ceiling in different layers (`seam`). More rooms or places come only after t
 ### 4. Before a store
 
 - A credits page in the game (see `docs/credits.md`).
+- For the ads: an AdMob account of the owner's own, its app and ad place under `[ads]`, Google's consent message set up there, a
+  privacy policy, and Google Play's forms on data, ads and the age of the players.
 - A new signing key that never comes near this repo. `game/android-test-key` is public.
 - The owner still has to say whether the name stays. It is close to Nova Drift, a space shooter.
 
@@ -105,7 +112,7 @@ Godot 4.7.2 has to be on the path as `godot`. Without a screen, put `xvfb-run -a
 `tests/shots.gd` says how to ask for a picture. `way32` plays 32 acts of the room's own way first, through its stages. `PICTURE`
 is 0, 1 or 2 for low, medium or high. Look at every changed room at both phone shapes.
 
-A change goes on a branch with a pull request into `main`. `App` runs after the merge and takes about ten minutes.
+A change goes on a branch with a pull request into `main`. A branch called `try/…` gets an app built without publishing it. `App` runs after the merge and takes about ten minutes.
 
 ## Voices
 
@@ -118,6 +125,7 @@ A change goes on a branch with a pull request into `main`. `App` runs after the 
 - How smoothly any build runs. The owner plays it on an Android phone and has not said yet.
 - The new beams, and voices while moving. Both were tested on a computer without a graphics card or a loudspeaker.
 - The small app with its own engine.
+- The ads. A real phone has not shown one yet.
 - The voices of the characters, by ear, apart from the storyteller and the guide, whom the owner likes.
 - The real places. They were only timed on a computer without a graphics card.
 
