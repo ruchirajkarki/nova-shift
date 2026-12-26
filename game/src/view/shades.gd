@@ -3,8 +3,8 @@ extends SubViewport
 ## The shadows that walls throw on a floor, drawn into a small picture whenever one of the
 ## walls has moved, so that the floor only has to look them up.
 
-## Points for each cell.
-const FINE := 14
+## Points for each cell, and fewer where there are more cells to draw.
+const FINE := 14.0
 const MOST := 24
 
 var part: Vector4
@@ -14,7 +14,8 @@ var _told := 0
 
 func _init(ground: Vector4) -> void:
 	part = Vector4(ground.x, ground.y, ground.z - ground.x, ground.w - ground.y)
-	size = Vector2i(ceili(part.z * FINE), ceili(part.w * FINE)).clamp(Vector2i.ONE * 8, Vector2i.ONE * 1024)
+	var fine := FINE if part.z * part.w < 300 else 10.0
+	size = Vector2i(ceili(part.z * fine), ceili(part.w * fine)).clamp(Vector2i.ONE * 8, Vector2i.ONE * 1024)
 	disable_3d = true
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	var sheet := ColorRect.new()
@@ -24,9 +25,9 @@ func _init(ground: Vector4) -> void:
 	_look.set_shader_parameter("shaded", part)
 
 
-## Where every wall is now. `dark` is how much light each keeps off.
-func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat32Array) -> void:
-	var told := hash([lows, highs, dark])
+## Where every wall is now, and the floor they stand on. `dark` is how much light each keeps off.
+func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat32Array, foot: Vector4) -> void:
+	var told := hash([lows, highs, dark, foot])
 	if told == _told:
 		return
 	_told = told
@@ -38,4 +39,5 @@ func draw(lows: PackedVector3Array, highs: PackedVector3Array, dark: PackedFloat
 	_look.set_shader_parameter("highs", highs)
 	_look.set_shader_parameter("dark", dark)
 	_look.set_shader_parameter("many", many)
+	_look.set_shader_parameter("foot", foot)
 	render_target_update_mode = SubViewport.UPDATE_ONCE

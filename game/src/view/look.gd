@@ -25,6 +25,8 @@ class Place:
 	var glass: Color
 	var air: Color
 	var around: Texture2D
+	## The real place this chapter is in, or nothing where rooms still float in a picture.
+	var scenery := ""
 
 	func _init(name: String, a: String, b: String, light: String, s: String, g: String, far: String) -> void:
 		around = load("res://art/real/around-%s.webp" % name)
@@ -35,9 +37,22 @@ class Place:
 		glass = Color(g)
 		air = Color(far)
 
+	static func real(name: String, a: String, b: String, light: String, s: String, g: String) -> Place:
+		var made := Place.new("open", a, b, light, s, g, a)
+		made.scenery = name
+		made.around = load("res://art/places/%s-around.webp" % name)
+		return made
 
-static func place(world: int) -> Place:
-	match world:
+
+## Where a room is: in the real place of its chapter, or in the picture of its world.
+static func place(room: Room) -> Place:
+	if room.chapter == 4 and room.world == 3:
+		return Place.real("court", "b4c8ea", "a89a86", "fff0d6", "fff0da", "6cc2a8")
+	return world(room.world)
+
+
+static func world(number: int) -> Place:
+	match number:
 		1:
 			return Place.new("line", "c9b7a2", "2a1c18", "ffd9ae", "a89c94", "8d8378", "3a2015")
 		2:
@@ -49,25 +64,34 @@ static func place(world: int) -> Place:
 
 ## True where the picture has to be light: no bumps, no mirrors.
 static var lite := false
+## True where there is power to spare: polished floors.
+static var full := false
 static var _shaders := {}
+
+
+## How heavy a picture may be.
+static func weigh(is_lite: bool, is_full: bool) -> void:
+	lite = is_lite
+	full = is_full
 
 
 ## One of the sculpted look's shaders, in full or without what a slow phone can't carry.
 static func shader(name: String) -> Shader:
-	var key := name + ("-lite" if lite else "")
+	var level := "LITE" if lite else ("FULL" if full else "")
+	var key := name + level
 	if not _shaders.has(key):
-		var from: Shader = load("res://shaders/real_%s.gdshader" % name)
-		if lite:
+		var from: Shader = load("res://shaders/%s.gdshader" % name)
+		if lite or full and "FULL" in from.code:
 			var code := from.code
 			var line := code.find("\n", code.find("shader_type"))
 			from = Shader.new()
-			from.code = code.insert(line, "\n#define LITE")
+			from.code = code.insert(line, "\n#define " + level)
 		_shaders[key] = from
 	return _shaders[key]
 
 
 static func real(name: String, values := {}) -> ShaderMaterial:
-	return material(shader(name), values)
+	return material(shader("real_" + name), values)
 
 
 ## With the pictures of one sculpture or one stuff.

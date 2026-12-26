@@ -61,7 +61,9 @@ var _slider := LayerSlider.new()
 var _wait: Button
 var _tide := TideCount.new()
 ## Darkens the picture under the words, wherever the floor happens to be.
+## What darkens the picture behind the words below, and behind the buttons above.
 var _under := TextureRect.new()
+var _top := TextureRect.new()
 var _story: Label
 var _how: Label
 var _note: Label
@@ -132,18 +134,9 @@ func _init(m: Node, r: Room, i: int) -> void:
 	add_child(_wait)
 	add_child(_tide)
 
-	var fade := GradientTexture2D.new()
-	fade.gradient = Gradient.new()
-	fade.gradient.colors = PackedColorArray([Color(Ui.INK, 0), Color(Ui.INK, 0.88)])
-	fade.gradient.offsets = PackedFloat32Array([0, 0.45])
-	fade.fill_to = Vector2(0, 1)
-	fade.width = 4
-	fade.height = 64
-	_under.texture = fade
-	_under.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_under.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_under)
-	move_child(_under, _area.get_index() + 1)
+	_shade(_under, 0.74, 0.45)
+	_shade(_top, 0.62, 1.0)
+	_top.flip_v = true
 	_story = Ui.shadow(Ui.heading(room.story, 19))
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -165,6 +158,22 @@ func _init(m: Node, r: Room, i: int) -> void:
 	_keys.step.connect(do)
 	add_child(_keys)
 	add_child(_finger_mark)
+
+
+## Darker towards the bottom, all of it from this far down.
+func _shade(into: TextureRect, dark: float, full: float) -> void:
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color(Ui.INK, 0), Color(Ui.INK, dark)])
+	fade.gradient.offsets = PackedFloat32Array([0, full])
+	fade.fill_to = Vector2(0, 1)
+	fade.width = 4
+	fade.height = 64
+	into.texture = fade
+	into.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	into.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(into)
+	move_child(into, _area.get_index() + 1)
 
 
 func _ready() -> void:
@@ -642,6 +651,7 @@ func _lay_out() -> void:
 	var tall := size.x < size.y
 	var a := safe.position + Vector2(12, 8)
 	var b := safe.end - Vector2(12, 12)
+	_top.size = Vector2(size.x, a.y + 116)
 	_tools.reset_size()
 	_tools.position = Vector2(b.x - _tools.size.x + 6, a.y - 2)
 	_title.position = a + Vector2(4, 0)

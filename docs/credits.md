@@ -7,7 +7,9 @@
 | Rozha One          | Indian Type Foundry                                                            | SIL Open Font License 1.1 (`game/fonts/rozha-one-OFL.txt`) | Titles and story lines                                      |
 | The voices         | Made with ElevenLabs from this game's own script, with voices from its library | ElevenLabs' terms                                          | The story, everyone who speaks in it, and the guide         |
 
-The pictures, models, music and sound effects are the game's own, made by the scripts in `game/tools`.
+The pictures, models, music and sound effects are the game's own, made by the scripts in `game/tools`. Two of the tiles that
+the real places are made with, clay_plaster and grey_roof_01, are from [Poly Haven](https://polyhaven.com) and
+[CC0](https://polyhaven.com/license): free for any use, a store app included, without naming anyone.
 
 **Before a store release:** the MIT and font licenses ask for their text to come with the app, so the game needs a
 credits page. It has none yet.

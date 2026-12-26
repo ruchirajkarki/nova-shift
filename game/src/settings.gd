@@ -12,12 +12,15 @@ class Quality:
 	var dust := 110
 	## Stone without its bumps, and nothing that mirrors.
 	var lite := false
+	## Polished floors that mirror what stands on them.
+	var full := false
 
-	func _init(s: float, m: Viewport.MSAA, d: int, l: bool) -> void:
+	func _init(s: float, m: Viewport.MSAA, d: int, l := false, f := false) -> void:
 		scale = s
 		msaa = m
 		dust = d
 		lite = l
+		full = f
 
 ## Points along the short side of the picture that are always enough.
 const MOST := 1080.0
@@ -25,8 +28,8 @@ const NAMES := ["low", "medium", "high"]
 ## The same rooms at three weights, from what any phone can carry to all there is.
 var levels: Array[Quality] = [
 	Quality.new(0.7, Viewport.MSAA_DISABLED, 40, true),
-	Quality.new(0.85, Viewport.MSAA_2X, 110, false),
-	Quality.new(1.0, Viewport.MSAA_4X, 220, false),
+	Quality.new(0.85, Viewport.MSAA_2X, 110),
+	Quality.new(1.0, Viewport.MSAA_4X, 220, false, true),
 ]
 
 var sound := true

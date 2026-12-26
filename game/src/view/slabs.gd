@@ -16,6 +16,7 @@ class Slab:
 	var core_look: ShaderMaterial
 	var wall: MeshInstance3D
 	var wall_look: ShaderMaterial
+	var tint := Color.WHITE
 	var chalk: MeshInstance3D
 	var chalk_look: ShaderMaterial
 	var rock: MeshInstance3D
@@ -33,6 +34,8 @@ class Slab:
 	var pips: Array[Look.Halo] = []
 
 
+## How much further the shadows of a room are followed, away from the sun above all.
+const BEYOND := Vector4(-1, -7, 8, 1)
 const CLEAR := {"glass": 0.3, "door": 0.62, "hatch": 0.5}
 ## Dark stone, and leaves for one of them.
 const GUARDIAN := Color("8d7b7c")
@@ -44,10 +47,9 @@ var _place: Look.Place
 var _page := false
 var _shades: Shades
 
-
 func _init(show: Show) -> void:
 	var stage := show.stage()
-	_place = Look.place(show.room.world)
+	_place = Look.place(show.room)
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
 	for wall in stage.walls:
@@ -85,7 +87,8 @@ func _lay_ground(stage: Room.Stage) -> void:
 				maxf(all.z, wall.to.x + 0.5), maxf(all.w, wall.to.z + 0.5)
 			)
 	if all.x < INF:
-		_shades = Shades.new(all)
+		# In a real place the shadows go on, over the edge and across its floor.
+		_shades = Shades.new(all + BEYOND if _place.scenery else all)
 		add_child(_shades)
 
 
@@ -132,7 +135,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		tint = tint * (HEDGE if show.room.id == "hedge" else GUARDIAN)
 		if show.room.id != "hedge":
 			s.wall_look.set_shader_parameter("seam", Look.ROSE * 0.8)
-		s.core_look.set_shader_parameter("tint", tint)
+	s.tint = tint
 	s.wall_look.set_shader_parameter("tint", tint)
 	var seed_ := _slabs.size() + s.box.from.x
 	s.wall = Look.mesh(Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page), s.wall_look)
@@ -143,7 +146,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		s.wall_look.set_shader_parameter("shaded", _shades.part)
 	elif _shades:
 		s.wall_look.set_shader_parameter("stands", 1.0)
-	if s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
+	if not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
 		s.rock = Look.mesh(
 			Shapes.underside(size.x + 0.9, size.z + 0.9, s.box.from.x + 2.0),
 			Look.skinned("rock", "rock", {"tint": tint, "across": 4.0})
@@ -175,21 +178,31 @@ func update(show: Show, dt: float) -> void:
 		_mark(s, e, show, speed, dt)
 		if s.gate:
 			_count(s, show, e, dt)
-	if _shades and show.dim() >= 3:
+	if _shades and (show.dim() >= 3 or _place.scenery):
 		_cast()
+
+
+## The shadows on the floor, and the part of the room they are for.
+func shades() -> Shades:
+	return _shades
 
 
 func _cast() -> void:
 	var lows := PackedVector3Array()
 	var highs := PackedVector3Array()
 	var dark := PackedFloat32Array()
+	var foot := Vector4(INF, INF, -INF, -INF)
 	for s in _slabs:
+		if s.here > 0.5 and _is_floor(s.box):
+			foot = Vector4(
+				minf(foot.x, s.low.x), minf(foot.y, s.low.z), maxf(foot.z, s.high.x), maxf(foot.w, s.high.z)
+			)
 		if s.dark > 0 and s.here > 0.02:
 			var half := (s.high - s.low) / 2 * s.here
 			lows.append((s.low + s.high) / 2 - half)
 			highs.append((s.low + s.high) / 2 + half)
 			dark.append(s.dark)
-	_shades.draw(lows, highs, dark)
+	_shades.draw(lows, highs, dark, foot)
 
 
 ## Tall ones slide away upwards, small ones pinch shut and open.
@@ -226,15 +239,19 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	if s.wall:
 		s.wall.visible = there
 		whole = _cut(s)
-	s.core.visible = there and not whole
+	s.core.visible = there
 	if s.rock:
 		s.rock.visible = there and show.dim() >= 3
 		s.rock.position = Vector3(s.middle.x, s.low.y + 0.06, s.middle.z)
 		s.rock.scale = Vector3.ONE * maxf(0.01, s.here)
 	if not s.core.visible:
 		return
-	# A hair smaller than its cells, so neighbours keep a seam between them.
-	var half := (s.high - s.low - Vector3.ONE * (0.09 if s.wall else 0.03)) / 2 * (0.4 + 0.6 * s.here)
+	# A hair smaller than its cells, so neighbours keep a seam between them. Inside a whole wall
+	# it is only the dark between the stones.
+	var seam := 0.5 if whole else (0.09 if s.wall else 0.03)
+	if s.wall:
+		s.core_look.set_shader_parameter("tint", s.tint * (0.3 if whole else 1.0))
+	var half := (s.high - s.low - Vector3.ONE * seam) / 2 * (0.4 + 0.6 * s.here)
 	if s.here < 1:
 		half *= s.here
 	s.core_look.set_shader_parameter("size_half", half)
@@ -268,7 +285,7 @@ func _cut(s: Slab) -> bool:
 			high[axis] -= 0.04
 			whole = false
 	s.wall.position = s.middle
-	s.wall_look.set_shader_parameter("cut", 0.0 if whole else 1.0)
+	s.wall_look.shader = Look.shader("real_stone" if whole else "real_stone_cut")
 	s.wall_look.set_shader_parameter("low", low)
 	s.wall_look.set_shader_parameter("high", high)
 	return whole

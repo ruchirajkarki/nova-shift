@@ -69,7 +69,7 @@ func nova() -> void:
 ## Which world it is in, and where the camera stands: what it looks at, from how far, from
 ## how high and from which side.
 func _look(world: int, at: Vector3, far: float, lift := 0.0, turn := 0.0, wide := 26.0) -> void:
-	_place = Look.place(world)
+	_place = Look.world(world)
 	RenderingServer.global_shader_parameter_set("from_above", _place.above)
 	RenderingServer.global_shader_parameter_set("from_below", _place.below)
 	RenderingServer.global_shader_parameter_set("sun", _place.sun)

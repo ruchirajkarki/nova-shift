@@ -13,10 +13,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = tint.rgb;
-	float a = tint.a;
-	if (dashes > 0.5) {
-		a *= step(0.45, fract((at.x + at.y + at.z) * 1.6));
-	}
-	ALPHA = a;
+	// Dark between the dashes, so that they can be seen on white stone too.
+	float dash = max(1.0 - dashes, step(0.45, fract((at.x + at.y + at.z) * 1.6)));
+	ALBEDO = tint.rgb * mix(0.04, 1.0, dash);
+	ALPHA = tint.a * mix(0.7, 1.0, dash);
 }
