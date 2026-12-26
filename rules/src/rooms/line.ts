@@ -100,6 +100,29 @@ export const LINE: readonly LevelText[] = [
     par: { moves: 38, shifts: 0, powers: 0 },
   },
   {
+    id: "key-runs",
+    world: 1,
+    chapter: 0,
+    name: "The key that kept going",
+    story:
+      "The key was ahead of him, and then beside him, and then behind him. It only knew three places.",
+    nudge: "Don't run after it. Stand where it comes next.",
+    size: [25],
+    dims: [1],
+    stages: [
+      {
+        start: { at: [12], dim: 1 },
+        goal: [23],
+        shifts: 0,
+        gates: [{ from: [14], to: [14], beat: "###.." }],
+        keys: [{ path: [[17], [10], [3]], stay: 5 }],
+        doors: [{ from: [20], to: [20], key: 0 }],
+      },
+    ],
+    needs: [],
+    par: { moves: 18, shifts: 0, powers: 0 },
+  },
+  {
     id: "follower",
     world: 1,
     chapter: 0,
@@ -192,6 +215,38 @@ export const LINE: readonly LevelText[] = [
     ],
     needs: ["pause"],
     par: { moves: 17, shifts: 0, powers: 1 },
+  },
+  {
+    id: "push",
+    world: 1,
+    chapter: 1,
+    name: "A push from behind",
+    story:
+      "A stone came up behind him, faster than he could walk. For once he didn't get out of the way.",
+    nudge:
+      "The light sleeps for a moment, and you are too slow for it. The stone isn't. Let it take you.",
+    size: [27],
+    dims: [1],
+    stages: [
+      {
+        start: { at: [5], dim: 1 },
+        goal: [25],
+        shifts: 0,
+        lights: [{ at: 17, length: 8, speed: 0, every: 12, glow: "#####......#" }],
+        keys: [{ path: [[2]] }],
+        doors: [{ from: [22], to: [22], key: 0 }],
+        movers: [
+          {
+            from: [0],
+            to: [1],
+            // Two cells a beat, and out of the way in between.
+            path: [[0, 9], [0, 9], [0], [2], [4], [6], [8], [10], [12], [14], [16], [0, 9]],
+          },
+        ],
+      },
+    ],
+    needs: [],
+    par: { moves: 14, shifts: 0, powers: 0 },
   },
   {
     id: "blinker",

@@ -89,7 +89,7 @@ class Path extends Control:
 	var _press := Vector2.INF
 	## The lines between the rooms, by world. Worked out once for each width.
 	var _ways: Array[PackedVector2Array] = []
-	var _seen := -1
+	var _seen := INF
 	var _nova: Texture2D = load("res://art/nova.webp")
 	var _star: Texture2D = load("res://art/marks/star.svg")
 	var _star_off: Texture2D = load("res://art/marks/star-off.svg")
@@ -135,9 +135,8 @@ class Path extends Control:
 
 	## Draws again only when there is something else to see.
 	func _process(_delta: float) -> void:
-		var at: int = (get_parent() as ScrollContainer).scroll_vertical
-		if at != _seen:
-			_seen = at
+		if position.y != _seen:
+			_seen = position.y
 			queue_redraw()
 
 	func _place(i: int) -> Vector2:
@@ -216,20 +215,21 @@ class Path extends Control:
 		if s.world == 4 and Game.scenes.has("end"):
 			_link("Choose again what becomes of the walls", Vector2(mid, up(s.to) - 30), "end")
 
-	## The same painted sky as in its rooms, as wide as the screen and as long as it takes.
+	## The place its rooms are in. It stands still behind the path and fills the screen, and
+	## each world shows its own part of the way up.
 	func _sky(picture: Texture2D, low: float, high: float) -> void:
-		var wide := maxf(size.x, 700)
-		var tile := Vector2(wide, wide / picture.get_width() * picture.get_height())
-		var y := high
-		var way_up := 1
-		# Every other one upside down, so that the edges meet.
-		while y < low:
-			var from := y if way_up > 0 else y + tile.y
-			draw_set_transform(Vector2((size.x - wide) / 2, from), 0, Vector2(1, way_up))
-			draw_texture_rect(picture, Rect2(Vector2.ZERO, tile), false, Color(1, 1, 1, 0.55))
-			y += tile.y
-			way_up = -way_up
-		draw_set_transform(Vector2.ZERO)
+		var view: ScrollContainer = get_parent()
+		var top := maxf(high, -position.y)
+		var end := minf(low, -position.y + view.size.y)
+		if top >= end:
+			return
+		var scale_ := maxf(size.x, view.size.y) / picture.get_width()
+		var shown := Vector2(size.x, view.size.y) / scale_
+		var from := (picture.get_size() - shown) / 2 + Vector2(0, (top + position.y) / scale_)
+		draw_texture_rect_region(
+			picture, Rect2(0, top, size.x, end - top),
+			Rect2(from, Vector2(shown.x, (end - top) / scale_)), Color(1, 1, 1, 0.55)
+		)
 
 	## The wall between two worlds: whole, cracked where he broke through, with the crack he
 	## left in it at the end, or gone, with only light where it was.

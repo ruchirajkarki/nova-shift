@@ -47,8 +47,8 @@ function roam(dims: readonly Dim[]) {
   return { states, lost: states.length - canGoHome.size, found };
 }
 
-it("opens after a room that exists", () => {
-  expect(LEVELS.some((l) => l.id === FREE_AFTER)).toBe(true);
+it("opens after the last boss, because it shows them all at rest", () => {
+  expect(LEVELS.at(-1)?.id).toBe(FREE_AFTER);
 });
 
 it("has something for him with only a line and a page, and never traps him", () => {

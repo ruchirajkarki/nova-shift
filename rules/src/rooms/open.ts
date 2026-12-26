@@ -85,6 +85,31 @@ export const OPEN: readonly LevelText[] = [
     par: { moves: 18, shifts: 2, powers: 0 },
   },
   {
+    id: "hill",
+    world: 4,
+    chapter: 6,
+    name: "A hill in another layer",
+    story:
+      "There was no way across. A few layers over, the top of something round was showing, and it looked solid.",
+    nudge: "The round thing is biggest in its own layer. Go there, and it fills the gap.",
+    size: [25, 9, 7, 9],
+    dims: [3, 4],
+    walls: [
+      { from: [0, 0], to: [6, 0] },
+      { from: [18, 0], to: [24, 0] },
+    ],
+    stages: [
+      {
+        start: { at: [2, 2, 3, 1], dim: 3 },
+        goal: [22, 2, 3, 1],
+        shifts: 3,
+        balls: [{ at: [12, -5, 3], r: 6.5, drift: [6] }],
+      },
+    ],
+    needs: [4],
+    par: { moves: 22, shifts: 1, powers: 0 },
+  },
+  {
     id: "drifter",
     world: 4,
     chapter: 6,
@@ -208,6 +233,47 @@ export const OPEN: readonly LevelText[] = [
     stages: [{ start: { at: [5, 2, 4, 1], dim: 3 }, goal: [19, 2, 4, 7], shifts: 4 }],
     needs: [4],
     par: { moves: 24, shifts: 1, powers: 0 },
+  },
+  {
+    id: "pushed",
+    world: 4,
+    chapter: 7,
+    name: "Pushed next door",
+    story:
+      "He couldn't leave this box by himself. But something was going that way, and it didn't ask.",
+    nudge: "You can't step through the layers here. What moves through them can take you along.",
+    size: [23, 7, 9, 9],
+    dims: [3],
+    walls: [
+      floor,
+      { from: [2, 1, 1, 0], to: [2, 6, 7, 2], look: "glass" },
+      { from: [9, 1, 1, 0], to: [9, 6, 7, 2], look: "glass" },
+      { from: [3, 1, 1, 0], to: [8, 6, 1, 2], look: "glass" },
+      { from: [3, 1, 7, 0], to: [8, 6, 7, 2], look: "glass" },
+      { from: [16, 1, 0, 3], to: [16, 6, 8, 8], look: "glass" },
+    ],
+    stages: [
+      {
+        start: { at: [5, 2, 4, 1], dim: 3 },
+        goal: [20, 2, 4, 1],
+        shifts: 0,
+        // One goes up through the layers, and the other comes down.
+        movers: [
+          {
+            from: [7, 1, 2, -6],
+            to: [8, 5, 6, -2],
+            path: [0, 1, 2, 3, 4, 5, 5, 5, 4, 3, 2, 1].map((w) => [0, 0, 0, w]),
+          },
+          {
+            from: [12, 1, 2, 2],
+            to: [13, 5, 6, 6],
+            path: [7, 6, 5, 4, 3, 2, 1, 0, 0, 2, 4, 6].map((w) => [0, 0, 0, w]),
+          },
+        ],
+      },
+    ],
+    needs: [],
+    par: { moves: 24, shifts: 0, powers: 0 },
   },
   {
     id: "nest",
@@ -394,6 +460,33 @@ export const OPEN: readonly LevelText[] = [
     par: { moves: 44, shifts: 0, powers: 1 },
   },
   {
+    id: "wide-and-thin",
+    world: 4,
+    chapter: 8,
+    name: "Wide and thin",
+    story: "The wall wanted him thin. The bridge behind it wanted him wide.",
+    nudge: "Thin feet fall where wide feet stand. Leave 4D and come back, and you are wide again.",
+    size: [29, 7, 7, 9],
+    dims: [3, 4],
+    walls: [
+      { from: [0, 0], to: [16, 0] },
+      { from: [23, 0], to: [28, 0] },
+      // Two half bridges, a layer apart: only wide feet reach both.
+      { from: [17, 0, 0, 3], to: [19, 0, 6, 3] },
+      { from: [20, 0, 0, 5], to: [22, 0, 6, 5] },
+      // One layer wide, with a bend in it.
+      { from: [6, 1, 0, 0], to: [12, 6, 6, 5], look: "glass" },
+      { from: [6, 1, 0, 8], to: [12, 6, 6, 8], look: "glass" },
+      { from: [6, 1, 0, 6], to: [7, 6, 6, 6], look: "glass" },
+      { from: [11, 1, 0, 7], to: [12, 6, 6, 7], look: "glass" },
+    ],
+    stages: [
+      { start: { at: [2, 2, 3, 3], dim: 4 }, goal: [26, 2, 3, 4], shifts: 4, powers: { phase: 3 } },
+    ],
+    needs: [3, "phase"],
+    par: { moves: 30, shifts: 2, powers: 1 },
+  },
+  {
     id: "sieve",
     world: 4,
     chapter: 8,
@@ -512,6 +605,32 @@ export const OPEN: readonly LevelText[] = [
     ],
     needs: [1, "turn", "pause"],
     par: { moves: 27, shifts: 2, powers: 2 },
+  },
+  {
+    id: "seam",
+    world: 4,
+    chapter: 9,
+    name: "The seam",
+    story:
+      "There was a floor in these layers and a ceiling in those, and down kept changing its mind.",
+    nudge:
+      "Where floor and ceiling meet, wide feet have both. Something stands in the way there, so count before you go round it.",
+    size: [27, 10, 7, 9],
+    dims: [3, 4],
+    walls: [
+      { from: [0, 0], to: [5, 0] },
+      { from: [21, 0], to: [26, 0] },
+      { from: [0, 9], to: [5, 9] },
+      { from: [21, 9], to: [26, 9] },
+      { from: [6, 0, 0, 5], to: [20, 0, 6, 8] },
+      { from: [6, 9, 0, 0], to: [20, 9, 6, 3] },
+      { from: [13, 1, 0, 2], to: [13, 8, 6, 6], look: "glass" },
+    ],
+    stages: [
+      { start: { at: [2, 2, 3, 4], dim: 3 }, goal: [24, 2, 3, 4], shifts: 5, tide: ".........#" },
+    ],
+    needs: [4],
+    par: { moves: 27, shifts: 3, powers: 0 },
   },
   {
     id: "echo",

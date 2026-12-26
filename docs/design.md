@@ -65,12 +65,12 @@ changed, but the rooms depend on the first six.
 
 Check here before assuming something exists.
 
-| World    | Rooms                                                                                                                                                                                                                                                  | Guardians                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| The Line | Ahead, Count with it, Right behind it, There and back, Hold still, Two lamps, A gap in time                                                                                                                                                            | The Follower (small), The Blinker (small), The Keeper of the Line (big)                       |
-| The Flat | There is an up, Thinner than a door, A line has no down, The pocket, The other floor, Two floors, When down changes its mind                                                                                                                           | The Hedge (small), The Press (small), The Folded King (big)                                   |
-| The Deep | Off the page, The slit, What the page hides, High and thin, The room turns, One for each way, The lamp that faces you                                                                                                                                  | The Locksmith (small), The Weathervane (small), The Watcher (big)                             |
-| The Open | Something passing through, The floor next door, Two of them, One layer thick, The closed box, A key in a jar, The box with a door, From box to box, Between, Thin, and again, The gap that wanders, Carried, One of each, Upside out, Hold it, turn it | The Drifter (small), The Nest (small), The Sieve (small), The Echo (small), The Builder (big) |
+| World    | Rooms                                                                                                                                                                                                                                                                                                                      | Guardians                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The Line | Ahead, Count with it, Right behind it, There and back, The key that kept going, Hold still, Two lamps, A gap in time, A push from behind                                                                                                                                                                                   | The Follower (small), The Blinker (small), The Keeper of the Line (big)                       |
+| The Flat | There is an up, Thinner than a door, A line has no down, The pocket, Two windows, The other floor, Two floors, When down changes its mind, The floor that forgets                                                                                                                                                          | The Hedge (small), The Press (small), The Folded King (big)                                   |
+| The Deep | Off the page, The slit, What the page hides, High and thin, Two blades, The room turns, One for each way, The lamp that faces you, The lighthouse                                                                                                                                                                          | The Locksmith (small), The Weathervane (small), The Watcher (big)                             |
+| The Open | Something passing through, The floor next door, Two of them, One layer thick, A hill in another layer, The closed box, A key in a jar, The box with a door, From box to box, Pushed next door, Between, Thin, and again, The gap that wanders, Carried, Wide and thin, One of each, Upside out, Hold it, turn it, The seam | The Drifter (small), The Nest (small), The Sieve (small), The Echo (small), The Builder (big) |
 
 Also in: the guide for new players, the main menu, a pause menu, settings and how to play, all four powers, peeking, undo, stars,
 hints that light up when you are stuck and play as clips, a spoken story line before every room, the comic scenes, both endings, the
@@ -444,12 +444,12 @@ you shift or peek.
 
 | World | Levels   | The world in one line         | Chapters | Rooms, small bosses, big boss | Big boss, see 7.3      |
 | ----- | -------- | ----------------------------- | -------- | ----------------------------- | ---------------------- |
-| 1D    | 1 to 10  | "There is only ahead"         | 2        | 7 + 2 + 1                     | The Keeper of the Line |
-| 2D    | 11 to 20 | "There is an up"              | 2        | 7 + 2 + 1                     | The Folded King        |
-| 3D    | 21 to 30 | "Step off the page"           | 2        | 7 + 2 + 1                     | The Watcher            |
-| 4D    | 31 to 50 | "The walls were never closed" | 4        | 15 + 4 + 1                    | The Builder            |
+| 1D    | 1 to 12  | "There is only ahead"         | 2        | 9 + 2 + 1                     | The Keeper of the Line |
+| 2D    | 13 to 24 | "There is an up"              | 2        | 9 + 2 + 1                     | The Folded King        |
+| 3D    | 25 to 36 | "Step off the page"           | 2        | 9 + 2 + 1                     | The Watcher            |
+| 4D    | 37 to 60 | "The walls were never closed" | 4        | 19 + 4 + 1                    | The Builder            |
 
-A chapter is about five levels: three or four rooms around one idea, then its small boss. Every chapter has a name, a
+A chapter is about six levels: four or five rooms around one idea, then its small boss. Every chapter has a name, a
 theme and a small boss with one trick:
 
 | Chapter              | Its idea                              | Its small boss                                                                      |

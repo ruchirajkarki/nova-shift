@@ -27,9 +27,9 @@ describe("the set of rooms", () => {
 });
 
 describe("the worlds and their chapters", () => {
-  it("has fifty rooms: ten, ten, ten and twenty", () => {
+  it("has sixty rooms: twelve, twelve, twelve and twenty-four", () => {
     expect(([1, 2, 3, 4] as const).map((w) => LEVELS.filter((l) => l.world === w).length)).toEqual([
-      10, 10, 10, 20,
+      12, 12, 12, 24,
     ]);
   });
 

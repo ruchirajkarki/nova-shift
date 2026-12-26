@@ -15,7 +15,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = texture(picture, UV).rgb;
+	// It ends in the dark, for whoever holds a phone upright in front of a long room.
+	vec3 c = texture(picture, UV).rgb * smoothstep(1.0, 0.9, UV.y);
 	float bright = dot(c, vec3(0.3, 0.55, 0.15));
 	// The beam comes and goes a little, as if something passed high above it.
 	c *= 1.0 + (0.10 * sin(clock * 0.37) + 0.06 * sin(clock * 0.83)) * smoothstep(0.02, 0.2, bright);

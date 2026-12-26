@@ -6,7 +6,7 @@
 import type { Dim, RoomText, Short } from "./room";
 
 /** Free play opens when this room is done. Change this one line to open it later, or sooner. */
-export const FREE_AFTER = "keeper";
+export const FREE_AFTER = "builder";
 
 export interface Place {
   id: string;

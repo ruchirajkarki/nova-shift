@@ -5,11 +5,13 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 
 ## Where it stands
 
-- The whole game is in Godot 4.7.2 (`game/`): 50 rooms in ten chapters, four big bosses, two endings and free play.
-- All 196 lines the game can say are recorded and in the app, with captions.
+- The whole game is in Godot 4.7.2 (`game/`): 60 rooms in ten chapters, four big bosses, two endings and free play.
+- All 216 lines the game can say are recorded and in the app, with captions.
 - The app is on the branch `builds`: `nova-shift.apk` (about 44 MB) and `nova-shift-small.apk` (about 32 MB, with the engine
   from `engine.yml`). Every push to `main` that touches `game/` makes a new build. The build number is the run number of the App
   workflow.
+- Free play opens after the last boss (`FREE_AFTER` in `rules/src/free.ts`), as the owner chose. Until build 8 it was the first
+  one. Who had it open there finds it closed until the Builder is done; the lights and people found stay in the save.
 - Newest changes: a guardian's light is solid red where it looks now and dashed where it looks next, and voices finish while
   Nova moves (`Sound.say` takes over, `Sound.remark` waits for its turn and gets stale after four seconds).
 - `old-web/` is the first version of the game, kept to look things up. Nothing uses it.
@@ -66,7 +68,11 @@ look before the places (first run at medium, except The closed box):
 The two apps are expected at about 44 and 32 MB. The small one is over the 30 MB that can be sent in a chat; the skins of the
 figures were packed tighter to win back most of a megabyte.
 
-New rooms or more places come only after the owner has heard the ideas.
+The owner then asked for ten more rooms, one for each chapter, each around one idea: a key that moves on (`key-runs`), a stone
+that carries him (`push`), two holes at two heights (`windows`), floor and ceiling that take turns (`forgetful`), two slits at
+two depths and heights (`two-blades`), a lamp that never looks one way (`lighthouse`), a hill to walk over in another layer
+(`hill`), a block that shoves him through the layers (`pushed`), a bridge for wide feet (`wide-and-thin`) and a tide with floor
+and ceiling in different layers (`seam`). More rooms or places come only after the owner has heard the ideas.
 
 ### 4. Before a store
 
