@@ -26,12 +26,15 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-| #   | The choice                                 | Today                                                                                | Suggestion                                                                                               |
-| --- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| 1   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building | Listen to the four big bosses first                                                                      |
-| 2   | Can chapters added later be skipped? (7.8) | There are none yet                                                                   | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension            |
-| 3   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                       | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for |
-| 4   | Is there a daily room?                     | Not built                                                                            | Not for the first release                                                                                |
+| #   | The choice             | Today     | Suggestion                |
+| --- | ---------------------- | --------- | ------------------------- |
+| 1   | Is there a daily room? | Not built | Not for the first release |
+
+### Being reworked
+
+**[Decided]** On 26 December 2026 the owner said that the 4D rooms aren't fun and their shifts aren't understandable. The rooms are
+being reworked, and the new design is still to come. Until then, what this document says about 4D describes them as they
+are now.
 
 ### Settled by the build, not by the owner
 
@@ -59,7 +62,7 @@ changed, but the rooms depend on the first six.
 | Three.js, with Tone.js for music and Howler.js for effects | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
 | The title Nova Shift                                       | **[Decided]** Flatborn. A game called NovaShift: Universe came out on Steam in September 2026.       |
 | Khelghar's coins                                           | **[Decided]** Coins of the game's own, earned by watching ads (7.7)                                  |
-| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. See choice 3                                                                     |
+| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. Co-op is planned to use its server (7.11)                                        |
 
 ## What is built
 
@@ -600,14 +603,14 @@ are unlimited.
 
 ### 7.8 The road to a thousand
 
-**[Decided]** The game grows by adding chapters before each big boss (see 7.2).
+**[Decided]** The game grows by adding chapters before each big boss (see 7.2). Players can skip the chapters added after launch.
+The chapters from launch are the main road, and only they are needed for the big boss. That way nobody has to clear hundreds
+of rooms on a line before seeing 2D.
 
 **[Built]** Saves keep a fixed id for each room, so nothing shifts when rooms are added.
 
 **[Proposed]** What growing must not break:
 
-- **Nobody should have to clear hundreds of rooms on a line before seeing 2D.** The chapters from launch are the main
-  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 2).
 - **Worlds don't grow evenly.** A line has few ideas in it, so the Line gets few new chapters. Most of the growth goes to
   the Deep and the Open, where powers and dimensions combine.
 - **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
@@ -658,7 +661,16 @@ four bosses before meeting them at rest.
 
 ### 7.11 Co-op, after launch
 
-**[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
+**[Decided]** The game launches as single player. A co-op mode for two players is planned after launch. The plan is to play over
+the internet through Khelghar's server, which is the owner's idea, so there is no second server to run or pay for. Nothing
+changes on that server now.
+
+The catch: when Khelghar is down or being updated, co-op stops. Single player never needs it.
+
+To check when co-op begins:
+
+- how a Godot app connects to that server
+- how much more load it can take
 
 **[Proposed]** Everything below.
 
@@ -677,8 +689,7 @@ lies. Neither can finish alone, so the real puzzle is explaining what you see to
 - **Its own rooms.** Co-op gets a small set made for two, and the solver checks that neither player could do it alone.
 - **A bot as partner,** so nobody needs a friend at hand.
 
-Two things to settle when it begins: how the phones find each other (choice 3), and whether a beat passes when both have
-moved or whenever either does.
+Still to settle when it begins: whether a beat passes when both have moved or whenever either does.
 
 ## 8. Art direction
 
@@ -836,16 +847,15 @@ The game plays just as well on mute: nothing is told by sound alone. Music, effe
 
 ### 9.4 Voices
 
-**[Decided]** The game is spoken, so that playing it feels human. The storyteller and the guide have the voices the owner likes.
-Voices finish their line while Nova moves.
+**[Decided]** The game is spoken, so that playing it feels human. The owner likes the storyteller and the
+guide, and says the characters' voices all fit. Voices finish their line while Nova moves.
 
 **[Built]**
 
 - **The storyteller** is warm, calm and a little older, telling a bedtime story to an adult.
 - **The guide** is a friend sitting beside you, who explains controls, hints and what went wrong.
 - **The characters** each have a voice that fits what they are: the Keeper very low and certain, the King vain and a little silly,
-  the Builder old and gentle, the flat ones prim and quick, Nova small and curious. The owner hasn't said yet whether they fit
-  (choice 1).
+  the Builder old and gentle, the flat ones prim and quick, Nova small and curious. The Watcher speaks with the Keeper's voice.
 - Every spoken line is on the screen too, and voices can be switched off.
 - A short remark waits for its turn, and is dropped if it comes too late to matter.
 
