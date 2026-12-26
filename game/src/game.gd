@@ -27,8 +27,6 @@ var scenes: Array = []
 var last := ""
 ## What became of the guide: NEW, SKIPPED or DONE.
 var guided := NEW
-## A build for trying out only these rooms, from the first to the last: see trial.yml. Empty in the game.
-var trial := PackedStringArray(["passing", "builder"]) if OS.has_feature("trial") or OS.has_environment("NOVA_TRIAL") else PackedStringArray()
 
 
 func _ready() -> void:
@@ -51,21 +49,6 @@ func _ready() -> void:
 			loaded.emit())
 	elif FileAccess.file_exists(FILE):
 		read(JSON.parse_string(FileAccess.get_file_as_string(FILE)))
-	if trial:
-		_begin_trial()
-
-
-## Everything before the rooms on trial counts as done, so that he can start right there.
-func _begin_trial() -> void:
-	for room in rooms:
-		if room.id == trial[0]:
-			break
-		if not done.has(room.id):
-			done[room.id] = {"moves": 999, "shifts": 99, "powers": 99, "stars": [true, false, false]}
-	for scene: String in ["flat", "deep", "open"]:
-		if not scenes.has(scene):
-			scenes.append(scene)
-	guided = DONE
 
 
 ## Takes in a save, if it really is one.
@@ -181,8 +164,6 @@ func reached() -> int:
 
 ## A room opens when the one before it is done, and never shuts again.
 func is_open(i: int) -> bool:
-	if trial and i > 0 and rooms.slice(0, i).any(func(r: Room) -> bool: return r.id == trial[1]):
-		return false
 	return i == 0 or done.has(rooms[i].id) or done.has(rooms[i - 1].id)
 
 
@@ -192,7 +173,7 @@ func next_room() -> int:
 		if rooms[i].id == last and not done.has(last) and is_open(i):
 			return i
 	var next := reached()
-	return next if next < rooms.size() and is_open(next) else -1
+	return next if next < rooms.size() else -1
 
 
 ## The scene that leads into this room from the one before it, or "".

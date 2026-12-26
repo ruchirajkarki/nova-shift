@@ -147,9 +147,7 @@ func enter(i: int, from: int) -> void:
 
 
 func next(i: int) -> void:
-	if Game.trial and not Game.is_open(i + 1):
-		open_map()
-	elif i + 1 < Game.rooms.size():
+	if i + 1 < Game.rooms.size():
 		enter(i + 1, i)
 	else:
 		open_scene("end", -1)
