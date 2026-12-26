@@ -94,6 +94,34 @@ export const FLAT: readonly LevelText[] = [
     par: { moves: 16, shifts: 2, powers: 0 },
   },
   {
+    id: "windows",
+    world: 2,
+    chapter: 2,
+    name: "Two windows",
+    story:
+      "Two walls with a hole in each, one low and one high. Between them there was nothing to stand on.",
+    nudge:
+      "Be a line before the floor runs out. The second hole is higher, so climb before you fold again.",
+    size: [29, 11],
+    dims: [1, 2],
+    walls: [
+      { from: [0, 0], to: [9, 0] },
+      { from: [16, 0], to: [28, 0] },
+      { from: [5, 1], to: [8, 1] },
+      { from: [6, 1], to: [8, 2] },
+      { from: [9, 1], to: [9, 3], look: "glass" },
+      { from: [9, 5], to: [9, 10], look: "glass" },
+      { from: [16, 1], to: [22, 2] },
+      { from: [18, 3], to: [22, 3] },
+      { from: [19, 4], to: [22, 4] },
+      { from: [23, 1], to: [23, 5], look: "glass" },
+      { from: [23, 7], to: [23, 10], look: "glass" },
+    ],
+    stages: [{ start: { at: [2, 2], dim: 2 }, goal: [27, 2], shifts: 5 }],
+    needs: [1, 2],
+    par: { moves: 24, shifts: 4, powers: 0 },
+  },
+  {
     id: "hedge",
     world: 2,
     chapter: 2,
@@ -204,6 +232,38 @@ export const FLAT: readonly LevelText[] = [
     ],
     needs: [],
     par: { moves: 31, shifts: 0, powers: 0 },
+  },
+  {
+    id: "forgetful",
+    world: 2,
+    chapter: 3,
+    name: "The floor that forgets",
+    story:
+      "The floor was there for a while, and then it forgot. The ceiling remembered, for about as long.",
+    nudge:
+      "When one of them goes, the other has just come back. Count the dots, and turn over in time.",
+    size: [27, 12],
+    dims: [2],
+    walls: [
+      { from: [0, 0], to: [5, 0] },
+      { from: [21, 0], to: [26, 0] },
+      { from: [0, 11], to: [5, 11] },
+      { from: [21, 11], to: [26, 11] },
+    ],
+    stages: [
+      {
+        start: { at: [2, 2], dim: 2 },
+        goal: [24, 2],
+        shifts: 0,
+        powers: { flip: 6 },
+        gates: [
+          { from: [6, 0], to: [20, 0], beat: "#....######" },
+          { from: [6, 11], to: [20, 11], beat: "######....." },
+        ],
+      },
+    ],
+    needs: ["flip"],
+    par: { moves: 22, shifts: 0, powers: 2 },
   },
   {
     id: "press",

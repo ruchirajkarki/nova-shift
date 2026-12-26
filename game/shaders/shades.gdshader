@@ -33,7 +33,9 @@ void fragment() {
 		float in_ = max(max(near.x, near.z), near.y);
 		float out_ = min(min(far.x, far.z), far.y);
 		float soft = 0.10 + 0.11 * max(0.0, in_);
-		sun_off = max(sun_off, smoothstep(-soft, soft, out_ - max(in_, 0.0)) * dark[i]);
+		// What is far above leaves some light, or a ceiling would make black holes.
+		float high = mix(1.0, 0.5, smoothstep(3.0, 8.0, in_));
+		sun_off = max(sun_off, smoothstep(-soft, soft, out_ - max(in_, 0.0)) * dark[i] * high);
 		vec2 off = max(max(a.xz - p, p - b.xz), 0.0);
 		corner = max(corner, exp(-length(off) * 1.9) * smoothstep(1.6, 0.4, a.y) * 0.62 * dark[i]);
 	}

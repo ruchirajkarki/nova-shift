@@ -1018,5 +1018,97 @@
     "text": "You were in its light. The dashed lines show where it looks next."
    }
   ]
+ },
+ {
+  "name": "narrator-ten-rooms",
+  "voice": "narrator",
+  "lines": [
+   {
+    "file": "room-key-runs",
+    "text": "The key was ahead of him, and then beside him, and then behind him. It only knew three places."
+   },
+   {
+    "file": "room-push",
+    "text": "A stone came up behind him, faster than he could walk. For once he didn't get out of the way."
+   },
+   {
+    "file": "room-windows",
+    "text": "Two walls with a hole in each, one low and one high. Between them there was nothing to stand on."
+   },
+   {
+    "file": "room-forgetful",
+    "text": "The floor was there for a while, and then it forgot. The ceiling remembered, for about as long."
+   },
+   {
+    "file": "room-two-blades",
+    "text": "The second blade of light was not in line with the first, and not level with it either."
+   },
+   {
+    "file": "room-lighthouse",
+    "text": "The light went round the room, and every time it turned back before it had seen everything."
+   },
+   {
+    "file": "room-hill",
+    "text": "There was no way across. A few layers over, the top of something round was showing, and it looked solid."
+   },
+   {
+    "file": "room-pushed",
+    "text": "He couldn't leave this box by himself. But something was going that way, and it didn't ask."
+   },
+   {
+    "file": "room-wide-and-thin",
+    "text": "The wall wanted him thin. The bridge behind it wanted him wide."
+   },
+   {
+    "file": "room-seam",
+    "text": "There was a floor in these layers and a ceiling in those, and down kept changing its mind."
+   }
+  ]
+ },
+ {
+  "name": "guide-ten-rooms",
+  "voice": "guide",
+  "lines": [
+   {
+    "file": "nudge-key-runs",
+    "text": "Don't run after it. Stand where it comes next."
+   },
+   {
+    "file": "nudge-push",
+    "text": "The light sleeps for a moment, and you are too slow for it. The stone isn't. Let it take you."
+   },
+   {
+    "file": "nudge-windows",
+    "text": "Be a line before the floor runs out. The second hole is higher, so climb before you fold again."
+   },
+   {
+    "file": "nudge-forgetful",
+    "text": "When one of them goes, the other has just come back. Count the dots, and turn over in time."
+   },
+   {
+    "file": "nudge-two-blades",
+    "text": "Flat through the first. Then step off the page, and climb to where the second one begins."
+   },
+   {
+    "file": "nudge-lighthouse",
+    "text": "It looks right, away and left, but never towards you. Turn the room, and that side is another side."
+   },
+   {
+    "file": "nudge-hill",
+    "text": "The round thing is biggest in its own layer. Go there, and it fills the gap."
+   },
+   {
+    "file": "nudge-pushed",
+    "text": "You can't step through the layers here. What moves through them can take you along."
+   },
+   {
+    "file": "nudge-wide-and-thin",
+    "text": "Thin feet fall where wide feet stand. Leave four dimensions and come back, and you are wide again."
+   },
+   {
+    "file": "nudge-seam",
+    "text": "Where floor and ceiling meet, wide feet have both. Something stands in the way there, so count before you go round it."
+   }
+  ]
  }
 ]

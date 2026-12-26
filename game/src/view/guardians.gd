@@ -17,7 +17,7 @@ static func make(show: Show) -> Thing:
 			return Press.new(show)
 		"king":
 			return KingFigure.new()
-		"weathervane", "lamp-post":
+		"weathervane", "lamp-post", "lighthouse":
 			return Vane.new(show)
 		"watcher":
 			return Watcher.new(show)

@@ -89,6 +89,32 @@ export const DEEP: readonly LevelText[] = [
     par: { moves: 23, shifts: 2, powers: 0 },
   },
   {
+    id: "two-blades",
+    world: 3,
+    chapter: 4,
+    name: "Two blades",
+    story:
+      "The second blade of light was not in line with the first, and not level with it either.",
+    nudge:
+      "Flat through the first. Then step off the page, and climb to where the second one begins.",
+    size: [25, 9, 13],
+    dims: [2, 3],
+    walls: [
+      floor,
+      { from: [7, 1, 0], to: [7, 8, 9], look: "glass" },
+      { from: [7, 1, 11], to: [7, 8, 12], look: "glass" },
+      { from: [11, 1, 0], to: [16, 1, 6] },
+      { from: [11, 2, 0], to: [16, 2, 5] },
+      { from: [11, 3, 0], to: [16, 3, 4] },
+      { from: [17, 1, 0], to: [17, 3, 12] },
+      { from: [17, 4, 0], to: [17, 8, 2], look: "glass" },
+      { from: [17, 4, 4], to: [17, 8, 12], look: "glass" },
+    ],
+    stages: [{ start: { at: [2, 2, 4], dim: 3 }, goal: [22, 2, 9], shifts: 6 }],
+    needs: [2, 3],
+    par: { moves: 37, shifts: 4, powers: 0 },
+  },
+  {
     id: "locksmith",
     world: 3,
     chapter: 4,
@@ -198,6 +224,31 @@ export const DEEP: readonly LevelText[] = [
     ],
     needs: ["turn"],
     par: { moves: 23, shifts: 0, powers: 3 },
+  },
+  {
+    id: "lighthouse",
+    world: 3,
+    chapter: 5,
+    name: "The lighthouse",
+    story:
+      "The light went round the room, and every time it turned back before it had seen everything.",
+    nudge:
+      "It looks right, away and left, but never towards you. Turn the room, and that side is another side.",
+    size: [21, 6, 21],
+    dims: [2, 3],
+    walls: [floor, { from: [0, 1, 13], to: [4, 5, 13] }, { from: [16, 1, 7], to: [20, 5, 7] }],
+    stages: [
+      {
+        start: { at: [2, 2, 18], dim: 3 },
+        goal: [18, 2, 2],
+        shifts: 0,
+        dims: [3],
+        powers: { turn: 6 },
+        beams: [{ from: [9, 1, 9], to: [11, 5, 11], way: "right", sweep: [0, 0, 1, 1, 2, 2] }],
+      },
+    ],
+    needs: ["turn"],
+    par: { moves: 30, shifts: 0, powers: 1 },
   },
   {
     id: "weathervane",
