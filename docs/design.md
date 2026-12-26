@@ -350,7 +350,7 @@ and the last boss needs all four powers together.
 | 1D    | Forward and back only. Timing puzzles: gates that open and close, blocks that slide              | **Pause:** hold time still for a moment                                                      | Nothing yet |
 | 2D    | Seen from the side, with floors and ceilings                                                     | **Flip:** turn gravity over and walk on the ceiling                                          | Pause       |
 | 3D    | Depth, and a room you can turn                                                                   | **Turn:** rotate the world so that paths which look broken line up, like an optical illusion | Flip        |
-| 4D    | All the layers of a room at once, one row above the other. A wall in one may be gone in the next  | **Phase:** pass through slices                                                               | Everything  |
+| 4D    | All the layers of a room at once, one row above the other. A wall in one may be gone in the next | **Phase:** pass through slices                                                               | Everything  |
 
 **Each power bends the newest thing in Nova's world.** On the line all he has is before and after, so he bends time. In the Flat
 he has just met up and down, so he bends gravity. In the Deep it is the view, and in the Open the walls between the layers.
@@ -726,7 +726,13 @@ The menu stands in the marble court, and free play in the snow at night. The map
 
 **[Built]**
 
-- **Platforms** are pale cut stone, laid in blocks that can be counted.
+- **Platforms and walls** are cut stone, laid in blocks that can be counted, and each place has its own: cream limestone dressed
+  by a mason in the marble court, grey granite with moss on its edges in the forest, blue-grey sea-worn stone with sand in its
+  joints on the beach, and dark granite with snow along its edges in the ice. The middle of a stone is always clean, so the way
+  reads at a glance, and what a place leaves behind lies in the joints.
+- **The great balls** are dark stone polished by the sea, with one white vein. The vein is a flat sheet through all four
+  dimensions, so in the next layer it lies a little further on, and the slices are seen to be one stone. In a ball that moves the
+  vein glows rose. A slice of it must never look like an eye: eyes belong to the guardians.
 - **Glass** walls let you see what is behind them and still read as solid.
 - **Guardians** are old, heavy things with eyes: bronze pleats, a hedge that looks back, a block with a brow, a tall stone builder.
 - **The way out** is a green crystal that lights the stone round it.
@@ -752,13 +758,13 @@ The menu stands in the marble court, and free play in the snow at night. The map
 
 **[Decided]**
 
-| Dimension | View                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| 1D        | One glowing line. Things on it are brighter the closer they are          |
-| 2D        | A side view, like a drawing you can walk in                              |
-| 3D        | A full 3D scene with a camera you can turn                               |
-| 4D        | The room lies open: every layer is a 3D room of its own, in rows         |
-| 5D and up | The same 3D slice, with faint shadows of what lies outside it            |
+| Dimension | View                                                             |
+| --------- | ---------------------------------------------------------------- |
+| 1D        | One glowing line. Things on it are brighter the closer they are  |
+| 2D        | A side view, like a drawing you can walk in                      |
+| 3D        | A full 3D scene with a camera you can turn                       |
+| 4D        | The room lies open: every layer is a 3D room of its own, in rows |
+| 5D and up | The same 3D slice, with faint shadows of what lies outside it    |
 
 **[Built]** The camera is level with the line in 1D, square to the page in 2D, and leans in from above in 3D and 4D. The whole
 room is always in the picture, except in free play. In 4D the layers slide apart like the steps of a stair, and each is drawn as it

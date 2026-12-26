@@ -10,6 +10,9 @@ uniform vec3 highs[MOST];
 // How much of the light each of them keeps off.
 uniform float dark[MOST];
 uniform int many = 0;
+// Balls: where, and how large. They throw a round shadow, and dim what is right under them.
+const int ORBS = 3;
+uniform vec4 orbs[ORBS];
 // Where the room's own floor is, left, far, right, near. Outside it is what the room stands on.
 uniform vec4 foot = vec4(-1000.0, -1000.0, 1000.0, 1000.0);
 
@@ -38,6 +41,17 @@ void fragment() {
 		sun_off = max(sun_off, smoothstep(-soft, soft, out_ - max(in_, 0.0)) * dark[i] * high);
 		vec2 off = max(max(a.xz - p, p - b.xz), 0.0);
 		corner = max(corner, exp(-length(off) * 1.9) * smoothstep(1.6, 0.4, a.y) * 0.62 * dark[i]);
+	}
+	for (int i = 0; i < ORBS; i++) {
+		vec4 orb = orbs[i];
+		if (orb.w > 0.02) {
+			vec3 to = orb.xyz - vec3(p.x, 0.5, p.y);
+			float along = dot(to, KEY);
+			float aside = length(to - KEY * along);
+			sun_off = max(sun_off, smoothstep(orb.w * 1.12, orb.w * 0.82, aside) * smoothstep(-0.2, 0.4, along) * 0.92);
+			float far = length(to);
+			corner = max(corner, min(0.85, max(0.0, to.y) * orb.w * orb.w / (far * far * far) * 0.95));
+		}
 	}
 	float off = outside(p, foot);
 	if (off > 0.0) {

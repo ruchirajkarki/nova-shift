@@ -84,7 +84,7 @@ func _add_rocks(place: Look.Place) -> void:
 	_rocks = MultiMeshInstance3D.new()
 	_rocks.multimesh = all
 	_rocks.material_override = Look.skinned("rock", "rock", {
-		"tint": place.stone, "air": place.air, "haze": 0.5, "across": 6.0,
+		"tint": place.walls * Look.KITS[place.kit].rock, "air": place.air, "haze": 0.5, "across": 6.0,
 	})
 	_rocks.position = _middle
 	add_child(_rocks)

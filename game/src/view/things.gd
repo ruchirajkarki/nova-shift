@@ -222,10 +222,7 @@ class Balls extends Thing:
 			@warning_ignore("integer_division")
 			o.row = n / stage.balls.size() if rows > 1 else -1
 			o.layer = ball.layer(0)
-			o.look = Look.skinned("ball", "rock", {
-				"tint": Color("ff8a78") if ball.moving else Color("d9d2c4"), "fire": 1.0 if ball.moving else 0.0,
-				"across": 5.0,
-			})
+			o.look = Look.skinned("ball", "ball", {"whole": ball.r, "fire": 1.0 if ball.moving else 0.0})
 			o.mesh = Look.mesh(Shapes.sphere(48), o.look)
 			o.mesh.position = Vector3(ball.at)
 			add_child(o.mesh)

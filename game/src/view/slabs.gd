@@ -44,9 +44,11 @@ const HEDGE := Color("5d7a4a")
 
 var _slabs: Array[Slab] = []
 var _place: Look.Place
+var _kit: Dictionary
 ## Nobody can walk round anything here: the whole room is one page.
 var _page := false
 var _shades: Shades
+var _orb_layers := PackedFloat32Array()
 ## The one layer this is, in a room that shows its layers in rows, or -1.
 var _row := -1
 var _meshes := {}
@@ -61,6 +63,7 @@ func _init(show: Show, row := -1, like: Slabs = null) -> void:
 		_meshes = like._meshes
 		_cuts = like._cuts
 	_place = Look.place(show.room.chapter)
+	_kit = Look.KITS[_place.kit]
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
 	for wall in stage.walls:
@@ -145,7 +148,7 @@ func _core_of(kind: String) -> ShaderMaterial:
 			"own": 1.0, "rough": 0.42, "metal": 0.7, "bevel": 0.05, "seam": Look.CHALK * 1.1,
 			"tint": Color(3.6, 3.4, 3.2),
 		})
-	return Look.skinned("block", "cut", {"bevel": 0.02, "tint": _place.stone})
+	return Look.skinned("block", "cut", {"bevel": 0.02, "tint": _place.walls * _kit.cut})
 
 
 func _add(show: Show, kind: String, box: Box4) -> Slab:
@@ -175,8 +178,8 @@ func _add(show: Show, kind: String, box: Box4) -> Slab:
 ## A wall of real stones round the block.
 func _build(show: Show, s: Slab, kind: String) -> void:
 	var size := s.box.to - s.box.from + Vector4i.ONE
-	var tint := _place.stone
-	s.wall_look = Look.skinned("stone", "stone")
+	var tint := _place.walls
+	s.wall_look = Look.skinned("stone", "stone-" + _place.kit)
 	if kind == "guardian":
 		tint = tint * (HEDGE if show.room.id == "hedge" else GUARDIAN)
 		if show.room.id != "hedge":
@@ -189,7 +192,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 	# The same stones for the same wall, whichever of its layers this is.
 	var seed_ := s.box.from.x + (_slabs.size() if _row < 0 else size.x)
 	if not _meshes.has(s.box):
-		_meshes[s.box] = Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page)
+		_meshes[s.box] = Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page, _kit.rough)
 	s.wall = Look.mesh(_meshes[s.box], s.wall_look)
 	add_child(s.wall)
 	if _shades and _is_floor(s.box):
@@ -201,7 +204,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 	if _row < 0 and not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
 		s.rock = Look.mesh(
 			Shapes.underside(size.x + 0.9, size.z + 0.9, s.box.from.x + 2.0),
-			Look.skinned("rock", "rock", {"tint": tint, "across": 4.0})
+			Look.skinned("rock", "rock", {"tint": tint * _kit.rock, "across": 4.0})
 		)
 		add_child(s.rock)
 
@@ -261,7 +264,7 @@ func update(show: Show, dt: float) -> void:
 		if s.gate:
 			_count(s, show, e, dt)
 	if _shades and (show.dim() >= 3 or _place.scenery):
-		_cast()
+		_cast(_orbs_of(show, dt))
 
 
 ## The shadows on the floor, and the part of the room they are for.
@@ -269,7 +272,7 @@ func shades() -> Shades:
 	return _shades
 
 
-func _cast() -> void:
+func _cast(orbs: PackedVector4Array) -> void:
 	var lows := PackedVector3Array()
 	var highs := PackedVector3Array()
 	var dark := PackedFloat32Array()
@@ -284,7 +287,23 @@ func _cast() -> void:
 			lows.append((s.low + s.high) / 2 - half)
 			highs.append((s.low + s.high) / 2 + half)
 			dark.append(s.dark)
-	_shades.draw(lows, highs, dark, foot)
+	_shades.draw(lows, highs, dark, foot, orbs)
+
+
+## The balls as this layer cuts them.
+func _orbs_of(show: Show, dt: float) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	var balls := show.stage().balls
+	for i in balls.size():
+		var ball := balls[i]
+		var goal := ball.layer(show.state.beat)
+		if i == _orb_layers.size():
+			_orb_layers.append(goal)
+		_orb_layers[i] = Look.ease_to(_orb_layers[i], goal, 9, dt)
+		var off := (float(_row) if _row >= 0 else show.layer) - _orb_layers[i]
+		var at := Vector3(ball.at)
+		out.append(Vector4(at.x, at.y, at.z, sqrt(maxf(0, ball.r * ball.r - off * off))))
+	return out
 
 
 ## Tall ones slide away upwards, small ones pinch shut and open.
@@ -329,10 +348,10 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	if not s.core.visible:
 		return
 	# A hair smaller than its cells, so neighbours keep a seam between them. Inside a whole wall
-	# it is only the dark between the stones.
-	var seam := 0.5 if whole else (0.09 if s.wall else 0.03)
+	# it is what lies between the stones.
+	var seam := 0.26 if whole else (0.09 if s.wall else 0.03)
 	if s.wall:
-		s.core_look.set_shader_parameter("tint", s.tint * (0.3 if whole else 1.0))
+		s.core_look.set_shader_parameter("tint", s.tint * (_kit.fill if whole else _kit.cut))
 	var low := s.low
 	var high := s.high
 	if _row >= 0 and show.stage().free and s.wall and not whole:

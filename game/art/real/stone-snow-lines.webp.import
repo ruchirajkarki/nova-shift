@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://o5c8l5sg8y56"
-path="res://.godot/imported/stone-skin.webp-4caccb5316bd700c6e271ed8df45f58a.ctex"
+uid="uid://d4fmbwoawfxl1"
+path="res://.godot/imported/stone-snow-lines.webp-932be8a21450e50dd091d48abc57c96d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/real/stone-skin.webp"
-dest_files=["res://.godot/imported/stone-skin.webp-4caccb5316bd700c6e271ed8df45f58a.ctex"]
+source_file="res://art/real/stone-snow-lines.webp"
+dest_files=["res://.godot/imported/stone-snow-lines.webp-932be8a21450e50dd091d48abc57c96d.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.62
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
