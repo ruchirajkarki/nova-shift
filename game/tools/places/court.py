@@ -3,8 +3,10 @@
 from kit import *
 
 OUT = sys.argv[1]
-SAMP = int(sys.argv[2]) if len(sys.argv) > 2 else 64
-ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 else None
+HOUR = sys.argv[2]  # noon or evening
+SAMP = int(sys.argv[3]) if len(sys.argv) > 3 else 64
+ONLY = sys.argv[4].split(",") if len(sys.argv) > 4 else None
+NAME = "court" if HOUR == "noon" else "court-" + HOUR
 want = lambda n: not ONLY or n in ONLY
 os.makedirs(OUT, exist_ok=True)
 PLAN = 96.0  # what the picture of the floor's light covers
@@ -443,8 +445,21 @@ TREES = [
 growing = [copy(plants[k], (x, 0, z)) for x, z, k in POTS] + [copy(trees[k], p) for p, k in TREES]
 for o in plants + trees:
     hide(o)
-sun(KEY, 5.4, (1.0, 0.87, 0.68), 0.9)
-air((0.20, 0.38, 0.74), (0.72, 0.74, 0.74), 0.8)
+# How far apart they stand on the curbs: lamps for the evening.
+LAMPS = [
+    turn((x, 0.22, -MOAT[k]), s)
+    for s in range(4)
+    for x, k in ((-7.5, 0), (7.5, 0), (-15.0, 3), (0.0, 3), (15.0, 3))
+]
+if HOUR == "noon":
+    sun(KEY, 5.4, (1.0, 0.87, 0.68), 0.9)
+    air((0.20, 0.38, 0.74), (0.72, 0.74, 0.74), 0.8)
+else:
+    # So low that the floor is in shade, and only the far columns and the tops still glow.
+    sun((-0.88, 0.25, 0.40), 15.0, (1.0, 0.45, 0.17), 0.9)
+    air((0.24, 0.30, 0.62), (0.80, 0.40, 0.32), 0.5)
+    for x, y, z in LAMPS:
+        lamp((x, y + 0.45, z), 130, (1.0, 0.50, 0.17), 0.18)
 
 SPOTS_AT = [(x, 0, z) for x, z in SPOTS]
 SIDES = (330, 180)
@@ -454,7 +469,7 @@ WALL_SHARE = 0.25 * SIDES[0] / sum(SIDES)  # rows of the picture for a wall and 
 def petals():
     """What the wind left on the floor, in the light that falls there."""
     r = np.random.default_rng(12)
-    floor = np.load(f"{OUT}/light.npy").astype(np.float32)
+    floor = np.load(f"{OUT}/{NAME}-light.npy").astype(np.float32)
     n = len(floor)
     V = []
     F = []
@@ -503,6 +518,26 @@ def petals():
     return V, F, ((0, 0, 0),), None, C
 
 
+def lantern():
+    """A small glass box with a flame's light in it, a dark foot and a dark lid."""
+    V, F, C = [], [], []
+    for r0, y0, r1, y1, col in (
+        (0.24, 0.0, 0.24, 0.07, (0.03, 0.025, 0.02)),
+        (0.19, 0.07, 0.21, 0.62, None),
+        (0.27, 0.62, 0.05, 0.86, (0.05, 0.04, 0.03)),
+    ):
+        k = len(V)
+        for r, y, glow in ((r0, y0, 1.0), (r1, y1, 0.55)):
+            V += [(-r, y, -r), (r, y, -r), (r, y, r), (-r, y, r)]
+            C += [col or tuple(glow * c for c in (2.5, 1.35, 0.42))] * 4
+        F += [
+            q
+            for i in range(4)
+            for q in ((k + i, k + i + 4, k + (i + 1) % 4 + 4), (k + i, k + (i + 1) % 4 + 4, k + (i + 1) % 4))
+        ]
+    return V, F, LAMPS, None, C
+
+
 # --- pictures ------------------------------------------------------------------
 if want("tile"):
     t = mesh(
@@ -519,7 +554,7 @@ if want("light"):
     V, _ = shape(FLOOR)
     uv(FLOOR, np.stack([V[:, 0] / PLAN + 0.5, 0.5 - V[:, 2] / PLAN], 1))
     p = once(
-        f"{OUT}/light.npy",
+        f"{OUT}/{NAME}-light.npy",
         lambda: bake(FLOOR, n, n, "DIFFUSE", SAMP, {"DIRECT", "INDIRECT"}).astype(np.float16),
     ).astype(np.float32)
     # Nobody sees under a column until it is out of the way. Then its shadow begins there.
@@ -546,7 +581,7 @@ if want("light"):
         mask = np.where(keep, mask, np.minimum(k, 1))
     small = np.where(keep, q, small)
     print("brightest", np.percentile(small, 99.5))
-    save(squeeze(small.reshape(n // 2, 2, n // 2, 2, 3).mean((1, 3)), 2.5), f"{OUT}/court-light.webp", 88)
+    save(squeeze(small.reshape(n // 2, 2, n // 2, 2, 3).mean((1, 3)), 2.5), f"{OUT}/{NAME}-light.webp", 88)
 if want("column"):
     # One that stands free, in the middle of a side.
     for o in stand:
@@ -559,7 +594,7 @@ if want("column"):
     f1 = joined("whole", f1, top)
     p = bake(low, 512, 1024, "COMBINED", SAMP, None, f1, 0.3)
     p = quiet(p, 1, 1)
-    save(squeeze(p, 2.5), f"{OUT}/court-column.webp", 88)
+    save(squeeze(p, 2.5), f"{OUT}/{NAME}-column.webp", 88)
     f1.hide_render = True
     low.hide_render = True
     low.location = (0, 0, 0)
@@ -584,7 +619,7 @@ if want("sides"):
         q = bake(l_, W_, B_, "COMBINED", SAMP)
         w_.hide_render = False
         rows += [quiet(p, 1, 1), quiet(q, 1, 1)]
-    save(squeeze(np.concatenate(rows), 2.5), f"{OUT}/court-sides.webp", 86)
+    save(squeeze(np.concatenate(rows), 2.5), f"{OUT}/{NAME}-sides.webp", 86)
 if want("around"):
     cam = bpy.data.cameras.new("c")
     co = bpy.data.objects.new("c", cam)
@@ -606,7 +641,7 @@ if want("around"):
     im.pixels.foreach_get(q)
     q = q.reshape(256, 512, 4)[::-1, :, :3]
     q = q.reshape(128, 2, 256, 2, 3).mean((1, 3))
-    save(srgb(q * 0.25), f"{OUT}/court-around.webp", 92)
+    save(srgb(q * 0.25), f"{OUT}/{NAME}-around.webp", 92)
     FLOOR.data.materials[0] = white.m
 
 # --- shapes ----------------------------------------------------------------------
@@ -646,4 +681,6 @@ if want("shapes"):
         out.put(f"points-tree{i}", *shape(o), [p for p, k in TREES if k == i], light=bake_points(o, SAMP))
         o.hide_render = True
     out.put("points-petals", *petals())
-    out.save(f"{OUT}/court.glb")
+    if HOUR == "evening":
+        out.put("points-lantern", *lantern())
+    out.save(f"{OUT}/{NAME}.glb")

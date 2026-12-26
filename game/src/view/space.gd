@@ -34,7 +34,7 @@ func _init(room: Room, place: Look.Place, many: int) -> void:
 	_round = room.world > 2
 	_look = Look.material(
 		preload("res://shaders/round.gdshader") if _round else preload("res://shaders/far.gdshader"),
-		{"picture": PICTURE[room.world]}
+		{"picture": place.picture if place.picture else PICTURE[room.world]}
 	)
 	if _round:
 		_look.render_priority = Material.RENDER_PRIORITY_MAX
