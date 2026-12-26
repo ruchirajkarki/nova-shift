@@ -47,13 +47,13 @@ voices and saves stay as they are.
 
 The plan for the chapters, five places in two lights each, so that every chapter looks new and each world has a home:
 
-| World            | Chapters                                 | Place          | Light                                       |
-| ---------------- | ---------------------------------------- | -------------- | ------------------------------------------- |
-| 1, the Line      | 1 Ahead, 2 Hold still                    | Desert ruins   | late sun, then dusk with lamps              |
-| 2, the Flat      | 3 Up, 4 Over                             | Old forest     | morning sun through leaves, then mist       |
-| 3, the Deep      | 5 Off the page, 6 Around                 | Marble court   | noon, then evening with long column shadows |
-| 4, the Open      | 7 Shapes, 8 Boxes                        | Pebble beach   | bright day, then a storm light              |
-| 4, the Open      | 9 Between, 10 Everything                 | Snow and ice   | clear day, then night with a green sky      |
+| World       | Chapters                 | Place        | Light                                       |
+| ----------- | ------------------------ | ------------ | ------------------------------------------- |
+| 1, the Line | 1 Ahead, 2 Hold still    | Desert ruins | late sun, then dusk with lamps              |
+| 2, the Flat | 3 Up, 4 Over             | Old forest   | morning sun through leaves, then mist       |
+| 3, the Deep | 5 Off the page, 6 Around | Marble court | noon, then evening with long column shadows |
+| 4, the Open | 7 Shapes, 8 Boxes        | Pebble beach | bright day, then a storm light              |
+| 4, the Open | 9 Between, 10 Everything | Snow and ice | clear day, then night with a green sky      |
 
 Begin with chapter 5, Off the page: the trial room, High and thin, is in it, and it has both a flat view and a deep one.
 
