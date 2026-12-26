@@ -784,6 +784,7 @@ func _lay_out() -> void:
 		rig.side = 0.17 if thumbs else 0.05
 		# With a power there are two things on the right.
 		rig.push = -0.09 if _lies_open() and _power.visible else 0.0
+	show_.reach = 10.0 if tall else 15.0
 	show_.apart = Show.RISE if tall else Show.RISE_LOW
 	if _coach and _coach.is_on() and rows and four and not tall:
 		# Beside the rows, over the slider.

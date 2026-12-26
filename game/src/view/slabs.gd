@@ -36,6 +36,7 @@ class Slab:
 
 ## How much further the shadows of a room are followed, away from the sun above all.
 const BEYOND := Vector4(-1, -7, 8, 1)
+const PIECE := 5
 const CLEAR := {"glass": 0.3, "door": 0.62, "hatch": 0.5}
 ## Dark stone, and leaves for one of them.
 const GUARDIAN := Color("8d7b7c")
@@ -49,6 +50,7 @@ var _shades: Shades
 ## The one layer this is, in a room that shows its layers in rows, or -1.
 var _row := -1
 var _meshes := {}
+var _cuts := {}
 
 
 ## `like` has the same stones laid already.
@@ -57,13 +59,15 @@ func _init(show: Show, row := -1, like: Slabs = null) -> void:
 	_row = row
 	if like:
 		_meshes = like._meshes
+		_cuts = like._cuts
 	_place = Look.place(show.room.chapter)
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
 	for wall in stage.walls:
 		# On the Line a guardian is the wall.
 		if wall.look != "guardian" or show.room.world > 1:
-			_add(show, wall.look, wall)
+			for piece in _pieces(wall) if _row >= 0 and stage.free and not CLEAR.has(wall.look) else [wall]:
+				_add(show, wall.look, piece)
 	for gate in stage.gates:
 		_add(show, "gate", gate).gate = gate
 	for door in stage.doors:
@@ -113,6 +117,19 @@ static func _crop(wall: Room.Wall, part: Box4) -> Room.Wall:
 		out.from[axis] = maxi(wall.from[axis], part.from[axis])
 		out.to[axis] = mini(wall.to[axis], part.to[axis])
 	return out
+
+
+## A long wall in pieces, so that no more of it is drawn than the strip round him needs.
+func _pieces(wall: Room.Wall) -> Array:
+	if not _cuts.has(wall):
+		var all := []
+		for x in range(wall.from.x, wall.to.x + 1, PIECE):
+			for y in range(wall.from.y, wall.to.y + 1, PIECE):
+				for z in range(wall.from.z, wall.to.z + 1, PIECE):
+					var from := Vector4i(x, y, z, 0)
+					all.append(_crop(wall, Box4.new(from, from + Vector4i.ONE * (PIECE - 1))))
+		_cuts[wall] = all
+	return _cuts[wall]
 
 
 static func _is_floor(box: Box4) -> bool:
@@ -217,7 +234,18 @@ func update(show: Show, dt: float) -> void:
 		visible = not show.is_open()
 		if not visible:
 			return
+	var strip := _row >= 0 and show.stage().free
 	for s in _slabs:
+		if strip and show.misses(s.box):
+			# A step costs no more here than in a room.
+			if s.here > 0:
+				s.here = 0
+				s.shown = -1
+				s.core.hide()
+				s.chalk.hide()
+				if s.wall:
+					s.wall.hide()
+			continue
 		if s.mover:
 			s.box = s.mover.box(show.state.beat)
 		var e := show.extent(s.box, _row)

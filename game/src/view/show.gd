@@ -10,11 +10,9 @@ signal moment(what: String, at: Vector3)
 ## near side. A phone on its side has less height for them.
 const RISE := Vector2(2.2, 0.7)
 const RISE_LOW := Vector2(1.15, 0.45)
-## In free play: how deep the strip round him is, how many layers of it are shown, and how far
-## along it goes.
+## In free play: how deep the strip round him is, and how many layers of it are shown.
 const STRIP := 5.0
 const SEEN := 5
-const FAR := 15.0
 ## Half the thickness of a cut-out in the Flat.
 const PAPER := 0.36
 
@@ -65,6 +63,8 @@ var form := 1.0
 var low := Vector3.ONE * -INF
 var high := Vector3.ONE * INF
 var first := 0.0
+## How far along it goes each way: no further than can be seen.
+var reach := 10.0
 var _roof := false
 var _roof_of := -1
 ## Set by a drag: how far the player has leaned the camera.
@@ -143,6 +143,16 @@ func rows_seen() -> int:
 ## Is this row one of them?
 func sees(row: int) -> bool:
 	return not stage().free or row > first - 0.6 and row < first + SEEN - 0.4
+
+
+## In a strip: is this so far off that nothing of it can be seen?
+func misses(box: Box4) -> bool:
+	var line := Rules.line_axis(state.turn)
+	return (
+		box.to[line] < at[line] - reach or box.from[line] > at[line] + reach
+		or box.to[2 - line] < low[2 - line] or box.from[2 - line] > high[2 - line]
+		or box.to.y < low.y or box.from.y > high.y
+	)
 
 
 ## Free play is far too big to lie open all at once.
@@ -391,10 +401,6 @@ func extent(box: Box4, row := -1) -> Extent:
 		if here:
 			e.low = e.low.max(low)
 			e.high = e.high.min(high)
-		if row >= 0:
-			# Nothing of the rest of the place, five times over.
-			var line := 2 - depth
-			here = here and e.high[line] > at[line] - FAR and e.low[line] < at[line] + FAR
 	if d == 1:
 		var level := box.from.y <= p.y and p.y <= box.to.y
 		here = here and level

@@ -1,5 +1,6 @@
 extends Node
-## How much work a picture is: run tests/speed.tscn with room ids, or "free", after --. For each it plays
+## How much work a picture is: run tests/speed.tscn with room ids, or "free" and "free4", after --. An id
+## with @n begins n acts into the best way. For each it plays
 ## the best way and prints the time a frame takes, the part of it spent in scripts, and what
 ## is drawn. Only good for comparing two versions on the same machine, never as a phone's speed.
 
@@ -36,18 +37,30 @@ func _ready() -> void:
 	Engine.max_fps = 0
 	Settings.picture = int(OS.get_environment("PICTURE")) if OS.has_environment("PICTURE") else 1
 	Settings.apply()
-	for id in OS.get_cmdline_user_args():
+	for arg in OS.get_cmdline_user_args():
+		var id := arg.get_slice("@", 0)
 		var way := PackedInt32Array()
 		if id == "free":
 			main.open_free()
 			main.screen._stand(Game.free_data.places[4])
 			way = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		elif id == "free4":
+			main.open_free()
+			main.screen._stand(Game.free_data.places[5])
+			main.screen.do(Rules.SHIFT + 4)
+			way = [4, 0, 0, 5, 5, 3, 1, 1, 4, 2, 2, 5, 1, 0, 0, 0]
 		else:
 			var i := 0
 			while Game.rooms[i].id != id:
 				i += 1
 			main.open_room(i)
 			way = Game.rooms[i].way
+			for n in int(arg.get_slice("@", 1)) if "@" in arg else 0:
+				while main.screen.show_.lost > 0:
+					await get_tree().process_frame
+				main.screen.do(way[0])
+				way.remove_at(0)
+			await get_tree().create_timer(0.8).timeout
 		for n in 20:
 			await get_tree().process_frame
 		var times := PackedFloat64Array()
