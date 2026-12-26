@@ -44,14 +44,15 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var turned := show.angle() + _swing
 
 	# What has to be in the picture.
-	var low := Vector3(-0.5, -0.5, -0.5)
-	var high := Vector3(size.x - 0.5, size.y - 0.5, size.z - 0.5)
+	var part := show.stage().part
+	var low := Vector3(part.from.x - 0.5, part.from.y - 0.5, part.from.z - 0.5)
+	var high := Vector3(part.to.x + 0.5, part.to.y + 0.5, part.to.z + 0.5)
 	if d == 1:
 		low.y = state.at.y - 2.4
 		high.y = state.at.y + 2.4
 	if deep:
 		# Empty air above the walls doesn't need a place in the picture.
-		high.y = minf(high.y, 4.0 if show.room.rows else 5.5)
+		high.y = minf(high.y, (high.y if show.is_roofed() else 3.6) if show.by_rows() else 5.5)
 	else:
 		var other := 2 - line
 		low[other] = state.at[other] - 0.4
@@ -75,7 +76,7 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var sx := half * aspect * (1 - side * 2 - absf(push))
 	var sy := half * (1 - top - bottom)
 	var reach := 4.0
-	for i in 16 if show.room.rows else 8:
+	for i in 16 if show.by_rows() else 8:
 		var c := Vector3(
 			_high.x if i & 1 else _low.x, _high.y if i & 2 else _low.y, _high.z if i & 4 else _low.z
 		) - middle + (last if i & 8 else Vector3.ZERO)

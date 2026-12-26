@@ -101,6 +101,9 @@ class Stage:
 	var beams: Array[Beam] = []
 	var hatches: Array[Hatch] = []
 	var dims := PackedInt32Array([1])
+	## All of it that is shown: the whole room, or a cutaway of it.
+	var part: Box4
+	var cropped := false
 	## Nothing is counted and nothing runs out.
 	var free := false
 	## Down turns over by itself on `#`, one mark for each beat.
@@ -115,6 +118,10 @@ class Stage:
 	## Does anything here move by itself? Only then is waiting worth a button.
 	func has_time() -> bool:
 		return cycle > 1
+
+	## How many cells deep the part that is shown is.
+	func depth() -> int:
+		return part.to.z - part.from.z + 1
 
 
 var id := ""
@@ -164,6 +171,9 @@ func shape(d: Dictionary) -> void:
 		stage.start = point(s.at)
 		stage.dim = int(s.dim)
 		stage.goal = point(s.goal)
+		var part: Variant = s.get("part")
+		stage.cropped = part != null
+		stage.part = Box4.new(point(part.from), point(part.to)) if part else Box4.new(Vector4i.ZERO, room.size - Vector4i.ONE)
 		stage.shifts = int(s.shifts)
 		stage.powers = point(s.powers)
 		stage.cycle = int(s.cycle)

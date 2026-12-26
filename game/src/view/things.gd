@@ -44,6 +44,7 @@ class Keys extends Thing:
 	var _halos: Array[Look.Halo] = []
 	var _got := PackedFloat32Array()
 	var _here := PackedFloat32Array()
+	var _up := PackedVector3Array()
 	## Whatever he brought along is his from the first picture on.
 	var _met := false
 
@@ -69,6 +70,7 @@ class Keys extends Thing:
 			_halos.append(halo)
 			_got.append(0)
 			_here.append(1)
+			_up.append(Vector3.ZERO)
 
 	func _cut_key(body: Node3D, metal: ShaderMaterial) -> void:
 		var bow := Look.mesh(Shapes.torus(0.24, 0.07, 28), metal)
@@ -101,14 +103,18 @@ class Keys extends Thing:
 			_got[i] = Look.ease_to(_got[i], has, 7, dt) if _met else has
 			_here[i] = Look.ease_to(_here[i], 1.0 if show.in_slice(p) else 0.2, 8, dt)
 			var body := _bodies[i]
+			# In an open room it hangs in the row it is in.
+			body.position -= _up[i]
+			_up[i] = show.rise(p.w)
 			if has:
-				body.position = body.position.lerp(show.at, 1 - exp(-7 * dt))
+				body.position = body.position.lerp(show.spot() - _up[i], 1 - exp(-7 * dt))
 			else:
 				body.position = Vector3(
 					Look.ease_to(body.position.x, p.x, 6, dt),
 					p.y + sin(show.time * 1.9 + i) * 0.1 * (1 - show.spark),
 					Look.ease_to(body.position.z, p.z, 6, dt)
 				)
+			body.position += _up[i]
 			body.visible = _got[i] < 0.97
 			body.rotation = Vector3(0, show.angle() + sin(show.time * 0.9) * 0.9, 0.3)
 			body.scale = Vector3.ONE * maxf(0.001, (1 - _got[i]) * (1 - show.spark * 0.25))
@@ -309,7 +315,7 @@ class Guides extends Thing:
 		if _line.visible:
 			var p := show.at
 			p[axis] = size[axis] / 2.0
-			_line.position = p
+			_line.position = p + show.rise(show.layer)
 			_line.rotation = Vector3(PI / 2, 0, 0) if axis else Vector3(0, 0, PI / 2)
 			_line_look.set_shader_parameter("fade", _line_fade)
 			_line_look.set_shader_parameter("from", -0.5)
@@ -319,11 +325,16 @@ class Guides extends Thing:
 		_sheet_fade = Look.ease_to(_sheet_fade, 1.0 if on else 0.0, 6, dt)
 		_sheet.visible = _sheet_fade > 0.02
 		if _sheet.visible:
-			var wide := Vector2(size[axis], size.y - 1)
+			var part := show.stage().part
+			var tall := mini(size.y - 1, part.to.y - part.from.y + 1)
+			if show.is_open():
+				# No higher than he is, or it would cover the rows behind.
+				tall = mini(tall, 4)
+			var wide := Vector2(size[axis], tall)
 			var p := show.at
 			p[axis] = (size[axis] - 1) / 2.0
-			p.y = size.y / 2.0
-			_sheet.position = p
+			p.y = part.from.y + (tall + 1) / 2.0
+			_sheet.position = p + show.rise(show.layer)
 			_sheet.basis = Basis(Vector3.UP, show.angle()) * Basis.from_scale(Vector3(wide.x, wide.y, 1))
 			_sheet_look.set_shader_parameter("fade", _sheet_fade)
 			_sheet_look.set_shader_parameter("size", wide)

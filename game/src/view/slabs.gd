@@ -83,17 +83,32 @@ func _init(show: Show, row := -1) -> void:
 func _lay_ground(stage: Room.Stage) -> void:
 	if _page or stage.free:
 		return
+	var part := stage.part
 	var all := Vector4(INF, INF, -INF, -INF)
 	for wall in stage.walls:
 		if _is_floor(wall):
 			all = Vector4(
-				minf(all.x, wall.from.x - 0.5), minf(all.y, wall.from.z - 0.5),
-				maxf(all.z, wall.to.x + 0.5), maxf(all.w, wall.to.z + 0.5)
+				minf(all.x, maxi(wall.from.x, part.from.x) - 0.5), minf(all.y, maxi(wall.from.z, part.from.z) - 0.5),
+				maxf(all.z, mini(wall.to.x, part.to.x) + 0.5), maxf(all.w, mini(wall.to.z, part.to.z) + 0.5)
 			)
 	if all.x < INF:
 		# In a real place the shadows go on, over the edge and across its floor.
 		_shades = Shades.new(all + BEYOND if _place.scenery else all)
 		add_child(_shades)
+
+
+static func _in_part(stage: Room.Stage, box: Box4) -> bool:
+	return not stage.cropped or box.touches(stage.part)
+
+
+## A wall as long as the part of the room that is shown, with whole stones at its ends.
+static func _crop(wall: Room.Wall, part: Box4) -> Room.Wall:
+	var out := Room.Wall.new(wall.from, wall.to)
+	out.look = wall.look
+	for axis in 3:
+		out.from[axis] = maxi(wall.from[axis], part.from[axis])
+		out.to[axis] = mini(wall.to[axis], part.to[axis])
+	return out
 
 
 static func _is_floor(box: Box4) -> bool:
@@ -114,10 +129,12 @@ func _core_of(kind: String) -> ShaderMaterial:
 
 func _add(show: Show, kind: String, box: Box4) -> Slab:
 	var s := Slab.new()
-	if _row >= 0 and not box is Room.Mover and (box.from.w > _row or box.to.w < _row):
+	if _row >= 0 and not box is Room.Mover and (box.from.w > _row or box.to.w < _row or not _in_part(show.stage(), box)):
 		# Not in this layer, now or ever: nothing to draw.
 		s.box = box
 		return s
+	if _row >= 0 and box is Room.Wall and show.stage().cropped:
+		box = _crop(box as Room.Wall, show.stage().part)
 	s.box = box
 	s.core_look = _core_of(kind)
 	s.core = Look.mesh(Shapes.block(), s.core_look)
@@ -194,7 +211,9 @@ func update(show: Show, dt: float) -> void:
 		var e := show.extent(s.box, _row)
 		if s.gate or s.hatch or s.key >= 0:
 			_slide_open(s, e, _is_open(s, show), 50.0 if show.still else 15.0, dt)
-		s.here = Look.ease_to(s.here, 1.0 if e.here else 0.0, speed if s.laid else 1000.0, maxf(dt, 0.01))
+		# What moves through the layers goes from one row to the next in front of his eyes.
+		var pace := 10.0 if s.mover and speed > 100 and not show.still else speed
+		s.here = Look.ease_to(s.here, 1.0 if e.here else 0.0, pace if s.laid else 1000.0, maxf(dt, 0.01))
 		if s.here > 0.998:
 			s.here = 1.0
 		_lay(s, e, show, 1.0 if show.still else 1 - exp(-speed * dt))
@@ -322,7 +341,8 @@ func _mark(s: Slab, e: Show.Extent, show: Show, speed: float, dt: float) -> void
 		var ahead := s.mover.box(show.state.beat + 1)
 		if ahead.from != s.box.from:
 			to = show.extent(ahead, _row)
-			near = near or to.here or to.near
+			# In rows: only where it isn't yet.
+			near = near or to.here and not (_row >= 0 and e.here and ahead.from.w != s.box.from.w) or to.near
 	s.near = Look.ease_to(s.near, 1.0 if near else 0.0, speed, dt)
 	s.chalk.visible = s.near > 0.02
 	if not s.chalk.visible:

@@ -359,12 +359,15 @@ class Sieve extends Thing:
 				seen[wall.from.x] = true
 				var eye := Eye.new(0.55)
 				eye.position = Vector3(wall.from.x, wall.to.y + 1.0, 3)
+				eye.set_meta("at", eye.position)
 				_eyes.append(eye)
 				add_child(eye)
 
 	func update(show: Show, _dt: float) -> void:
 		for i in _eyes.size():
-			var to := show.at - _eyes[i].position
+			# Over the last of the rows, where they cover nothing.
+			_eyes[i].position = _eyes[i].get_meta("at") + show.rise(show.room.size.w - 1)
+			var to := show.spot() - _eyes[i].position
 			_eyes[i].rotation.y = atan2(to.x, to.z + 6)
 			var past := show.at.x > _eyes[i].position.x + 1
 			_eyes[i].look(0.95 if past else 0.4 + 0.1 * sin(show.time * 0.7 + i), 0, -0.6)
@@ -396,7 +399,7 @@ class Builder extends Thing:
 	func update(show: Show, dt: float) -> void:
 		var size := show.room.size
 		var goal := show.stage().goal
-		position = Vector3(size.x + 1.4, 5.4 + sin(show.time * 0.6) * 0.12, goal.z - 0.6)
+		position = Vector3(size.x + 1.4, 5.4 + sin(show.time * 0.6) * 0.12, goal.z - 0.6) + show.rise(size.w - 2)
 		if show.dim() == 1:
 			position.y = show.state.at.y - 1.6
 		_figure.rotation.y = lerp_angle(_figure.rotation.y, show.angle() - 0.75, 1 - exp(-4 * dt))

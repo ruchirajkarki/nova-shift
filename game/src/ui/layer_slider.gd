@@ -21,14 +21,14 @@ func _init() -> void:
 	add_child(steps)
 
 
-func set_to(layers: int, at: int, thin: bool, open: PackedByteArray, tall: float, rows := false) -> void:
+func set_to(layers: int, at: int, thin: bool, open: PackedByteArray, tall: float, wide := 0.0) -> void:
 	_layers = layers
 	_at = at
 	_thin = thin
 	_open = open
 	_tall = tall
-	_rows = rows
-	custom_minimum_size = Vector2(108 if rows else 68, layers * tall + 16)
+	_rows = wide > 0
+	custom_minimum_size = Vector2(wide if _rows else 68.0, layers * tall + 16)
 	reset_size()
 	queue_redraw()
 	if _finger > -2:

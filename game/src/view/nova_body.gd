@@ -108,7 +108,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	for i in 2:
 		var side := 1 if i else -1
 		var twin := _twins[i]
-		twin.visible = show.twin > 0.03 and not show.room.rows
+		twin.visible = show.twin > 0.03 and not show.by_rows()
 		twin.position = Vector3(
 			side * apart * (0.62 + 0.08 * sin(time * 1.7 + i)),
 			side * apart * 0.3 + _figure.position.y,

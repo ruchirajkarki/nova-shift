@@ -75,7 +75,7 @@ func _show_others(show: Show, dt: float) -> void:
 	for i in 2:
 		var o := _others[i]
 		var side := 1 if i else -1
-		var on := show.in_rows() and not show.state.thin and show.lost <= 0
+		var on := show.in_rows() and show.dim() == 4 and not show.state.thin and show.lost <= 0
 		o.here = Look.ease_to(o.here, 1.0 if on else 0.0, 7, dt)
 		var by := show.rise(show.layer + side) - show.rise(show.layer)
 		var bad := show.bump if show.bumped.has(show.state.at.w + side) else 0.0
@@ -99,7 +99,7 @@ func _turn(bone: String, x: float, y := 0.0, z := 0.0) -> void:
 func update(show: Show, dt: float, camera: Camera3D) -> void:
 	super(show, dt, camera)
 	RenderingServer.global_shader_parameter_set("nova_shade", (1 - show.spark) * show.form)
-	if show.room.rows:
+	if show.by_rows():
 		_show_others(show, dt)
 	if not _figure.visible or dt <= 0:
 		return

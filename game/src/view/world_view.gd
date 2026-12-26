@@ -101,8 +101,10 @@ func _build_stage() -> void:
 		if _things[i].has_meta("stage"):
 			_things[i].queue_free()
 			_things.remove_at(i)
-	for row in show_.room.size.w if show_.room.rows else 1:
-		_slabs.append(Slabs.new(show_, row if show_.room.rows else -1))
+	var by_rows := show_.by_rows()
+	var rows := show_.room.size.w if by_rows else 1
+	for row in rows:
+		_slabs.append(Slabs.new(show_, row if by_rows else -1))
 		_parts.add_child(_slabs[row])
 	_space.stand(_slabs[0].shades())
 	var stage := show_.stage()
@@ -110,7 +112,7 @@ func _build_stage() -> void:
 		Things.Goal.new(stage, show_.room.id == "keeper" or stage.free),
 		Things.Keys.new(stage),
 		Things.Lamps.new(stage),
-		Things.Balls.new(stage, show_.room.size.w if show_.room.rows else 1),
+		Things.Balls.new(stage, rows),
 		Movers.Beams.new(stage),
 		Movers.Plates.new(stage),
 		Movers.Follower.new(stage),

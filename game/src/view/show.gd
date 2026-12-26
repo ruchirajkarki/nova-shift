@@ -7,9 +7,9 @@ extends RefCounted
 signal moment(what: String, at: Vector3)
 
 ## How far apart the rows of an open room are: up, and between one's far side and the next one's
-## near side.
-const RISE := 2.2
-const GAP := 0.7
+## near side. A phone on its side has less height for them.
+const RISE := Vector2(2.2, 0.7)
+const RISE_LOW := Vector2(1.15, 0.45)
 ## Half the thickness of a cut-out in the Flat.
 const PAPER := 0.36
 
@@ -33,8 +33,8 @@ var open := 0.0
 ## The layers something was in his way in, and how much of that is still to be seen.
 var bumped := PackedInt32Array()
 var bump := 0.0
-## RISE, or less on a low screen.
-var up := RISE
+## RISE, or RISE_LOW on a low screen.
+var apart := RISE
 ## -1 feet up, 1 feet down.
 var upright := 1.0
 ## Which way he faces, round the up axis.
@@ -55,6 +55,8 @@ var _after: State
 var _drop := 0.0
 ## 0 while there is no body, right after he was caught, to 1.
 var form := 1.0
+var _roof := false
+var _roof_of := -1
 ## Set by a drag: how far the player has leaned the camera.
 var lean := Vector2.ZERO
 ## Less movement, for those who asked for it.
@@ -94,7 +96,25 @@ func say(what: String, where := spot()) -> void:
 ## How far a layer is moved aside while the room lies open: up and away, like the next step of a
 ## stair. Nothing else about it changes, so what one sees there is what is there.
 func rise(row: float) -> Vector3:
-	return Vector3(0, up, -(room.size.z + GAP)) * row * open if room.rows else Vector3.ZERO
+	if open <= 0 or not by_rows():
+		return Vector3.ZERO
+	var s := stage()
+	# Under a roof each row needs all of its own height, or the roof before it would hide it.
+	return Vector3(0, maxf(apart.x, room.size.y - 1.7) if is_roofed() else apart.x, -(s.depth() + apart.y)) * row * open
+
+
+## Is this stage one that can lie open?
+func by_rows() -> bool:
+	return room.rows and (stage().dims.has(4) or not room.dims.has(4))
+
+
+## Is there a ceiling?
+func is_roofed() -> bool:
+	if _roof_of != state.stage:
+		_roof_of = state.stage
+		var top := room.size.y - 1
+		_roof = stage().part.to.y == top and stage().walls.any(func(w: Box4) -> bool: return w.from.y == top)
+	return _roof
 
 
 ## Where he is drawn.
@@ -109,7 +129,8 @@ func is_open() -> bool:
 
 ## Are all the layers on screen?
 func in_rows() -> bool:
-	return room.rows and dim() == 4
+	# Where he can't go into 4D himself, the layers are shown to him all the time.
+	return by_rows() and (dim() == 4 or not room.dims.has(4))
 
 
 ## A step was refused because of what is in these layers.
@@ -310,6 +331,11 @@ func extent(box: Box4, row := -1) -> Extent:
 	e.low = Vector3(box.from.x - 0.5, box.from.y - 0.5, box.from.z - 0.5)
 	e.high = Vector3(box.to.x + 0.5, box.to.y + 0.5, box.to.z + 0.5)
 	var here := box.from.w <= p.w and p.w <= box.to.w
+	if stage().cropped:
+		var part := stage().part
+		e.low = e.low.max(Vector3(part.from.x - 0.5, part.from.y - 0.5, part.from.z - 0.5))
+		e.high = e.high.min(Vector3(part.to.x + 0.5, part.to.y + 0.5, part.to.z + 0.5))
+		here = here and box.touches(part)
 	if d == 1:
 		var level := box.from.y <= p.y and p.y <= box.to.y
 		here = here and level

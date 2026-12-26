@@ -217,12 +217,25 @@ func do(what: int) -> void:
 ## In a room that lies open and is no deeper than he is, up on the stick can only mean the row
 ## that is up there on the screen.
 func _up_the_rows(what: int) -> int:
-	if room.rows and state.dim == 4 and room.size.z == 3:
+	if show_.by_rows() and state.dim == 4 and _stage().depth() == 3:
 		if what == Rules.FAR:
 			return Rules.ANA
 		if what == Rules.NEAR:
 			return Rules.KATA
 	return what
+
+
+## Are all its layers on the screen, once he has settled?
+func _lies_open() -> bool:
+	return show_.by_rows() and (state.dim == 4 or not room.dims.has(4))
+
+
+## How wide the slider is, or 0 for the small one.
+func _slider_wide() -> float:
+	if not show_.by_rows():
+		return 0
+	# Between the joystick and the button of a power there is less room for it.
+	return 84.0 if _power.visible else 108.0
 
 
 func _act(what: int) -> void:
@@ -232,7 +245,7 @@ func _act(what: int) -> void:
 	var o := Rules.act(room, old, what)
 	if not o.ok:
 		var words := Words.no(o.why, what, old)
-		if room.rows and o.why == Rules.WALL and old.dim == 4:
+		if show_.by_rows() and o.why == Rules.WALL and old.dim == 4:
 			var rows := Rules.blocked_rows(room, old, what)
 			show_.bump_into(rows)
 			if not rows.is_empty() and not rows.has(old.at.w):
@@ -541,9 +554,11 @@ func _go_to(at: Vector2) -> void:
 func _row_at(from: Vector3, ray: Vector3) -> int:
 	var best := state.at.w
 	var least := INF
+	var part := _stage().part
+	var middle := (part.from.z + part.to.z) / 2.0
 	for w in room.size.w:
 		var up := show_.rise(w)
-		var hit: Variant = Plane(Vector3.BACK, up.z + (room.size.z - 1) / 2.0).intersects_ray(from, ray)
+		var hit: Variant = Plane(Vector3.BACK, up.z + middle).intersects_ray(from, ray)
 		if hit == null:
 			continue
 		var off := absf((hit as Vector3).y - up.y - 1.5)
@@ -637,7 +652,7 @@ func _refresh() -> void:
 			var at := state.at
 			at.w = w
 			open.append(int(Rules.fits(room, state, Rules.body_box(at, 4, state.turn, state.thin), was)))
-		_slider.set_to(room.size.w, state.at.w, state.thin, open, (28 if size.x > size.y else 30) if room.rows else (18 if size.y < 440 else 24), room.rows)
+		_slider.set_to(room.size.w, state.at.w, state.thin, open, (28 if size.x > size.y else 30) if show_.by_rows() else (18 if size.y < 440 else 24), _slider_wide())
 		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
@@ -650,10 +665,10 @@ func _refresh() -> void:
 	if _how.text == "" and not _coach and _sideways():
 		_how.text = Words.SIDEWAYS
 	_how.visible = _story.visible and _how.text != ""
-	if room.rows and state.dim == 4:
+	if _lies_open():
 		# He has read it by now, and the rows need the place.
 		_story.visible = false
-	_under.visible = _story.visible and _story.text != "" or _how.visible and not (room.rows and state.dim == 4)
+	_under.visible = _story.visible and _story.text != "" or _how.visible and not _lies_open()
 	_mood()
 	_lay_out()
 
@@ -720,42 +735,52 @@ func _lay_out() -> void:
 	_slider.position = Vector2(b.x - _slider.size.x, size.y * (0.44 if not low else 0.38) - _slider.size.y / 2)
 	if low and Settings.touch:
 		_slider.position = Vector2(b.x - _slider.size.x - 112, b.y - _slider.size.y)
-	if room.rows:
+	if show_.by_rows():
 		# As big as a thumb needs, and where the thumb is.
-		_slider.position = b - _slider.size - (Vector2(112, 0) if _power.visible else Vector2.ZERO)
+		_slider.position = b - _slider.size - (Vector2(_power.size.x + 10, 0) if _power.visible else Vector2.ZERO)
 	_stick.reset_size()
 	_stick.position = Vector2(a.x + 4, b.y - _stick.size.y - (0 if low else 10))
 	_power.reset_size()
 	_power.position = Vector2(b.x - _power.size.x, b.y - _power.size.y - (6 if low else 18))
 	_wait.reset_size()
 	var over := _power.position.y - 8 if _power.visible else b.y
-	if room.rows and _slider.visible:
+	if show_.by_rows() and _slider.visible and not _power.visible:
 		over = _slider.position.y - 8
 	_wait.position = Vector2(b.x - _wait.size.x, over - _wait.size.y)
+	if tall and show_.by_rows() and _slider.visible and not _power.visible and _stick.visible:
+		# Over the joystick, so the rows get all the height.
+		_wait.position = Vector2(_stick.position.x + (_stick.size.x - _wait.size.x) / 2, _slider.position.y - 8)
 	_tide.reset_size()
 	_tide.position = Vector2(
 		safe.get_center().x - _tide.size.x / 2,
 		size.y * 0.2 + 14 if tall else a.y + (4.0 if low else 14.0)
 	)
 	var rig: Rig = main.world.rig
-	var four := state.dim == 4
+	var rows := show_.by_rows()
+	var four := state.dim == 4 or _lies_open()
 	if tall:
 		rig.top = 0.2
 		rig.bottom = 0.27 if _stick.visible else 0.2
-		if room.rows and _slider.visible:
-			rig.bottom = (size.y - _slider.position.y + 30) / size.y
+		if rows and _slider.visible:
+			rig.bottom = (size.y - minf(_slider.position.y, _wait.position.y if _wait.visible else INF) + 30) / size.y
+			var y := (_ladder.position.y + _ladder.size.y if _ladder.visible else _count.position.y + 24.0) + 10
+			if _tide.visible:
+				_tide.position.y = y
+				y += _tide.size.y + 6
+			rig.top = y / size.y
 		rig.side = 0.03
-		rig.push = -0.13 if four and not room.rows else 0.0
+		rig.push = -0.13 if four and not rows else 0.0
 	else:
 		# The corners belong to the buttons and the middle to the room, which may use all of
 		# the height. A flat room is square, so it stays clear of the thumbs as well.
 		var thumbs := _stick.visible and state.dim == 2
-		rig.top = 0.16 if _tide.visible else 0.08
-		rig.bottom = (0.07 if room.rows else 0.05) if Settings.touch else 0.12
+		rig.top = 0.16 if _tide.visible else (0.04 if _lies_open() else 0.08)
+		rig.bottom = 0.05 if Settings.touch else 0.12
 		rig.side = 0.17 if thumbs else 0.05
-		rig.push = 0
-	show_.up = Show.RISE if tall else 1.5
-	if _coach and _coach.is_on() and room.rows and four and not tall:
+		# With a power there are two things on the right.
+		rig.push = -0.09 if _lies_open() and _power.visible else 0.0
+	show_.apart = Show.RISE if tall else Show.RISE_LOW
+	if _coach and _coach.is_on() and rows and four and not tall:
 		# Beside the rows, over the slider.
 		rig.push = -0.08
 		_coach.lay(Rect2(b.x - 296, a.y + 34, 296, 0))
@@ -793,7 +818,7 @@ func _place_words() -> void:
 	var x := safe.get_center().x - wide / 2
 	var y := safe.end.y - (40.0 if _demo else 16.0)
 	# The rows of an open room need all of the height, and leave the left side free.
-	var beside := room.rows and state.dim == 4 and not tall
+	var beside := _lies_open() and not tall
 	if beside:
 		x = safe.position.x + 16
 		wide = safe.size.x * 0.29
@@ -803,7 +828,7 @@ func _place_words() -> void:
 		y = safe.end.y - (176.0 if Settings.touch else 24.0)
 		if not Settings.touch and _power.visible:
 			y = (_wait if _wait.visible else _power).position.y - 12
-		if room.rows and _slider.visible:
+		if show_.by_rows() and _slider.visible:
 			y = minf(y, (_wait if _wait.visible else _slider).position.y - 10)
 	if _note_box.visible:
 		var line := _note.get_theme_default_font().get_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
