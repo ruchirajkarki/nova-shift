@@ -34,6 +34,13 @@ jobs:
         with:
           path: ~/godot
           key: godot-${{ env.GODOT }}-android-web-2
+      - name: Keep what the Android project needs, too
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.GODOT }}-${{ hashFiles('game/addons/nova_ads/plugin.gd') }}
       - name: Get Godot from its own releases
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
@@ -75,6 +82,10 @@ jobs:
           echo "${GODOT/-/.}" > android/.build_version
           mkdir -p android/build/src/main/java/novashift
           cp addons/nova_ads/NovaAds.java android/build/src/main/java/novashift
+          # Google's kit brings far more code than one ad needs: leave out what nobody calls.
+          cp addons/nova_ads/keep.pro android/build
+          sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
+          grep -q "minifyEnabled true" android/build/build.gradle
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.
@@ -132,6 +143,7 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
           sdkmanager --install emulator platform-tools "$image" < /dev/null > sdk.log 2>&1 || true
           echo "::notice title=sdk::$(ls "$ANDROID_HOME/system-images/android-34/google_apis" 2>&1 | tr '\n' ' ') kvm $(ls -l /dev/kvm) $(tr '\r\n' '  ' < sdk.log | tail -c 300)"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n phone -k "$image" -d pixel_5 > avd.log 2>&1 || true
           echo "::notice title=avd::$(tr '\r\n' '  ' < avd.log | tail -c 300) $(emulator -list-avds | tr '\n' ' ')"
           mkdir -p shots
