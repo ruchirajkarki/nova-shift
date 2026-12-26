@@ -9,7 +9,7 @@ const EYE := 0.215
 var _bones: Skeleton3D
 var _of := {}
 var _rest := {}
-var _skin := Look.skinned("skin", "nova")
+var _skin := Look.placed("nova", {"skin": load("res://art/real/nova-skin.webp"), "lines": load("res://art/real/nova-lines.webp"), "own": Look.spots[Look.spot].get("nova", 1.0)}) if Look.spot else Look.skinned("skin", "nova")
 var _balls: Array[ShaderMaterial] = []
 var _pace := 0.0
 var _phase := 0.0
@@ -42,7 +42,7 @@ func _init() -> void:
 	for at: Vector3 in EYES:
 		var look := Look.real("eye")
 		var ball := Look.mesh(Shapes.sphere(24), look)
-		ball.scale = Vector3.ONE * EYE
+		ball.scale = Vector3.ONE * EYE * (0.9 if Look.spot else 1.0)
 		ball.position = at - joint
 		ball.rotation.y = signf(at.x) * 0.3
 		_balls.append(look)

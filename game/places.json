@@ -1,0 +1,200 @@
+{
+ "desert": {
+  "stone": "cliff",
+  "over": "pebbly",
+  "cover": 0.75,
+  "rough": 0.88,
+  "across": 5.0,
+  "tint": [
+   0.8,
+   0.7,
+   0.56
+  ],
+  "over_tint": [
+   1.35,
+   1.12,
+   0.86
+  ],
+  "sun": [
+   -0.62,
+   0.46,
+   0.42
+  ],
+  "light": [
+   1.0,
+   0.8,
+   0.56
+  ],
+  "power": 5.2,
+  "shade": [
+   0.32,
+   0.36,
+   0.46
+  ],
+  "gain": 1.45,
+  "exposure": 1.6,
+  "white": 8.0,
+  "con": 1.05,
+  "lift": 1.1
+ },
+ "snow": {
+  "stone": "cliff",
+  "over": "snow",
+  "cover": 0.55,
+  "rough": 0.8,
+  "across": 5.5,
+  "tint": [
+   0.36,
+   0.38,
+   0.42
+  ],
+  "over_tint": [
+   0.92,
+   0.94,
+   0.99
+  ],
+  "over_rough": 0.6,
+  "sun": [
+   -0.7,
+   0.42,
+   0.2
+  ],
+  "light": [
+   1.0,
+   0.86,
+   0.68
+  ],
+  "power": 4.6,
+  "shade": [
+   0.36,
+   0.46,
+   0.62
+  ],
+  "gain": 0.85,
+  "exposure": 1.9,
+  "white": 5.0,
+  "con": 1.0,
+  "nova": 0.9,
+  "lift": 1.2
+ },
+ "shore": {
+  "stone": "cliff",
+  "over": "pebbly",
+  "cover": 0.55,
+  "rough": 0.7,
+  "across": 5.5,
+  "tint": [
+   0.5,
+   0.52,
+   0.54
+  ],
+  "over_tint": [
+   0.85,
+   0.78,
+   0.68
+  ],
+  "sun": [
+   -0.42,
+   0.74,
+   0.52
+  ],
+  "light": [
+   1.0,
+   0.94,
+   0.84
+  ],
+  "power": 4.8,
+  "shade": [
+   0.34,
+   0.42,
+   0.54
+  ],
+  "gain": 1.45,
+  "exposure": 1.3,
+  "white": 8.0,
+  "sat": 0.25,
+  "con": 1.0,
+  "lift": 1.2
+ },
+ "temple": {
+  "stone": "marble",
+  "over": "plaster",
+  "cover": 0.0,
+  "rough": 0.22,
+  "across": 5.0,
+  "tint": [
+   0.62,
+   0.49,
+   0.335
+  ],
+  "over_tint": [
+   0.55,
+   0.52,
+   0.47
+  ],
+  "sun": [
+   -0.66,
+   0.6,
+   0.3
+  ],
+  "light": [
+   1.0,
+   0.87,
+   0.68
+  ],
+  "power": 5.4,
+  "shade": [
+   0.36,
+   0.43,
+   0.55
+  ],
+  "gain": 1.15,
+  "exposure": 1.2,
+  "white": 6.0,
+  "con": 1.0,
+  "own": 0.12,
+  "nova": 0.85,
+  "lift": 1.2
+ },
+ "forest": {
+  "stone": "cliff",
+  "over": "grass",
+  "cover": 0.8,
+  "rough": 0.8,
+  "across": 5.5,
+  "tint": [
+   0.36,
+   0.37,
+   0.36
+  ],
+  "over_tint": [
+   0.4,
+   0.5,
+   0.19
+  ],
+  "sun": [
+   0.42,
+   0.8,
+   0.42
+  ],
+  "light": [
+   1.0,
+   0.9,
+   0.72
+  ],
+  "power": 9.0,
+  "shade": [
+   0.22,
+   0.27,
+   0.25
+  ],
+  "gain": 2.3,
+  "exposure": 1.7,
+  "white": 10.0,
+  "sat": 0.15,
+  "con": 0.88,
+  "dapple": 1.0,
+  "nova": 0.55,
+  "lift": 1.2
+ }
+}

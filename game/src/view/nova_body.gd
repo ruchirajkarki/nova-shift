@@ -120,14 +120,14 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 		_spark.rotation.y = 0.0 if along_x else PI / 2
 
 	_halo.position.y = body * -0.4
-	_halo.shine(0.16 + spark * 0.34 + idle * 0.02)
+	_halo.shine(0.0 if Look.spot else 0.16 + spark * 0.34 + idle * 0.02)
 	_halo.scale = Vector3.ONE * (4.6 + spark * 0.8 + show.won * 3)
 	RenderingServer.global_shader_parameter_set(
 		"nova_glow", (1.0 + idle * 0.06 + show.won * 1.1) * (0.45 + 0.55 * body)
 	)
 
 	# Upright on a floor of the Deep he darkens it a little, or he would seem to float.
-	_shade.visible = show.dim() >= 3 and show.upright > 0.5 and show.spark < 0.5
+	_shade.visible = not Look.spot and show.dim() >= 3 and show.upright > 0.5 and show.spark < 0.5
 	_shade.position.y = -1.475
 
 	_draw_wisp(show, dt, camera)

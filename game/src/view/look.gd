@@ -50,6 +50,22 @@ static func place(world: int) -> Place:
 ## True where the picture has to be light: no bumps, no mirrors.
 static var lite := false
 static var _shaders := {}
+## Which real place to stand in, for trying them out.
+static var spot := OS.get_environment("PLACE")
+## Where the pictures of those places are.
+static var places := OS.get_environment("PLACES")
+static var spots: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://places.json"))
+
+
+static func placed(name: String, values := {}) -> ShaderMaterial:
+	return material(load("res://shaders/place_%s.gdshader" % name), values)
+
+
+## A picture from outside the project.
+static func photo(path: String) -> Texture2D:
+	var image := Image.load_from_file(path)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 ## One of the sculpted look's shaders, in full or without what a slow phone can't carry.
@@ -101,7 +117,7 @@ static func mesh(shape: Mesh, look: Material, shadow := false) -> MeshInstance3D
 	node.material_override = look
 	node.cast_shadow = (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if shadow
+		if shadow or (spot and look is ShaderMaterial and look.shader.resource_path.get_file() in ["place_stone.gdshader", "place_nova.gdshader", "place_gem.gdshader"])
 		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	)
 	return node

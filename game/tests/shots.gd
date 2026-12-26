@@ -70,6 +70,11 @@ func _ready() -> void:
 					for what in parts[3].split("+"):
 						main.screen.call(what)
 		await get_tree().create_timer(float(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 1.6).timeout
+		if main.screen is Control and OS.has_environment("BARE"):
+			main.screen.modulate.a = 0.0
+		await get_tree().process_frame
+		if OS.has_environment("CAMERA"):
+			print("CAM ", main.world.rig.global_transform, " fov ", main.world.rig.fov, " size ", get_viewport().get_visible_rect().size)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])
 	get_tree().quit()

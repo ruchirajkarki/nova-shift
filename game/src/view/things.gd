@@ -4,7 +4,7 @@ extends RefCounted
 
 
 class Goal extends Thing:
-	var _gem_look := Look.real("gem", {"tint": Look.MINT})
+	var _gem_look := Look.placed("gem") if Look.spot else Look.real("gem", {"tint": Look.MINT})
 	var _gem := Look.mesh(Shapes.crystal(), _gem_look)
 	var _halo := Look.Halo.new(Look.MINT, 4.4, 0.4)
 	var _at: Vector4i
@@ -32,7 +32,7 @@ class Goal extends Thing:
 		_gem.position.y = sin(t * 1.3) * 0.12 * (1 - show.spark)
 		scale = Vector3.ONE * (1 + show.won * 2.4 if won else 1.0)
 		_gem_look.set_shader_parameter("fade", _here)
-		_halo.shine(_here * (0.36 + 0.06 * sin(t * 1.8)))
+		_halo.shine((0.35 if Look.spot else 1.0) * _here * (0.36 + 0.06 * sin(t * 1.8)))
 
 
 class Keys extends Thing:

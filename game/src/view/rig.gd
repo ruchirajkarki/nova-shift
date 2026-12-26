@@ -61,6 +61,10 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 			high[axis] = show.at[axis] + span / 2
 		low.y = show.at.y - 3
 		high.y = show.at.y + 4
+	if Look.spot or OS.has_environment("PLAIN"):
+		top = 0.05
+		bottom = 0.07
+		side = 0.04
 	var half := tan(deg_to_rad(fov) / 2)
 	_low = _low.lerp(low, k)
 	_high = _high.lerp(high, k)
@@ -84,7 +88,9 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var aim := middle.lerp(show.at, 0.06 if deep else 0.03)
 	aim += up * ((top - bottom) * half * away)
 	aim -= across * (push * half * aspect * away)
-	var from := aim + back * away
+	if Look.spot or OS.has_environment("PLAIN"):
+		aim += across * 0.2 + up * 0.1
+	var from := aim + back * away * (0.93 if Look.spot or OS.has_environment("PLAIN") else 1.0)
 	if show.shake > 0:
 		var s := show.shake * show.shake * 0.28
 		from += across * (sin(show.time * 61) * s) + up * (cos(show.time * 53) * s)

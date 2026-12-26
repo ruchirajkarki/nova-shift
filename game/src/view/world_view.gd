@@ -33,6 +33,25 @@ func _init() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 2.2
+	if Look.spot:
+		var sky := Sky.new()
+		var wide := PanoramaSkyMaterial.new()
+		wide.panorama = ImageTexture.create_from_image(Image.load_from_file(Look.places + "out/%s/around.exr" % Look.spot))
+		sky.sky_material = wide
+		sky.radiance_size = Sky.RADIANCE_SIZE_256
+		env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_sky_contribution = 1.0
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_exposure = Look.spots[Look.spot].get("exposure", 1.5)
+		env.adjustment_enabled = true
+		env.adjustment_brightness = Look.spots[Look.spot].get("lift", 1.0)
+		env.tonemap_agx_white = Look.spots[Look.spot].get("white", 16.3)
+		env.tonemap_agx_contrast = Look.spots[Look.spot].get("con", 1.1)
+		ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 4096)
+		RenderingServer.directional_shadow_atlas_set_size(4096, true)
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)

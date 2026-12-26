@@ -94,6 +94,8 @@ static func _is_floor(box: Box4) -> bool:
 
 
 func _core_of(kind: String) -> ShaderMaterial:
+	if Look.spot and CLEAR.has(kind):
+		return Look.placed("glass", {"bevel": 0.05})
 	if CLEAR.has(kind):
 		var tint: Color = {"glass": _place.glass, "door": Look.AMBER, "hatch": Look.CHALK}[kind]
 		return Look.real("glass", {"tint": tint, "body": CLEAR[kind], "bevel": 0.05})
@@ -135,6 +137,20 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		s.core_look.set_shader_parameter("tint", tint)
 	s.wall_look.set_shader_parameter("tint", tint)
 	var seed_ := _slabs.size() + s.box.from.x
+	if Look.spot:
+		var of: Dictionary = Look.spots[Look.spot]
+		s.wall_look = Look.placed("stone", {
+			"skin": load("res://art/real/stone-skin.webp"), "lines": load("res://art/real/stone-lines.webp"),
+			"stuff": Look.photo(Look.places + "tiles/%s.png" % of.stone), "bumps": Look.photo(Look.places + "tiles/%s-n.png" % of.stone),
+			"over": Look.photo(Look.places + "tiles/%s.png" % of.over), "cover": of.cover, "rough": of.rough, "across": of.across,
+			"tint": Vector3(of.tint[0], of.tint[1], of.tint[2]), "over_tint": Vector3(of.over_tint[0], of.over_tint[1], of.over_tint[2]),
+			"over_rough": of.get("over_rough", 0.9), "sat": of.get("sat", 1.0), "dapple": of.get("dapple", 0.0), "own_share": of.get("own", 0.45),
+		})
+	if Look.spot:
+		var about: Dictionary = Look.spots[Look.spot]
+		s.core_look = Look.placed("core", {"over": Look.photo(Look.places + "tiles/%s.png" % about.over), "bevel": 0.05,
+			"over_tint": Vector3(about.over_tint[0], about.over_tint[1], about.over_tint[2])})
+		s.core.material_override = s.core_look
 	s.wall = Look.mesh(Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page), s.wall_look)
 	add_child(s.wall)
 	if _shades and _is_floor(s.box):
@@ -143,7 +159,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		s.wall_look.set_shader_parameter("shaded", _shades.part)
 	elif _shades:
 		s.wall_look.set_shader_parameter("stands", 1.0)
-	if s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
+	if not Look.spot and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
 		s.rock = Look.mesh(
 			Shapes.underside(size.x + 0.9, size.z + 0.9, s.box.from.x + 2.0),
 			Look.skinned("rock", "rock", {"tint": tint, "across": 4.0})
@@ -226,7 +242,7 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	if s.wall:
 		s.wall.visible = there
 		whole = _cut(s)
-	s.core.visible = there and not whole
+	s.core.visible = there and (not whole or (s.wall != null and Look.spot != ""))
 	if s.rock:
 		s.rock.visible = there and show.dim() >= 3
 		s.rock.position = Vector3(s.middle.x, s.low.y + 0.06, s.middle.z)
@@ -234,7 +250,7 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	if not s.core.visible:
 		return
 	# A hair smaller than its cells, so neighbours keep a seam between them.
-	var half := (s.high - s.low - Vector3.ONE * (0.09 if s.wall else 0.03)) / 2 * (0.4 + 0.6 * s.here)
+	var half := (s.high - s.low - Vector3.ONE * ((0.34 if Look.spot else 0.09) if s.wall else 0.03)) / 2 * (0.4 + 0.6 * s.here)
 	if s.here < 1:
 		half *= s.here
 	s.core_look.set_shader_parameter("size_half", half)
