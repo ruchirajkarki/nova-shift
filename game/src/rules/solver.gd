@@ -39,6 +39,10 @@ var _queue: Array[PackedInt32Array] = []
 var _later: Array[PackedInt32Array] = []
 var _moves := 0
 var _next := 0
+## Nobody waits for this any more.
+var _stopped := false
+## Searches on threads of their own: the task -> the solver.
+static var _running := {}
 
 
 func _init(r: Room, from: State) -> void:
@@ -67,6 +71,9 @@ func run(time: int) -> bool:
 			_good = _head_back()
 	var from := Time.get_ticks_usec()
 	while not done:
+		if _stopped:
+			sure = false
+			return true
 		_one()
 		var gone := Time.get_ticks_usec() - from
 		if not done and not thorough and _spent + gone > (PATIENCE if _good else LIMIT):
@@ -133,7 +140,7 @@ func _head_back() -> PackedInt32Array:
 	# Places still to try, by how far they are from the known way.
 	var near := {_away(first): [0]}
 	for n in STRAIGHT:
-		if near.is_empty():
+		if near.is_empty() or _stopped:
 			break
 		var least: int = near.keys().min()
 		var index: int = near[least].pop_front()
@@ -254,7 +261,30 @@ func _place(s: State) -> int:
 ## Searches on a thread of its own, so the picture never waits. `ready` hears about it on
 ## the main thread. Where there are no threads, as in a browser, call run() bit by bit.
 func start(ready: Callable) -> void:
-	WorkerThreadPool.add_task(func() -> void:
+	var task := [0]
+	task[0] = WorkerThreadPool.add_task(func() -> void:
 		run(-1)
-		if ready.is_valid():
-			ready.call_deferred(self))
+		_over.call_deferred(task, ready))
+	_running[task[0]] = self
+
+
+func _over(task: Array, ready: Callable) -> void:
+	# A task that nobody waited for would keep its thread.
+	if _running.erase(task[0]):
+		WorkerThreadPool.wait_for_task_completion(task[0])
+	if not _stopped and ready.is_valid():
+		ready.call(self)
+
+
+## Gives up at once, and tells nobody.
+func stop() -> void:
+	_stopped = true
+
+
+## Before the game quits: a search that still ran then would take the app down with it.
+static func stop_all() -> void:
+	for solver: Solver in _running.values():
+		solver.stop()
+	for task: int in _running:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_running.clear()

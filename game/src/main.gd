@@ -47,6 +47,9 @@ func _scale() -> void:
 		k = float(JavaScriptBridge.eval("window.devicePixelRatio || 1", true))
 	elif OS.has_feature("mobile"):
 		k = DisplayServer.screen_get_dpi() / 160.0
+	elif OS.has_environment("NOVA_ZOOM"):
+		# For pictures as sharp as a phone's, in a window.
+		k = float(OS.get_environment("NOVA_ZOOM"))
 	var short := minf(root.size.x, root.size.y)
 	k = clampf(k, short / 900.0, short / 330.0)
 	if not is_equal_approx(root.content_scale_factor, k):
@@ -168,6 +171,10 @@ func fill() -> void:
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_WINDOWED if is_full() else DisplayServer.WINDOW_MODE_FULLSCREEN
 	)
+
+
+func _exit_tree() -> void:
+	Solver.stop_all()
 
 
 func _notification(what: int) -> void:
