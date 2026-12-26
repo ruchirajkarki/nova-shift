@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 // The shadows on a floor, drawn once and kept until something moves: red for the sun that
-// the walls keep off, green for the dim corners at their feet.
+// the walls keep off, green for the dim corners at their feet, blue for where the floor lies.
 const int MOST = 24;
 const vec3 KEY = vec3(-0.46, 0.79, 0.41);
 uniform vec4 shaded;
@@ -10,6 +10,13 @@ uniform vec3 highs[MOST];
 // How much of the light each of them keeps off.
 uniform float dark[MOST];
 uniform int many = 0;
+// Where the room's own floor is, left, far, right, near. Outside it is what the room stands on.
+uniform vec4 foot = vec4(-1000.0, -1000.0, 1000.0, 1000.0);
+
+float outside(vec2 p, vec4 box) {
+	vec2 d = max(box.xy - p, p - box.zw);
+	return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
 
 void fragment() {
 	vec2 p = shaded.xy + UV * shaded.zw;
@@ -30,5 +37,11 @@ void fragment() {
 		vec2 off = max(max(a.xz - p, p - b.xz), 0.0);
 		corner = max(corner, exp(-length(off) * 1.9) * smoothstep(1.6, 0.4, a.y) * 0.62 * dark[i]);
 	}
-	COLOR = vec4(sun_off, corner, 0.0, 1.0);
+	float off = outside(p, foot);
+	if (off > 0.0) {
+		// The edge of the floor is half a cell high.
+		sun_off = max(sun_off, smoothstep(0.09, -0.09, outside(p - vec2(0.29, -0.26), foot)));
+		corner = max(corner, 0.55 * exp(-off * 2.2));
+	}
+	COLOR = vec4(sun_off, corner, step(off, 0.0), 1.0);
 }

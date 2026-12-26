@@ -9,11 +9,13 @@ var _left := 3
 
 
 func _init(rig: Camera3D) -> void:
-	Look.lite = Settings.quality().lite
+	var q := Settings.quality()
+	Look.weigh(q.lite, q.full)
 	for file in ResourceLoader.list_directory(FROM):
 		if file.ends_with(".gdshader"):
 			var name_ := file.get_basename()
-			var from: Shader = Look.shader(name_.trim_prefix("real_")) if name_.begins_with("real_") else load(FROM + file)
+			var weighed := name_.begins_with("real_") or name_.begins_with("place_")
+			var from: Shader = Look.shader(name_) if weighed else load(FROM + file)
 			if from.get_mode() == Shader.MODE_SPATIAL:
 				_add(Look.material(from))
 	rig.add_child(self)

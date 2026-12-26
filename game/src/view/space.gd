@@ -1,7 +1,8 @@
 class_name Space
 extends Node3D
-## What the rooms float in, drifting dust, and in the wide worlds pieces of rock adrift. The
-## Line and the Flat stand in front of one picture, the Deep and the Open in the middle of one.
+## What is round a room, and drifting dust. A room stands in a real place, or it floats: the
+## Line and the Flat in front of one picture, the Deep and the Open in the middle of one with
+## pieces of rock adrift.
 
 const ROCKS := 26
 ## Across the picture behind a page.
@@ -18,11 +19,18 @@ var _rocks: MultiMeshInstance3D
 var _drift := 0.0
 var _middle := Vector3.ZERO
 var _round := false
+var _scenery: Scenery
 
 
-func _init(room: Room, many: int) -> void:
+func _init(room: Room, place: Look.Place, many: int) -> void:
 	var size := room.size
 	_middle = Vector3(size.x, size.y, size.z) / 2
+	_add_dust(many, size)
+	if place.scenery:
+		_scenery = Scenery.new(place.scenery)
+		_scenery.position = Vector3(size.x - 1, 0, size.z - 1) / 2
+		add_child(_scenery)
+		return
 	_round = room.world > 2
 	_look = Look.material(
 		preload("res://shaders/round.gdshader") if _round else preload("res://shaders/far.gdshader"),
@@ -32,14 +40,13 @@ func _init(room: Room, many: int) -> void:
 		_look.render_priority = Material.RENDER_PRIORITY_MAX
 		_back = Look.mesh(Shapes.sphere(64), _look)
 		_back.scale = Vector3.ONE * 400
-		_add_rocks(Look.place(room.world))
+		_add_rocks(place)
 	else:
 		_back = Look.mesh(Shapes.quad(), _look)
 		_back.sorting_offset = -10
 		_back.scale = Vector3(BACK, BACK, 1)
 		_back.position = Vector3(_middle.x, _middle.y - 1, -16)
 	add_child(_back)
-	_add_dust(many, size)
 
 
 func _add_dust(many: int, size: Vector4i) -> void:
@@ -91,6 +98,9 @@ func update(show: Show, dt: float, camera: Rig) -> void:
 	_drift += dt * (1 - show.hush)
 	_dust_look.set_shader_parameter("drift", _drift)
 	_dust_look.set_shader_parameter("falling", show.upright)
+	if _scenery:
+		_scenery.update(show, camera)
+		return
 	_look.set_shader_parameter("dim", 1 - show.spark * 0.45)
 	if not _round:
 		_back.position.x = lerpf(camera.position.x, _middle.x, 0.9)
@@ -101,3 +111,9 @@ func update(show: Show, dt: float, camera: Rig) -> void:
 		# Too big a place to stand still in: what is far goes along.
 		_rocks.position.x = show.at.x
 	_rocks.rotation.y = _drift * 0.004
+
+
+## The shadows of the room, for what it stands on.
+func stand(shades: Shades) -> void:
+	if _scenery and shades:
+		_scenery.stand(shades)

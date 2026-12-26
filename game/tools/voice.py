@@ -56,7 +56,7 @@ GUIDE = {
     "caught-crushed": "The block pushed, and there was no room behind you.",
     "caught-light": "The light burned while you were in it.",
     "caught-ball": "The shape came through your layer. The rings show how big it will be there.",
-    "caught-beam": "You were in its light.",
+    "caught-beam": "You were in its light. The dashed lines show where it looks next.",
     "caught-foe": "It caught up with you. It takes a step whenever you do.",
     "no-seen": "The light would be on you.",
     "no-drop": "There is nothing down there to land on.",

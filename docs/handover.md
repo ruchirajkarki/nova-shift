@@ -6,7 +6,7 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 ## Where it stands
 
 - The whole game is in Godot 4.7.2 (`game/`): 50 rooms in ten chapters, four big bosses, two endings and free play.
-- All 193 lines the game can say are recorded and in the app, with captions.
+- All 196 lines the game can say are recorded and in the app, with captions.
 - The app is on the branch `builds`: `nova-shift.apk` (about 42 MB) and `nova-shift-small.apk` (about 30 MB, with the engine
   from `engine.yml`). Every push to `main` that touches `game/` makes a new build. The build number is the run number of the App
   workflow.
@@ -18,17 +18,32 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 
 ### 1. The guide for new players: done
 
-See "Onboarding" in `docs/design.md`. Three of its lines wait for a recording by the guide's voice: `guide-light`,
-`guide-undo` and `guide-done`. Their words are in `game/tools/voice.py`. When the files are in `game/audio/voice`, take them
-out of `WAITING` in `tests/voices.gd`.
+See "Onboarding" in `docs/design.md`. All of its lines are recorded.
 
-### 2. The first realistic chapter, with three qualities
+### 2. The first realistic chapter: done
+
+Chapter 5, Off the page, and the menu stand in the marble court. `game/tools/places/README.md` says how a place is made and
+what the game gets from it.
+
+A frame takes a tenth to a quarter longer than in the old look, on this machine without a graphics card, at 1600 by 900: 137 ms
+against 125 in High and thin and 116 against 94 in The slit at medium, 55 against 49 at low. The trial on the branch
+`trial/realistic-places` took more than four times as long as the old look. What made the difference:
+
+- All the light of a place is worked out beforehand, so the ground needs two looks at a picture and no sums.
+- What is outside the picture, or between the room and the camera, isn't drawn.
+- Whole walls have a shader of their own that never throws a point away (`real_stone`). `real_stone_cut` takes over while a room
+  folds. That made every room in the game lighter.
+- Pictures are looked up in one size, not blended between two (`use_nearest_mipmap_filter`).
+
+A place adds about 1 MB to the app. High has polished floors that mirror the place, low has no mirrors.
+
+### 3. The other chapters
 
 The owner chose realistic places on 26 December and approved all five: desert ruins at sunset, snow with a frozen lake, a
 pebble beach, a marble courtyard and an old forest. Different chapters have different places. Puzzles, moves, solver checks,
 voices and saves stay as they are.
 
-The plan for the chapters, five places in two lights each, so that every chapter looks new and each world has a home:
+Five places in two lights each, so that every chapter looks new and each world has a home:
 
 | World       | Chapters                 | Place        | Light                                       |
 | ----------- | ------------------------ | ------------ | ------------------------------------------- |
@@ -38,37 +53,16 @@ The plan for the chapters, five places in two lights each, so that every chapter
 | 4, the Open | 7 Shapes, 8 Boxes        | Pebble beach | bright day, then a storm light              |
 | 4, the Open | 9 Between, 10 Everything | Snow and ice | clear day, then night with a green sky      |
 
-Begin with chapter 5, Off the page: the trial room, High and thin, is in it, and it has both a flat view and a deep one.
-
-What exists is on the branch `trial/realistic-places`. Its `game/tools/places/README.md` says how to light a place and draw the
-room in it. Blender lights the place once from the game's own camera. The game puts that picture back on its real shape and
-draws the room, Nova and their shadows live in the same light. The environment variable `PLACE` picks one. It is a trial:
-
-- Only High and thin, from its one resting view, has places. A room that turns (chapter 6 and some bosses) needs a picture for
-  each of the four sides, or a real model. Flat rooms need a side view of their own.
-- **It is far too slow.** On this machine, without a graphics card, at 1600 by 900 and medium quality, a frame took 386 to
-  395 ms in a place and 86 ms in today's look. All five weigh the same. Most of it should be won back like this: 316,000
-  triangles against 39,000, because the ground is a mesh of 480 by 270 points (try 120 by 68); a real shadow map (keep it for
-  high); and the engine's own light in the stone and glass shaders, where today's shaders work out their light in one pass. The
-  parts have not been timed one by one.
-- In the forest the glass walls nearly disappear. Give glass a brighter edge there. Nova, the goal, the glass and the beams must
-  be easy to see in every place. The new beams have not been tried in the places yet.
-- Pictures and scripts are loaded from outside the project. For the app they have to become webp files under `game/art`.
-
-Quality: `game/src/settings.gd` already has low, medium, high and automatic, and automatic comes down by itself when the game runs
-slowly. Today they only change sharpness, smoothing, dust and the bumps in the stone. The owner wants very high, medium and low:
-full detail on high, and low has to run smoothly on a weak phone.
-
-Say how big the app gets before it goes far over 42 MB, and keep the small one under 30 MB. It is at the edge of that now, so the
-places probably can't all be in it as they are.
-
-Put this chapter in a build. If the measured time is clearly as good as today's look, go on. If not, wait until the owner has
-tried it on a phone.
-
-### 3. The other chapters
+- The pictures the owner approved are the measure. They are drawn by the scripts on `trial/realistic-places`, whose shapes and
+  materials can be taken over.
+- The sun's side is the constant `KEY`, in `real.gdshaderinc`, `shades.gdshader` and `kit.py`. A place with another sun needs it to
+  be a value of the place.
+- Rooms with holes in the floor stand on nothing in a place whose ground is at 0. Their ground has to lie lower.
+- Nova, the way out, glass and beams must be easy to see in every place. Keep the picture for mirrors (`-around`) as dark as the
+  court's, or crystals turn white.
 
 One after another, each pushed when it is done. New rooms or more places only after all 50 are in, and only after the owner
-has heard the ideas.
+has heard the ideas. Say how big the app gets before it goes far over 42 MB, and keep the small one under 30 MB.
 
 ### 4. Before a store
 
@@ -101,8 +95,6 @@ A change goes on a branch with a pull request into `main`. `App` runs after the 
 
 - `game/tools/voice.py` lists what everybody says, `voice_cut.py` cuts long recordings into lines, and `game/tools/voice/lines.json`
   is the script they were recorded from. The recordings themselves are not in the repo.
-- One line should be recorded again. The screen says "You were in its light. The dashed lines show where it looks next." The
-  recording still spoke of a faint beam, so it is cut after the first sentence. The guide says it, and the file is `caught-beam`.
 - Never make lines again that exist: it costs the owner money.
 
 ## What nobody has checked on a phone
@@ -111,7 +103,7 @@ A change goes on a branch with a pull request into `main`. `App` runs after the 
 - The new beams, and voices while moving. Both were tested on a computer without a graphics card or a loudspeaker.
 - The small app with its own engine.
 - The voices of the characters, by ear, apart from the storyteller and the guide, whom the owner likes.
-- The places have only been seen as pictures.
+- The marble court. It was only timed on a computer without a graphics card.
 
 ## Known problems
 

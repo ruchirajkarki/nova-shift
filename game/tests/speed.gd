@@ -71,7 +71,7 @@ func _ready() -> void:
 		for t in times:
 			all += t
 		times.sort()
-		print("%-14s frame %6.1f ms, slowest tenth %6.1f ms, scripts %5.3f ms, a step %5.3f ms, %4d draws, %6d triangles" % [
-			id, all / FRAMES, times[int(FRAMES * 0.9)], _script / FRAMES, step / maxi(act, 1), draws / FRAMES, points / FRAMES,
+		print("%-14s frame %6.1f ms, best tenth %6.1f ms, slowest tenth %6.1f ms, scripts %5.3f ms, a step %5.3f ms, %4d draws, %6d triangles" % [
+			id, all / FRAMES, times[int(FRAMES * 0.1)], times[int(FRAMES * 0.9)], _script / FRAMES, step / maxi(act, 1), draws / FRAMES, points / FRAMES,
 		])
 	get_tree().quit()

@@ -6,7 +6,7 @@ The folder holds lines.json from tools/voice.py, and in recordings/ each recordi
 its times: <name>.words.json or <name>.lines.json, a list of {"text", "start", "end"} for each word or
 each line, or an object with that list under "words". A script recorded in parts has them as <name>a,
 <name>b and so on. Every line is found by its words, and then cut in the longest pause next to it.
-Lines called x.1 and x.2 become one sound, x.
+Lines called x.1 and x.2 become one sound, x. A recording of a single line needs no times.
 """
 
 import difflib
@@ -51,6 +51,14 @@ def places(lines, said):
         (h[0][1], h[-1][1], h[-1][2]) if len(h) >= 0.7 * len(plain(line["text"])) else None
         for h, line in zip(heard, lines)
     ]
+
+
+def alone(path, lines):
+    """The same for a recording that holds one line and nothing else."""
+    if len(lines) != 1:
+        sys.exit(f"{path.name} has {len(lines)} lines and no times")
+    loud = np.flatnonzero(sound(path)[1] > LOUD - PAUSE) / 100
+    return [(loud[0], loud[-1], loud[-1])]
 
 
 def sound(path):
@@ -136,8 +144,8 @@ for script in json.loads((FOLDER / "lines.json").read_text()):
     lines = script["lines"]
     for path in sorted((FOLDER / "recordings").glob("*.mp3")):
         if re.fullmatch(re.escape(script["name"]) + "[a-z]?", path.stem):
-            said = next(p for p in path.parent.glob(f"{path.stem}.*.json"))
-            found |= cut(path, lines, places(lines, times(said)))
+            said = next(path.parent.glob(f"{path.stem}.*.json"), None)
+            found |= cut(path, lines, places(lines, times(said)) if said else alone(path, lines))
     missing += [line["file"] for line in lines if line["file"] not in found]
 
 names = {}

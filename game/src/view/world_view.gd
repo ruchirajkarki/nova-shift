@@ -47,18 +47,18 @@ func open(show: Show) -> void:
 		show_.moment.disconnect(_burst)
 	var again := show_ == show
 	show_ = show
-	Look.lite = Settings.quality().lite
+	var quality := Settings.quality()
+	Look.weigh(quality.lite, quality.full)
 	for old in _parts.get_children():
 		old.queue_free()
-	var size := show.room.size
-	_space = Space.new(show.room, Settings.quality().dust)
+	var place := Look.place(show.room)
+	_space = Space.new(show.room, place, quality.dust)
 	_nova = NovaFigure.new()
 	_sparks = Things.Sparks.new()
 	for part: Node3D in [_space, _nova, _nova.trail, _sparks]:
 		_parts.add_child(part)
 	_things = []
 	_slabs = null
-	var place := Look.place(show.room.world)
 	RenderingServer.global_shader_parameter_set("from_above", place.above)
 	RenderingServer.global_shader_parameter_set("from_below", place.below)
 	RenderingServer.global_shader_parameter_set("sun", place.sun)
@@ -78,7 +78,8 @@ func open(show: Show) -> void:
 
 ## The player, or a slow device, asked for another picture.
 func tune() -> void:
-	if show_ and Look.lite != Settings.quality().lite:
+	var quality := Settings.quality()
+	if show_ and (Look.lite != quality.lite or Look.full != quality.full):
 		open(show_)
 	else:
 		_start_count()
@@ -100,6 +101,7 @@ func _build_stage() -> void:
 			_things.remove_at(i)
 	_slabs = Slabs.new(show_)
 	_parts.add_child(_slabs)
+	_space.stand(_slabs.shades())
 	var stage := show_.stage()
 	for thing: Thing in [
 		Things.Goal.new(stage, show_.room.id == "keeper" or stage.free),

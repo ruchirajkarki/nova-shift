@@ -420,10 +420,6 @@
     "text": "The shape came through your layer. The rings show how big it will be there."
    },
    {
-    "file": "caught-beam",
-    "text": "You were in its light."
-   },
-   {
     "file": "caught-foe",
     "text": "It caught up with you. It takes a step whenever you do."
    },
@@ -980,6 +976,46 @@
    {
     "file": "builder-3.1",
     "text": "Hello?"
+   }
+  ]
+ },
+ {
+  "name": "guide-light",
+  "voice": "guide",
+  "lines": [
+   {
+    "file": "guide-light",
+    "text": "The green light is the way out. Walk into it."
+   }
+  ]
+ },
+ {
+  "name": "guide-undo",
+  "voice": "guide",
+  "lines": [
+   {
+    "file": "guide-undo",
+    "text": "A shift uses up one of these. Undo takes back your last step, and gives the shift back. Try it."
+   }
+  ]
+ },
+ {
+  "name": "guide-done",
+  "voice": "guide",
+  "lines": [
+   {
+    "file": "guide-done",
+    "text": "That is all you need for now. Whenever something new comes, I will be there to show you."
+   }
+  ]
+ },
+ {
+  "name": "caught-beam",
+  "voice": "guide",
+  "lines": [
+   {
+    "file": "caught-beam",
+    "text": "You were in its light. The dashed lines show where it looks next."
    }
   ]
  }
