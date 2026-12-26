@@ -3,7 +3,8 @@ name: App
 
 on:
   push:
-    branches: [main]
+    # A branch called try/… gets an app too, but it isn't published.
+    branches: [main, "try/**"]
     paths: ["game/**", ".github/workflows/app.yml"]
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT }}-android-web-1
+          key: godot-${{ env.GODOT }}-android-web-2
       - name: Get Godot from its own releases
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
@@ -49,7 +50,7 @@ jobs:
           mv "../Godot_v${GODOT}_linux.x86_64" ../godot
           mkdir -p ../templates
           unzip -q -j "Godot_v${GODOT}_export_templates.tpz" \
-            templates/version.txt templates/android_release.apk templates/web_nothreads_release.zip \
+            templates/version.txt templates/android_source.zip templates/web_nothreads_release.zip \
             -d ../templates
           cd .. && rm -r get
       - name: Set Godot up
@@ -77,6 +78,14 @@ jobs:
         run: timeout 60 ~/godot/godot --headless res://tests/voices.tscn
       - name: A new player gets through the guide
         run: timeout 120 ~/godot/godot --headless res://tests/guide.tscn
+      - name: Godot's Android project, with our side of the ads
+        run: |
+          mkdir -p android/build
+          unzip -q ~/godot/templates/android_source.zip -d android/build
+          touch android/build/.gdignore
+          echo "${GODOT/-/.}" > android/.build_version
+          mkdir -p android/build/src/main/java/novashift
+          cp addons/nova_ads/NovaAds.java android/build/src/main/java/novashift
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.
@@ -90,14 +99,15 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/nova-shift.apk
       - name: The game's own smaller engine
         # From engine.yml. Only the engine itself changes: the rest of the Android
-        # template stays Godot's own.
+        # project stays Godot's own.
         run: |
           at=~/.local/share/godot/export_templates/${GODOT/-/.}
           git clone -q --depth 1 -b engine \
             "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
           cd "$RUNNER_TEMP/engine"
-          mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
-          zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
+          mkdir -p jni/arm64-v8a && cp libgodot_android.so jni/arm64-v8a
+          zip -q "$GITHUB_WORKSPACE/game/android/build/libs/release/godot-lib.template_release.aar" \
+            jni/arm64-v8a/libgodot_android.so
           cp web_nothreads_release.zip "$at"
       - name: Android app, small
         # A third smaller to download. The full one stays until this one has been on real phones.
@@ -124,6 +134,7 @@ jobs:
           path: game/build/web
           retention-days: 30
       - name: Put both on the builds branch
+        if: github.ref == 'refs/heads/main'
         # One commit with the newest builds and nothing else, so it never grows. The app can
         # be downloaded from there as a plain .apk, and the browser version read with git.
         run: |
