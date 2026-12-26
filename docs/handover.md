@@ -18,9 +18,7 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 
 ### 1. The guide for new players: done
 
-See "Onboarding" in `docs/design.md`. Three of its lines wait for a recording by the guide's voice: `guide-light`,
-`guide-undo` and `guide-done`. Their words are in `game/tools/voice.py`. When the files are in `game/audio/voice`, take them
-out of `WAITING` in `tests/voices.gd`.
+See "Onboarding" in `docs/design.md`. All of its lines are recorded.
 
 ### 2. The first realistic chapter, with three qualities
 
@@ -101,8 +99,6 @@ A change goes on a branch with a pull request into `main`. `App` runs after the 
 
 - `game/tools/voice.py` lists what everybody says, `voice_cut.py` cuts long recordings into lines, and `game/tools/voice/lines.json`
   is the script they were recorded from. The recordings themselves are not in the repo.
-- One line should be recorded again. The screen says "You were in its light. The dashed lines show where it looks next." The
-  recording still spoke of a faint beam, so it is cut after the first sentence. The guide says it, and the file is `caught-beam`.
 - Never make lines again that exist: it costs the owner money.
 
 ## What nobody has checked on a phone

@@ -1,9 +1,6 @@
 extends Node
 ## Every line the game can say has a recording, and the voice behaves: godot --headless res://tests/voices.tscn
 
-## Written, on screen, and not recorded yet. Take a line out once its file is in audio/voice.
-const WAITING: Array[String] = ["guide-light", "guide-undo", "guide-done"]
-
 var _bad := 0
 
 
@@ -33,11 +30,8 @@ func _ready() -> void:
 		asked["unfold-%d" % (dim + 1)] = dim > 0
 	for i in 5:
 		asked["tip-%d" % i] = true
-	for line: String in ["no-room", "stuck", "sideways"]:
+	for line: String in ["no-room", "stuck", "sideways", "guide-light", "guide-undo", "guide-done"]:
 		asked[line] = true
-	for line in WAITING:
-		asked[line] = ResourceLoader.exists("res://audio/voice/%s.ogg" % line)
-		print("     %s %s" % [line, "has come: take it out of WAITING" if asked[line] else "waits for its recording"])
 	var none: Array[String] = []
 	var long := ""
 	var most := 0.0
