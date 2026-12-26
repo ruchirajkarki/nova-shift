@@ -1,6 +1,6 @@
 extends Node
 ## Takes pictures of the game, for looking it over: run tests/shots.tscn with a list after --.
-## Each one is <name>=<screen>[:room[:acts]], such as ceil=room:ceiling:0,0,20. "best<n>"
+## Each one is <name>=<screen>[:room[:acts]], such as ceil=room:ceiling:0,0,20 or walk=guide:0. "best<n>"
 ## as acts plays n acts of the best way through the first stage, "way<n>" of the whole room's,
 ## and a fourth part calls the screen, such as help+help. SHOTS says where the pictures go.
 
@@ -49,11 +49,15 @@ func _ready() -> void:
 			"page":
 				main.open_menu()
 				main.screen._open(parts[1])
-			"room":
+			"room", "guide":
 				var i := 0
-				while Game.rooms[i].id != parts[1]:
-					i += 1
-				main.open_room(i)
+				if parts[0] == "guide":
+					i = int(parts[1])
+					main.open_guide(i)
+				else:
+					while Game.rooms[i].id != parts[1]:
+						i += 1
+					main.open_room(i)
 				await get_tree().create_timer(0.3).timeout
 				if parts.size() > 2:
 					var acts := PackedInt32Array()

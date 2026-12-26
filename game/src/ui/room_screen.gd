@@ -37,6 +37,11 @@ var _won_for := 0.0
 var _gone := false
 var _carded := false
 var _over: Control
+## Teaches what is new here, or null.
+var _coach: Coach
+## What he did last, and how many hint clips he has seen.
+var last_act := -1
+var hints_seen := 0
 
 var _area := Control.new()
 var _title: Label
@@ -167,13 +172,27 @@ func _ready() -> void:
 	Sound.restart()
 	resized.connect(_lay_out)
 	Settings.changed.connect(_refresh)
+	Sound.say("room-%s" % room.id)
+	var lessons := _to_learn()
+	if lessons:
+		_coach = Coach.new(self, lessons)
+		_coach.finished.connect(_lay_out)
+		add_child(_coach)
 	_refresh()
 	Ui.rise(_story, 0.2)
 	Ui.rise(_how, 0.5)
-	Sound.say("room-%s" % room.id)
 	Sound.say(Words.said_how(room.id), true)
 	if not Words.HOW.has(room.id) and _sideways():
 		Sound.say("sideways", true)
+
+
+## What is new to him here.
+func _to_learn() -> Array[Lesson]:
+	return Lessons.story(self)
+
+
+func _record() -> void:
+	Game.record(room, state)
 
 
 func _stage() -> Room.Stage:
@@ -200,6 +219,7 @@ func _act(what: int) -> void:
 			Sound.play("refuse", 0.7)
 		return
 	_past.append(old)
+	last_act = what
 	state = o.state
 	_say("")
 	show_.step(o)
@@ -207,7 +227,7 @@ func _act(what: int) -> void:
 	_sounds(old, what, o)
 	if state.won:
 		_peek(0)
-		Game.record(room, state)
+		_record()
 	_refresh()
 
 
@@ -293,6 +313,8 @@ func restart() -> void:
 	_carded = false
 	show_.jump_to(state)
 	Sound.play("page")
+	if _coach:
+		_coach.again()
 	_refresh()
 
 
@@ -332,6 +354,7 @@ func _watch(by: Solver) -> void:
 		_demo = null
 		state = mine
 		show_.jump_to(state)
+		hints_seen += 1
 		_say("Now you. Press Hint again to see what comes next.")
 		_refresh())
 	add_child(_demo)
@@ -376,7 +399,74 @@ func point(finger: Finger, what: int, times: int) -> void:
 
 ## Where a place he could stand at is on the screen.
 func _on_screen(s: State) -> Vector2:
-	return main.world.rig.unproject_position(Vector3(s.at.x, s.at.y, s.at.z))
+	return on_screen(Vector3(s.at.x, s.at.y, s.at.z))
+
+
+func on_screen(at: Vector3) -> Vector2:
+	return main.world.rig.unproject_position(at)
+
+
+## Shows, over and over, what a hand does for this.
+func gesture(finger: Finger, what: int) -> void:
+	var button := button_at(what)
+	if not Settings.touch:
+		finger.key({Lesson.UNDO: "Z", Lesson.HINT: "H"}.get(what, Words.KEYS.get(what, "")), _coach.below(), true)
+	elif button.has_area():
+		# A little below, so that its name can still be read.
+		var under := Vector2(button.get_center().x, button.end.y + 20)
+		finger.again(under, under)
+	elif what == Rules.POWER:
+		_press_here(finger, _power)
+	elif what > Rules.SHIFT:
+		var rungs := room.dims.find(what - Rules.SHIFT) - room.dims.find(state.dim)
+		var middle := size * Vector2(0.5, 0.55)
+		var by := Vector2(0, -(SWIPE * rungs + 40 * signi(rungs)) / 2)
+		finger.again(middle - by, middle + by)
+	elif what == Rules.ANA or what == Rules.KATA:
+		var from := _slider.middle_of(state.at.w)
+		var to := _slider.middle_of(clampi(state.at.w + (3 if what == Rules.ANA else -3), 0, room.size.w - 1))
+		finger.again(_slider.position + from, _slider.position + to)
+	elif what == Rules.WAIT and _wait.visible:
+		_press_here(finger, _wait)
+	elif Settings.tap:
+		var s := state
+		for i in 0 if what == Rules.WAIT else 3:
+			var o := Rules.act(room, s, what)
+			if not o.ok:
+				break
+			s = o.state
+		finger.again(_on_screen(s), _on_screen(s))
+	else:
+		finger.again(_stick.position + _stick.size / 2, _stick.position + _stick.toward(what, state.dim >= 3))
+
+
+## Where a lesson's button is, or an empty place for whatever isn't one.
+func button_at(what: int) -> Rect2:
+	var button: Button = {Lesson.UNDO: _undo, Lesson.HINT: _hint}.get(what)
+	return button.get_global_rect().grow_individual(0, -8, 0, -8) if button else Rect2()
+
+
+func _press_here(finger: Finger, c: Control) -> void:
+	var at := c.get_global_rect().get_center()
+	finger.again(at, at)
+
+
+## Is he in the middle of doing something?
+func is_busy() -> bool:
+	return _finger != -2 or _stick.is_held() or not _walk.is_empty() or not _down.is_empty() or show_.lost > 0
+
+
+## Something else has the screen: a hint, a page, or the end of the room.
+func is_watching() -> bool:
+	return _demo != null or _over != null or _want_hint or _way_on != null or state.won
+
+
+func folds_at() -> Rect2:
+	return _folds.get_global_rect()
+
+
+func light_hint() -> void:
+	_light(true)
 
 
 ## Tap to move: he goes to the place under the finger, or as near as he can get.
@@ -500,13 +590,16 @@ func _refresh() -> void:
 		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
+	if _coach:
+		_coach.look()
 	var fresh := playing and not _demo and (state.moves < 4 or Sound.speaking() and state.moves < 12)
 	_story.visible = fresh and not _note_box.visible
-	_how.text = Words.how(room.id)
-	if _how.text == "" and _sideways():
-		_how.text = "Turn your phone on its side for a closer look."
+	# What the coach says stands at the top.
+	_how.text = "" if _coach else Words.how(room.id)
+	if _how.text == "" and not _coach and _sideways():
+		_how.text = Words.SIDEWAYS
 	_how.visible = _story.visible and _how.text != ""
-	_under.visible = fresh
+	_under.visible = _story.visible and _story.text != "" or _how.visible
 	_mood()
 	_lay_out()
 
@@ -598,7 +691,31 @@ func _lay_out() -> void:
 		rig.bottom = 0.05 if Settings.touch else 0.12
 		rig.side = 0.17 if thumbs else 0.05
 		rig.push = 0
+	if _coach and _coach.is_on():
+		rig.top = maxf(rig.top, _lay_coach(a, b, tall) / maxf(1, size.y) + 0.02)
 	_place_words()
+
+
+## The coach's words go under everything at the top of a tall screen, and between the name
+## and the buttons of a wide one, if there is room.
+func _lay_coach(a: Vector2, b: Vector2, tall: bool) -> float:
+	if tall:
+		var y := _count.position.y + 34
+		if _ladder.visible:
+			y = _ladder.position.y + _ladder.size.y + 8
+		return _coach.lay(Rect2(a.x, y, b.x - a.x, 0))
+	var left := maxf(_title.position.x + _title.size.x, _folds.position.x + _folds.size.x)
+	if _ladder.visible:
+		left = maxf(left, _ladder.position.x + _ladder.size.x)
+	left += 14
+	var right := _tools.position.x - 6
+	var top := a.y
+	if right - left < 300:
+		right = b.x
+		top += 44
+	var wide := minf(right - left, 520)
+	var middle := clampf(size.x / 2, left + wide / 2, right - wide / 2)
+	return _coach.lay(Rect2(middle - wide / 2, top, wide, 0))
 
 
 func _place_words() -> void:

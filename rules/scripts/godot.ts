@@ -1,5 +1,5 @@
 /**
- * Writes what the Godot game (apps/nova-shift) reads from here: the rooms, and a set of
+ * Writes what the Godot game (game/) reads from here: the rooms, and a set of
  * played-through walks that its own copy of the rules has to follow exactly.
  *
  * Each walk is a list of acts and a checksum over every state on the way, so one step
@@ -17,7 +17,9 @@ import {
   FOLK,
   FREE_AFTER,
   FREE_WORLD,
+  GUIDE,
   LEVELS,
+  type LevelText,
   MENU_ROOM,
   MENU_WALK,
   type Outcome,
@@ -107,7 +109,7 @@ const shape = (room: Room) => ({
   })),
 });
 
-const data = (level: (typeof LEVELS)[number]) => {
+const data = (level: LevelText) => {
   const room = buildRoom(level);
   const { id, world, chapter, name, story, nudge, boss, par } = level;
   return {
@@ -153,7 +155,7 @@ function wander(room: Room, best: readonly Act[], many: number) {
 
 const ways = new Map<string, Act[]>();
 
-const walks = LEVELS.map((level) => {
+const walks = [...LEVELS, ...GUIDE].map((level) => {
   const room = buildRoom(level);
   const best = solveRoom(room);
   if (!best) throw new Error(`${level.id} can't be done`);
@@ -169,10 +171,15 @@ walks.push({ id: "free", walks: wander(free, [], 60) });
 
 const write = (path: string, value: unknown) =>
   writeFileSync(new URL(path, HOME), `${JSON.stringify(value)}\n`);
+// With the best way through, so a hint only has to find the way back to it.
+const whole = (level: LevelText) => ({
+  ...data(level),
+  way: (ways.get(level.id) ?? []).map(code),
+});
 write("data/rooms.json", {
   chapters: CHAPTERS,
-  // The best way through each room, so a hint only has to find the way back to it.
-  rooms: LEVELS.map((level) => ({ ...data(level), way: (ways.get(level.id) ?? []).map(code) })),
+  rooms: LEVELS.map(whole),
+  guide: GUIDE.map(whole),
   menu: { ...data(MENU_ROOM), walk: MENU_WALK.map(code) },
   free: { after: FREE_AFTER, ...shape(free), places: PLACES, folk: FOLK },
 });

@@ -16,28 +16,11 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 
 ## Left to do, in this order
 
-### 1. A playable guide for new players
+### 1. The guide for new players: done
 
-The owner: there is no proper guide when somebody opens the game for the first time.
-
-What a new player gets today: a story comic (skippable), then the first room with one line of help
-(`Words.HOW` in `game/src/ui/words.gd`) that stays until he has moved a little. The hint button plays a clip of the way
-(`demo.gd`, with a finger from `finger.gd`), and lights up after a minute without progress. "How to play" in the menu is
-five lines of text (`panels.gd`). So nothing waits for the player to do a thing, and nothing explains the goal, the limited
-folds, undo or the hint button.
-
-What it should be:
-
-- Playable, short and skippable. One thing at a time, showing where to put the thumb, and waiting until it is done.
-- The goal, the limited folds, undo and the hint button are explained when they first matter. Each new dimension and power
-  is taught when it first appears, not at the start.
-- For the joystick, for tap to move and for the keyboard.
-- Can be played again from the menu, and never shows again to someone who has finished it. Whoever has saved progress isn't
-  put through it.
-- Uses recorded lines where they fit. New lines go in with captions first. Then list them, one line each with who says it,
-  for the owner to have recorded. The guide's voice is the one that says the `go-`, `tip-`, `how-` and `power-` lines.
-
-`Finger` can already point at the stick, the ladder, the slider and the power button: see `point()` in `room_screen.gd`.
+See "Onboarding" in `docs/design.md`. Three of its lines wait for a recording by the guide's voice: `guide-light`,
+`guide-undo` and `guide-done`. Their words are in `game/tools/voice.py`. When the files are in `game/audio/voice`, take them
+out of `WAITING` in `tests/voices.gd`.
 
 ### 2. The first realistic chapter, with three qualities
 
@@ -104,7 +87,8 @@ Godot 4.7.2 has to be on the path as `godot`. Without a screen, put `xvfb-run -a
     godot --headless --script tests/run.gd                          # the rules match, every room can be done
     godot --headless --script tests/hints.gd                        # a hint from anywhere, soon
     godot --headless res://tests/voices.tscn                        # every line is recorded, and none is cut off
-    NOVA_TOUCH=1 godot --resolution 1600x720 res://tests/hands.tscn # the controls; also at 720x1600; needs a window
+    godot --headless res://tests/guide.tscn                         # a new player gets through the guide
+    NOVA_TOUCH=1 godot --resolution 800x360 res://tests/hands.tscn  # the controls; also at 360x800; needs a window
     godot --resolution 1600x720 res://tests/speed.tscn -- watcher   # time a change against main, on the same machine
     SHOTS=/tmp godot --resolution 1600x720 res://tests/shots.tscn -- a=room:watcher:way32
 

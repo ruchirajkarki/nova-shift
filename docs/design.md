@@ -88,6 +88,9 @@ written and proven in `rules/`; `pnpm godot` writes them to `game/data/rooms.jso
 - **Hints are clips:** `src/ui/demo.gd` plays the next stretch of the way in the room itself, from where the player is,
   with a finger on the controls (or a key on a computer) and a line of words. Nothing of it counts, and it stops before
   the winning step. The first hint shows the room's idea first.
+- **The guide:** `src/ui/lesson.gd` is one thing to learn, with a test for having done it. `lessons.gd` lists them for the
+  three rooms before the story (`guide_screen.gd`) and for the rooms where something is new, and `coach.gd` shows them.
+  `tests/guide.tscn` plays it all by doing only what it points at.
 - **The ending:** after the Builder the scene `end` asks what becomes of the walls. `tear` and `leave` each have a scene
   of their own and change the borders on the map. He can choose again from the map.
 - **Free play:** `src/ui/free_screen.gd`, open once the room in `FREE_AFTER` (`rules/src/free.ts`) is
@@ -405,7 +408,14 @@ The idea is two thumbs and nothing to learn twice. The left thumb is where Nova 
 
 **[Decided]** The game teaches the dimensions, by playing and not by reading.
 
-- **You wake as Nova, a spark on a line.** No lesson, no text. There is left and there is right, and you find both.
+- **A guide before the story. [Decided]** Somebody who has never played is led through three small rooms first: walk to
+  the light, change dimension over a wall and through a hole, and use a power. On the way he tries Undo and Hint. One thing
+  at a time, with a finger that shows where to press, and it waits until he has done it. It can be skipped, is never shown
+  twice, and can be played again from How to play. Rooms in `rules/src/guide.ts`, words and order in
+  `game/src/ui/lessons.gd`.
+- **Every new thing is taught where it first appears,** in the same way: waiting, each dimension, moving through depth and
+  layers, and each power. For what only helps in one place, the finger comes when he has stood there a while.
+- **Then you wake as Nova, a spark on a line,** and the story begins.
 - **Then something you can't pass.** The 2D switch lights up for the first time.
 - **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a flat
   world has no near or far".

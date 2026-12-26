@@ -75,6 +75,8 @@ jobs:
         run: timeout 300 ~/godot/godot --headless --script tests/hints.gd
       - name: Every line has its voice
         run: timeout 60 ~/godot/godot --headless res://tests/voices.tscn
+      - name: A new player gets through the guide
+        run: timeout 120 ~/godot/godot --headless res://tests/guide.tscn
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.

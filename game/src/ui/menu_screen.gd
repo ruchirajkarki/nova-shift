@@ -92,7 +92,7 @@ func _lay_out() -> void:
 		return
 	if _page == "how":
 		all.alignment = BoxContainer.ALIGNMENT_BEGIN
-		all.add_child(Panels.how(back))
+		all.add_child(Panels.how(back, func() -> void: main.open_guide()))
 		return
 
 	var title := Ui.shadow(Ui.heading("Nova Shift", int(clampf(minf(size.x * 0.13, size.y * 0.15), 38, 72))), 0.6)

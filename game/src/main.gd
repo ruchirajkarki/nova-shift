@@ -95,6 +95,13 @@ func open_room(i: int) -> void:
 	_swap(RoomScreen.new(self, Game.rooms[i], i))
 
 
+## One of the small rooms to learn in.
+func open_guide(i := 0) -> void:
+	if Page.framed and Settings.touch and not Page.full:
+		fill()
+	_swap(GuideScreen.new(self, i))
+
+
 func open_free() -> void:
 	_swap(FreeScreen.new(self))
 
@@ -114,6 +121,9 @@ func open_scene(scene: String, to: int) -> void:
 
 func play() -> void:
 	Sound.play("up")
+	if Game.is_new():
+		open_guide()
+		return
 	var i := Game.next_room()
 	if i < 0:
 		open_map()
