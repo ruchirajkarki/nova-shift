@@ -36,6 +36,7 @@ class Slab:
 
 ## How much further the shadows of a room are followed, away from the sun above all.
 const BEYOND := Vector4(-1, -7, 8, 1)
+const PIECE := 5
 const CLEAR := {"glass": 0.3, "door": 0.62, "hatch": 0.5}
 ## Dark stone, and leaves for one of them.
 const GUARDIAN := Color("8d7b7c")
@@ -48,9 +49,19 @@ var _kit: Dictionary
 var _page := false
 var _shades: Shades
 var _orb_layers := PackedFloat32Array()
+## The one layer this is, in a room that shows its layers in rows, or -1.
+var _row := -1
+var _meshes := {}
+var _cuts := {}
 
-func _init(show: Show) -> void:
+
+## `like` has the same stones laid already.
+func _init(show: Show, row := -1, like: Slabs = null) -> void:
 	var stage := show.stage()
+	_row = row
+	if like:
+		_meshes = like._meshes
+		_cuts = like._cuts
 	_place = Look.place(show.room.chapter)
 	_kit = Look.KITS[_place.kit]
 	_page = show.room.size.z == 1
@@ -58,7 +69,8 @@ func _init(show: Show) -> void:
 	for wall in stage.walls:
 		# On the Line a guardian is the wall.
 		if wall.look != "guardian" or show.room.world > 1:
-			_add(show, wall.look, wall)
+			for piece in _pieces(wall) if _row >= 0 and stage.free and not CLEAR.has(wall.look) else [wall]:
+				_add(show, wall.look, piece)
 	for gate in stage.gates:
 		_add(show, "gate", gate).gate = gate
 	for door in stage.doors:
@@ -82,17 +94,45 @@ func _init(show: Show) -> void:
 func _lay_ground(stage: Room.Stage) -> void:
 	if _page or stage.free:
 		return
+	var part := stage.part
 	var all := Vector4(INF, INF, -INF, -INF)
 	for wall in stage.walls:
 		if _is_floor(wall):
 			all = Vector4(
-				minf(all.x, wall.from.x - 0.5), minf(all.y, wall.from.z - 0.5),
-				maxf(all.z, wall.to.x + 0.5), maxf(all.w, wall.to.z + 0.5)
+				minf(all.x, maxi(wall.from.x, part.from.x) - 0.5), minf(all.y, maxi(wall.from.z, part.from.z) - 0.5),
+				maxf(all.z, mini(wall.to.x, part.to.x) + 0.5), maxf(all.w, mini(wall.to.z, part.to.z) + 0.5)
 			)
 	if all.x < INF:
 		# In a real place the shadows go on, over the edge and across its floor.
 		_shades = Shades.new(all + BEYOND if _place.scenery else all)
 		add_child(_shades)
+
+
+static func _in_part(stage: Room.Stage, box: Box4) -> bool:
+	return not stage.cropped or box.touches(stage.part)
+
+
+## A wall as long as the part of the room that is shown, with whole stones at its ends.
+static func _crop(wall: Room.Wall, part: Box4) -> Room.Wall:
+	var out := Room.Wall.new(wall.from, wall.to)
+	out.look = wall.look
+	for axis in 3:
+		out.from[axis] = maxi(wall.from[axis], part.from[axis])
+		out.to[axis] = mini(wall.to[axis], part.to[axis])
+	return out
+
+
+## A long wall in pieces, so that no more of it is drawn than the strip round him needs.
+func _pieces(wall: Room.Wall) -> Array:
+	if not _cuts.has(wall):
+		var all := []
+		for x in range(wall.from.x, wall.to.x + 1, PIECE):
+			for y in range(wall.from.y, wall.to.y + 1, PIECE):
+				for z in range(wall.from.z, wall.to.z + 1, PIECE):
+					var from := Vector4i(x, y, z, 0)
+					all.append(_crop(wall, Box4.new(from, from + Vector4i.ONE * (PIECE - 1))))
+		_cuts[wall] = all
+	return _cuts[wall]
 
 
 static func _is_floor(box: Box4) -> bool:
@@ -113,6 +153,12 @@ func _core_of(kind: String) -> ShaderMaterial:
 
 func _add(show: Show, kind: String, box: Box4) -> Slab:
 	var s := Slab.new()
+	if _row >= 0 and not box is Room.Mover and (box.from.w > _row or box.to.w < _row or not _in_part(show.stage(), box)):
+		# Not in this layer, now or ever: nothing to draw.
+		s.box = box
+		return s
+	if _row >= 0 and box is Room.Wall and show.stage().cropped:
+		box = _crop(box as Room.Wall, show.stage().part)
 	s.box = box
 	s.core_look = _core_of(kind)
 	s.core = Look.mesh(Shapes.block(), s.core_look)
@@ -139,9 +185,15 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		if show.room.id != "hedge":
 			s.wall_look.set_shader_parameter("seam", Look.ROSE * 0.8)
 	s.tint = tint
+	if _row >= 0:
+		# In a narrow row a black shadow would look like a hole.
+		s.dark = 0.5
 	s.wall_look.set_shader_parameter("tint", tint)
-	var seed_ := _slabs.size() + s.box.from.x
-	s.wall = Look.mesh(Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page, _kit.rough), s.wall_look)
+	# The same stones for the same wall, whichever of its layers this is.
+	var seed_ := s.box.from.x + (_slabs.size() if _row < 0 else size.x)
+	if not _meshes.has(s.box):
+		_meshes[s.box] = Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page, _kit.rough)
+	s.wall = Look.mesh(_meshes[s.box], s.wall_look)
 	add_child(s.wall)
 	if _shades and _is_floor(s.box):
 		s.dark = 0
@@ -149,7 +201,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		s.wall_look.set_shader_parameter("shaded", _shades.part)
 	elif _shades:
 		s.wall_look.set_shader_parameter("stands", 1.0)
-	if not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
+	if _row < 0 and not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
 		s.rock = Look.mesh(
 			Shapes.underside(size.x + 0.9, size.z + 0.9, s.box.from.x + 2.0),
 			Look.skinned("rock", "rock", {"tint": tint * _kit.rock, "across": 4.0})
@@ -168,13 +220,43 @@ func _is_open(s: Slab, show: Show) -> bool:
 
 func update(show: Show, dt: float) -> void:
 	var speed := 50.0 if show.still else 8.5
+	if _row >= 0:
+		visible = (show.is_open() and show.sees(_row)) or _row == show.state.at.w and not show.stage().free
+		if not visible:
+			return
+		# A layer comes out from behind the one he was in, whole. When he folds back, the others
+		# go where they are: squashed onto his, they would show things that aren't there.
+		speed = 1000.0 if show.in_rows() or _row == show.state.at.w or show.still else 16.0
+		var to := show.rise(_row)
+		if position != to:
+			position = to
+			for s in _slabs:
+				if s.wall_look:
+					s.wall_look.set_shader_parameter("lifted", to)
+	elif show.stage().free:
+		visible = not show.is_open()
+		if not visible:
+			return
+	var strip := _row >= 0 and show.stage().free
 	for s in _slabs:
+		if strip and show.misses(s.box):
+			# A step costs no more here than in a room.
+			if s.here > 0:
+				s.here = 0
+				s.shown = -1
+				s.core.hide()
+				s.chalk.hide()
+				if s.wall:
+					s.wall.hide()
+			continue
 		if s.mover:
 			s.box = s.mover.box(show.state.beat)
-		var e := show.extent(s.box)
+		var e := show.extent(s.box, _row)
 		if s.gate or s.hatch or s.key >= 0:
 			_slide_open(s, e, _is_open(s, show), 50.0 if show.still else 15.0, dt)
-		s.here = Look.ease_to(s.here, 1.0 if e.here else 0.0, speed if s.laid else 1000.0, maxf(dt, 0.01))
+		# What moves through the layers goes from one row to the next in front of his eyes.
+		var pace := 10.0 if s.mover and speed > 100 and not show.still else speed
+		s.here = Look.ease_to(s.here, 1.0 if e.here else 0.0, pace if s.laid else 1000.0, maxf(dt, 0.01))
 		if s.here > 0.998:
 			s.here = 1.0
 		_lay(s, e, show, 1.0 if show.still else 1 - exp(-speed * dt))
@@ -218,7 +300,7 @@ func _orbs_of(show: Show, dt: float) -> PackedVector4Array:
 		if i == _orb_layers.size():
 			_orb_layers.append(goal)
 		_orb_layers[i] = Look.ease_to(_orb_layers[i], goal, 9, dt)
-		var off := show.layer - _orb_layers[i]
+		var off := (float(_row) if _row >= 0 else show.layer) - _orb_layers[i]
 		var at := Vector3(ball.at)
 		out.append(Vector4(at.x, at.y, at.z, sqrt(maxf(0, ball.r * ball.r - off * off))))
 	return out
@@ -270,12 +352,19 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	var seam := 0.26 if whole else (0.09 if s.wall else 0.03)
 	if s.wall:
 		s.core_look.set_shader_parameter("tint", s.tint * (_kit.fill if whole else _kit.cut))
-	var half := (s.high - s.low - Vector3.ONE * seam) / 2 * (0.4 + 0.6 * s.here)
+	var low := s.low
+	var high := s.high
+	if _row >= 0 and show.stage().free and s.wall and not whole:
+		# It only fills the cut: its own stones stay on top.
+		for axis in 3:
+			low[axis] += 0.0 if low[axis] > s.box.from[axis] - 0.49 else 0.2
+			high[axis] -= 0.0 if high[axis] < s.box.to[axis] + 0.49 else 0.2
+	var half := (high - low - Vector3.ONE * seam) / 2 * (0.4 + 0.6 * s.here)
 	if s.here < 1:
 		half *= s.here
 	s.core_look.set_shader_parameter("size_half", half)
 	s.core.custom_aabb = AABB(-half, half * 2)
-	s.core.position = (s.low + s.high) / 2
+	s.core.position = (low + high) / 2
 
 
 ## Keeps of a wall only what this slice has of it. True when that is all of it.
@@ -317,8 +406,9 @@ func _mark(s: Slab, e: Show.Extent, show: Show, speed: float, dt: float) -> void
 	if s.mover and not show.state.held:
 		var ahead := s.mover.box(show.state.beat + 1)
 		if ahead.from != s.box.from:
-			to = show.extent(ahead)
-			near = near or to.here or to.near
+			to = show.extent(ahead, _row)
+			# In rows: only where it isn't yet.
+			near = near or to.here and not (_row >= 0 and e.here and ahead.from.w != s.box.from.w) or to.near
 	s.near = Look.ease_to(s.near, 1.0 if near else 0.0, speed, dt)
 	s.chalk.visible = s.near > 0.02
 	if not s.chalk.visible:

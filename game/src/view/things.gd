@@ -24,9 +24,11 @@ class Goal extends Thing:
 		_here = Look.ease_to(_here, 0.0 if won else (1.0 if show.in_slice(_at) else 0.16), 8, dt)
 		visible = _here > 0.015 and not _hidden
 		var lamp := 0.0 if _hidden or show.dim() == 1 else maxf(0, _here - 0.16)
-		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y, _at.z, lamp))
+		var on := show.rise(_at.w)
+		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y + on.y, _at.z + on.z, lamp))
 		if not visible:
 			return
+		position = Vector3(_at.x, _at.y, _at.z) + show.rise(_at.w)
 		var t := show.time
 		_gem.basis = Basis.from_euler(Vector3(0.12, show.angle() + t * 0.5, 0.1))
 		_gem.position.y = sin(t * 1.3) * 0.12 * (1 - show.spark)
@@ -42,6 +44,7 @@ class Keys extends Thing:
 	var _halos: Array[Look.Halo] = []
 	var _got := PackedFloat32Array()
 	var _here := PackedFloat32Array()
+	var _up := PackedVector3Array()
 	## Whatever he brought along is his from the first picture on.
 	var _met := false
 
@@ -67,6 +70,7 @@ class Keys extends Thing:
 			_halos.append(halo)
 			_got.append(0)
 			_here.append(1)
+			_up.append(Vector3.ZERO)
 
 	func _cut_key(body: Node3D, metal: ShaderMaterial) -> void:
 		var bow := Look.mesh(Shapes.torus(0.24, 0.07, 28), metal)
@@ -99,14 +103,18 @@ class Keys extends Thing:
 			_got[i] = Look.ease_to(_got[i], has, 7, dt) if _met else has
 			_here[i] = Look.ease_to(_here[i], 1.0 if show.in_slice(p) else 0.2, 8, dt)
 			var body := _bodies[i]
+			# In an open room it hangs in the row it is in.
+			body.position -= _up[i]
+			_up[i] = show.rise(p.w)
 			if has:
-				body.position = body.position.lerp(show.at, 1 - exp(-7 * dt))
+				body.position = body.position.lerp(show.spot() - _up[i], 1 - exp(-7 * dt))
 			else:
 				body.position = Vector3(
 					Look.ease_to(body.position.x, p.x, 6, dt),
 					p.y + sin(show.time * 1.9 + i) * 0.1 * (1 - show.spark),
 					Look.ease_to(body.position.z, p.z, 6, dt)
 				)
+			body.position += _up[i]
 			body.visible = _got[i] < 0.97
 			body.rotation = Vector3(0, show.angle() + sin(show.time * 0.9) * 0.9, 0.3)
 			body.scale = Vector3.ONE * maxf(0.001, (1 - _got[i]) * (1 - show.spark * 0.25))
@@ -196,6 +204,9 @@ class Balls extends Thing:
 		var look: ShaderMaterial
 		var ghosts: Array[MeshInstance3D] = []
 		var layer := 0.0
+		## The layer it is cut by in a room that shows them in rows, or -1 for his.
+		var row := -1
+		var here := 0.0
 
 		func size(at: float) -> float:
 			var off := at - layer
@@ -203,10 +214,13 @@ class Balls extends Thing:
 
 	var _orbs: Array[Orb] = []
 
-	func _init(stage: Room.Stage) -> void:
-		for ball in stage.balls:
+	func _init(stage: Room.Stage, rows: int) -> void:
+		for n in stage.balls.size() * rows:
+			var ball := stage.balls[n % stage.balls.size()]
 			var o := Orb.new()
 			o.ball = ball
+			@warning_ignore("integer_division")
+			o.row = n / stage.balls.size() if rows > 1 else -1
 			o.layer = ball.layer(0)
 			o.look = Look.skinned("ball", "ball", {"whole": ball.r, "fire": 1.0 if ball.moving else 0.0})
 			o.mesh = Look.mesh(Shapes.sphere(48), o.look)
@@ -224,6 +238,9 @@ class Balls extends Thing:
 		var box := Rules.body_of(state)
 		for o in _orbs:
 			o.layer = Look.ease_to(o.layer, o.ball.layer(state.beat), 9, dt)
+			if o.row >= 0:
+				_update_row(show, o, dt)
+				continue
 			var r := o.size(show.layer)
 			o.mesh.visible = r > 0.02
 			o.mesh.scale = Vector3.ONE * maxf(0.001, r)
@@ -239,6 +256,31 @@ class Balls extends Thing:
 					var look := ring.material_override as ShaderMaterial
 					look.set_shader_parameter("radius", s)
 					look.set_shader_parameter("tint", Color(Look.CHALK, 0.6 * show.twin))
+
+
+	## The slice of it in one layer of an open room. A dashed ring is what it will be a beat from now.
+	func _update_row(show: Show, o: Orb, dt: float) -> void:
+		var on := show.in_rows() or o.row == show.state.at.w
+		o.here = 1.0 if on else Look.ease_to(o.here, 0.0, 16, dt)
+		var r := o.size(o.row) * o.here
+		if show.is_far(Vector4i(o.ball.at.x, o.ball.at.y, o.ball.at.z, o.row)):
+			r = 0
+		var at := Vector3(o.ball.at) + show.rise(o.row)
+		o.mesh.position = at
+		o.mesh.visible = r > 0.02
+		o.mesh.scale = Vector3.ONE * maxf(0.001, r)
+		o.look.set_shader_parameter("w", o.row - o.layer)
+		var off := o.row - o.ball.layer(show.state.beat + 1)
+		var next := sqrt(maxf(0, o.ball.r * o.ball.r - off * off))
+		var ring := o.ghosts[0]
+		o.ghosts[1].visible = false
+		ring.visible = o.ball.moving and show.open > 0.5 and next > r + 0.1
+		if ring.visible:
+			ring.position = at
+			ring.basis = Basis(Vector3.UP, show.angle()) * Basis.from_scale(Vector3.ONE * next * 2)
+			var look := ring.material_override as ShaderMaterial
+			look.set_shader_parameter("radius", next)
+			look.set_shader_parameter("tint", Color(Look.ROSE, 0.9))
 
 
 ## The line itself in 1D, and in 3D and 4D the sheet he would be left with if he went flat.
@@ -272,21 +314,26 @@ class Guides extends Thing:
 		if _line.visible:
 			var p := show.at
 			p[axis] = size[axis] / 2.0
-			_line.position = p
+			_line.position = p + show.rise(show.layer)
 			_line.rotation = Vector3(PI / 2, 0, 0) if axis else Vector3(0, 0, PI / 2)
 			_line_look.set_shader_parameter("fade", _line_fade)
 			_line_look.set_shader_parameter("from", -0.5)
 			_line_look.set_shader_parameter("to", size[axis] - 0.5)
 			_line_look.set_shader_parameter("axis", 1.0 if axis else 0.0)
-		var on := show.dim() >= 3 and show.room.dims.has(2)
+		var on := show.dim() >= 3 and show.room.dims.has(2) and not (show.stage().free and show.is_open())
 		_sheet_fade = Look.ease_to(_sheet_fade, 1.0 if on else 0.0, 6, dt)
 		_sheet.visible = _sheet_fade > 0.02
 		if _sheet.visible:
-			var wide := Vector2(size[axis], size.y - 1)
+			var part := show.stage().part
+			var tall := mini(size.y - 1, part.to.y - part.from.y + 1)
+			if show.is_open():
+				# No higher than he is, or it would cover the rows behind.
+				tall = mini(tall, 4)
+			var wide := Vector2(size[axis], tall)
 			var p := show.at
 			p[axis] = (size[axis] - 1) / 2.0
-			p.y = size.y / 2.0
-			_sheet.position = p
+			p.y = part.from.y + (tall + 1) / 2.0
+			_sheet.position = p + show.rise(show.layer)
 			_sheet.basis = Basis(Vector3.UP, show.angle()) * Basis.from_scale(Vector3(wide.x, wide.y, 1))
 			_sheet_look.set_shader_parameter("fade", _sheet_fade)
 			_sheet_look.set_shader_parameter("size", wide)

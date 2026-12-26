@@ -168,6 +168,7 @@ class Plates extends Thing:
 						(hatch.from.x + hatch.to.x) / 2.0, hatch.to.y + 0.9, (hatch.from.z + hatch.to.z) / 2.0 + off
 					) if wall else plate.position + Vector3(off, 0.2, 0)
 					dot.set_meta("hatch", n - 1)
+					dot.set_meta("at", dot.position)
 					dot.set_meta("wall", wall)
 					_dots.append(dot)
 					add_child(dot)
@@ -178,6 +179,8 @@ class Plates extends Thing:
 			var on := Rules.pressed(stage, show.state, stage.hatches[i].plate)
 			_down[i] = Look.ease_to(_down[i], 1.0 if on else 0.0, 10, dt)
 			var here := 1.0 if show.in_slice(stage.hatches[i].plate) else 0.25
+			var p := stage.hatches[i].plate
+			_plates[i].position = Vector3(p.x, p.y - 0.5, p.z) + show.rise(p.w)
 			for k in 2:
 				_rings[i * 2 + k].set_shader_parameter(
 					"tint", Color(Look.EYE.lerp(Look.GLOW, _down[i]), here * (0.55 + 0.45 * _down[i]))
@@ -186,6 +189,9 @@ class Plates extends Thing:
 		for dot in _dots:
 			var i: int = dot.get_meta("hatch")
 			var there: bool = dot.get_meta("wall") or show.in_slice(stage.hatches[i].plate)
+			# On the wall in the last of its rows, where nothing stands before them.
+			var row := stage.hatches[i].to.w if dot.get_meta("wall") else stage.hatches[i].plate.w
+			dot.position = dot.get_meta("at") + show.rise(row)
 			dot.shine((0.55 + 0.4 * _down[i]) if there else 0.12)
 
 
@@ -237,11 +243,21 @@ class Echo extends Thing:
 		"tint": Color(Look.CHALK, 0), "size_half": Vector3(1.5, 1.5, 1.5), "dashes": 1.0,
 	})
 	var _frame := Look.mesh(Shapes.frame(), _frame_look)
+	## In an open room there are three of it too, once he has been there in 4D.
+	var _others: Array[MeshInstance3D] = []
+	var _up := Vector3.ZERO
+	var _layer := 0.0
 	var _here := 0.0
 	var _fresh := true
 
 	func _init() -> void:
 		_frame.custom_aabb = AABB(Vector3.ONE * -1.5, Vector3.ONE * 3)
+		for i in 2:
+			for old: MeshInstance3D in [_body, _frame]:
+				var other := Look.mesh(old.mesh, old.material_override)
+				other.custom_aabb = old.custom_aabb
+				_others.append(other)
+				add_child(other)
 		add_child(_body)
 		add_child(_halo)
 		add_child(_frame)
@@ -254,13 +270,25 @@ class Echo extends Thing:
 		visible = _here > 0.02
 		if echo:
 			var goal := Vector3(echo.at.x, echo.at.y, echo.at.z)
+			position -= _up
+			if _fresh:
+				_layer = echo.at.w
+			_layer = Look.ease_to(_layer, echo.at.w, 12, dt)
+			_up = show.rise(_layer)
 			if _fresh or position.distance_to(goal) > 6:
 				position = goal
 				_fresh = false
 			var way := goal - position
 			if Vector2(way.x, way.z).length() > 0.1:
 				_body.rotation.y = lerp_angle(_body.rotation.y, atan2(way.x, way.z), 1 - exp(-10 * dt))
-			position = position.lerp(goal, 1 - exp(-12 * dt))
+			position = position.lerp(goal, 1 - exp(-12 * dt)) + _up
+			var next := show.rise(1)
+			for i in _others.size():
+				var other := _others[i]
+				other.visible = echo.dim == 4 and not echo.thin and next != Vector3.ZERO
+				@warning_ignore("integer_division")
+				other.position = next * (1 if i / 2 else -1)
+				other.rotation.y = 0.0 if i % 2 else _body.rotation.y
 		else:
 			_fresh = true
 		_look.set_shader_parameter("fade", _here * 1.1)
@@ -342,6 +370,7 @@ class Folk extends Thing:
 		var float_ := 0.12 * sin(show.time * 0.9 + _seed) if data.kind in ["open", "watcher"] else 0.0
 		position = Vector3(at.x, at.y + float_, at.z)
 		var to := show.at - position
+		position += show.rise(at.w)
 		var flat: bool = data.kind in ["flat", "king", "keeper"]
 		var want := show.angle() if flat else atan2(to.x, to.z)
 		_body.rotation.y = lerp_angle(_body.rotation.y, want, 1 - exp(-4 * dt))

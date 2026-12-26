@@ -5,6 +5,7 @@ extends RoomScreen
 
 ## Close enough to be spoken to.
 const NEAR := 3
+const FIRST := "The Line, the Flat, the Deep and the Open, with nothing between them."
 
 var _told := ""
 
@@ -17,7 +18,7 @@ func _init(m: Node) -> void:
 	map.focus_mode = FOCUS_NONE
 	_tools.add_child(map)
 	_tools.move_child(map, _menu.get_index())
-	_told = "The Line, the Flat, the Deep and the Open, with nothing between them."
+	_told = FIRST
 	_stand(Game.free_data.places[0])
 	show_ = Show.new(room, state)
 
@@ -42,6 +43,10 @@ func _act(what: int) -> void:
 	super(what)
 	if state == before:
 		return
+	if state.dim == 4 and _told == FIRST:
+		# The rows need the place.
+		_told = ""
+		_refresh()
 	if state.keys != before.keys:
 		Game.lights = state.keys
 		Game.save()
@@ -56,7 +61,7 @@ func _listen() -> void:
 	for folk: Dictionary in Game.free_data.folk:
 		var at := Room.point(folk.at)
 		var off := at - state.at
-		if absi(off.x) <= NEAR and absi(off.z) <= NEAR and absi(off.y) <= NEAR and show_.in_slice(at):
+		if absi(off.x) <= NEAR and absi(off.z) <= NEAR and absi(off.y) <= NEAR and absi(off.w) <= 1 and show_.in_slice(at):
 			says = folk.says
 			if says != _told:
 				Sound.remark("free-%s" % folk.id)
@@ -76,6 +81,11 @@ func _refresh() -> void:
 	_story.visible = _told != "" and not _over
 	_under.visible = _story.visible
 	_place_words()
+	if _lies_open():
+		# No shadow over the rows: they move up to make room for what is said.
+		_under.hide()
+		if size.x < size.y and _story.visible:
+			main.world.rig.bottom = (size.y - _story.position.y + 14) / size.y
 
 
 func help() -> void:

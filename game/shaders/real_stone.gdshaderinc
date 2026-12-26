@@ -11,6 +11,8 @@ uniform float stands = 0.0;
 // The shadows of the walls on this floor, and the part of the room they were drawn for.
 uniform sampler2D shade : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 shaded = vec4(0.0);
+// How far its layer is moved aside in an open room.
+uniform vec3 lifted = vec3(0.0);
 varying vec3 at;
 varying vec3 local;
 
@@ -36,10 +38,10 @@ void fragment() {
 #endif
 	vec3 v = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 c = texture(skin, UV).rgb * tint * COLOR.rgb;
-	float ao = lay.b * mix(1.0, 0.45 + 0.55 * smoothstep(0.4, 1.9, at.y), stands);
+	float ao = lay.b * mix(1.0, 0.45 + 0.55 * smoothstep(0.4, 1.9, at.y - lifted.y), stands);
 	vec2 under = vec2(0.0);
-	if (shaded.z > 0.0 && at.y > 0.3) {
-		under = texture(shade, (at.xz - shaded.xy) / shaded.zw).rg;
+	if (shaded.z > 0.0 && at.y - lifted.y > 0.3) {
+		under = texture(shade, (at.xz - lifted.xz - shaded.xy) / shaded.zw).rg;
 	}
 	vec3 light = lit_under(under.r, c, at, n, v, 0.82, 0.0, ao * (1.0 - under.g), 0.0);
 	light += seam * pow(1.0 - lay.b, 2.0) * (1.0 - hush * 0.7);

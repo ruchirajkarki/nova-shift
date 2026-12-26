@@ -13,19 +13,22 @@ var _foes := PackedInt32Array()
 var _soon := PackedInt32Array()
 var _finger := -2
 var _tall := 22.0
+## The same rows as on the screen, and the three of him in them.
+var _rows := false
 
 
 func _init() -> void:
 	add_child(steps)
 
 
-func set_to(layers: int, at: int, thin: bool, open: PackedByteArray, tall: float) -> void:
+func set_to(layers: int, at: int, thin: bool, open: PackedByteArray, tall: float, wide := 0.0) -> void:
 	_layers = layers
 	_at = at
 	_thin = thin
 	_open = open
 	_tall = tall
-	custom_minimum_size = Vector2(68, layers * tall + 16)
+	_rows = wide > 0
+	custom_minimum_size = Vector2(wide if _rows else 68.0, layers * tall + 16)
 	reset_size()
 	queue_redraw()
 	if _finger > -2:
@@ -74,7 +77,31 @@ func warn(now: PackedInt32Array, soon: PackedInt32Array) -> void:
 	queue_redraw()
 
 
+func _draw_rows() -> void:
+	draw_style_box(Ui.box(Color(Ui.PAPER, 0.55), 12, Color(Ui.CHALK, 0.22)), Rect2(Vector2.ZERO, size))
+	for i in _layers:
+		var y := size.y - 8 - (i + 0.5) * _tall
+		var bar := Rect2(9, y - _tall / 2 + 2.5, size.x - 18, _tall - 5)
+		var his := absi(i - _at) <= (0 if _thin else 1)
+		var fill := Color(Look.EMBER, 0.5 if i == _at else 0.2) if his else Color(Ui.CHALK, 0.1)
+		var edge := Ui.AMBER if i == _at else Color(Ui.AMBER if his else Ui.CHALK, 0.55 if his else 0.25)
+		draw_style_box(Ui.box(fill, 7, edge), bar)
+		if his:
+			draw_circle(bar.get_center(), 7.0 if i == _at else 4.5, Ui.WARM if i == _at else Color(Ui.AMBER, 0.85), true, -1, true)
+		if _foes.has(i):
+			draw_circle(Vector2(bar.end.x - 14, y), 6, Look.ROSE, true, -1, true)
+		if _soon.has(i):
+			draw_arc(Vector2(bar.end.x - 14, y), 8.5, 0, TAU, 24, Color(Look.ROSE, 0.9), 1.6, true)
+	# It can be pushed up and down.
+	for way: int in [-1, 1]:
+		var c := Vector2(20, middle_of(_at).y + way * 5)
+		draw_polyline(PackedVector2Array([c + Vector2(-5, 0), c + Vector2(0, way * 5), c + Vector2(5, 0)]), Ui.WARM, 2, true)
+
+
 func _draw() -> void:
+	if _rows:
+		_draw_rows()
+		return
 	for i in _layers:
 		var y := size.y - 8 - (i + 0.5) * _tall
 		var h := _tall * 0.34

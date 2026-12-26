@@ -139,6 +139,8 @@ export interface StageText {
   follower?: number;
   /** A second Nova does what he did, so many beats late. */
   echo?: number;
+  /** All that is shown of it in 4D, where the rest is solid. */
+  part?: { from: Short; to: Short };
 }
 
 export interface RoomText {
@@ -217,6 +219,7 @@ export interface Stage {
   follower: number;
   /** 0 where there is none. */
   echo: number;
+  part: Box | null;
   /** After this many beats everything is back where it was. */
   cycle: number;
 }
@@ -295,6 +298,7 @@ export function buildRoom(text: RoomText): Room {
         tide,
         follower: s.follower ?? -1,
         echo: s.echo ?? 0,
+        part: s.part ? box(s.part) : null,
         cycle,
       };
     }),
