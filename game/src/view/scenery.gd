@@ -5,9 +5,19 @@ extends Node3D
 ## room and the camera is left out.
 
 const FROM := "res://art/places/"
+## The hour of a place, where it isn't bright day: the light in the shadow of the room, the sky, the water.
+const HOURS := {
+	"court-evening": {
+		"shaded_light": Color(0.10, 0.09, 0.14),
+		"top": Color("39477f"), "low": Color("e79a6c"), "cloud": Color("f0a889"),
+		"deep": Color("16303a"),
+	},
+}
 ## What stands further than this towards the camera, seen from the room's middle, is in the
 ## way, unless it is so low that it hides none of the room.
 const NEAR := 8.0
+## The same for a whole side of a place, whose near end is much nearer than its middle.
+const NEAR_SIDE := 4.0
 const LOW := 5.0
 const ROOM := 9.5
 ## How much more than the picture is kept standing, so that not every little move is a new look.
@@ -22,6 +32,7 @@ class Stand:
 	var tall := 0.0
 	var middle := Vector3.ZERO
 	var reach := 0.0
+	var close := NEAR
 
 	## Puts it wherever it is in the picture and not in the way of somebody looking from `back`.
 	func show_from(back: Vector3, sides: Array[Plane]) -> void:
@@ -31,7 +42,7 @@ class Stand:
 		var bits := 0
 		for i in spots.size():
 			var near := Vector2(spots[i].x, spots[i].z).dot(level)
-			if (near < NEAR or near > clear) and _is_seen(spots[i] + middle, sides):
+			if (near < close or near > clear) and _is_seen(spots[i] + middle, sides):
 				bits |= 1 << i
 		if bits == here:
 			return
@@ -69,19 +80,26 @@ func _init(name_: String) -> void:
 	shapes.free()
 	for stand in _stands:
 		stand.all.instance_count = stand.spots.size()
-	_sky = Look.mesh(Shapes.sphere(24), Look.material(Look.shader("place_sky")))
+	var hour: Dictionary = HOURS.get(_name, {})
+	_sky = Look.mesh(Shapes.sphere(24), Look.material(Look.shader("place_sky"), hour))
+	if hour:
+		_floor.set_shader_parameter("shaded_light", hour.shaded_light)
 	(_sky.material_override as ShaderMaterial).render_priority = Material.RENDER_PRIORITY_MAX
 	_sky.scale = Vector3.ONE * 400
 	add_child(_sky)
 
 
+## What the place wears, at this hour. The stuff itself is the same at any.
 func _picture(what: String) -> Texture2D:
+	if what == "tile":
+		return load("%s%s-tile.webp" % [FROM, _name.get_slice("-", 0)])
 	return load("%s%s-%s.webp" % [FROM, _name, what])
 
 
 ## The first part of a shape's name says what it wears.
 func _add(mesh: Mesh, wears: String) -> Stand:
 	var look: ShaderMaterial
+	var close := NEAR
 	match wears:
 		"floor", "ground":
 			look = Look.material(Look.shader("place_" + wears), {
@@ -92,14 +110,17 @@ func _add(mesh: Mesh, wears: String) -> Stand:
 			if wears == "floor":
 				_floor = look
 		"water", "points":
-			look = Look.material(Look.shader("place_" + wears))
+			look = Look.material(Look.shader("place_" + wears), HOURS.get(_name, {}) if wears == "water" else {})
 		_:
 			look = Look.material(Look.shader("place_lit"), {"picture": _picture(wears)})
+			if wears == "sides":
+				close = NEAR_SIDE
 	var stand := Stand.new()
 	stand.all.transform_format = MultiMesh.TRANSFORM_3D
 	stand.all.mesh = mesh
 	var box := mesh.get_aabb()
 	stand.tall = box.end.y
+	stand.close = close
 	stand.middle = box.get_center()
 	stand.reach = box.size.length() / 2 + SPARE
 	_stands.append(stand)
@@ -111,11 +132,11 @@ func _add(mesh: Mesh, wears: String) -> Stand:
 	return stand
 
 
-func update(show: Show, camera: Rig) -> void:
+func update(spark: float, camera: Camera3D) -> void:
 	_sky.global_position = camera.global_position
 	# Looking down, all of the picture is ground. Even hidden behind it, a sky costs a lot.
 	_sky.visible = camera.global_basis.z.y < sin(deg_to_rad(camera.fov / 2 + 1))
-	RenderingServer.global_shader_parameter_set("dim", 1 - show.spark * 0.45)
+	RenderingServer.global_shader_parameter_set("dim", 1 - spark * 0.45)
 	var from := camera.global_transform
 	if from.origin.distance_to(_from.origin) < 1 and from.basis.z.dot(_from.basis.z) > 0.9996:
 		return

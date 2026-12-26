@@ -286,6 +286,16 @@ def sun(d, power, colour, size):
     o.rotation_euler = (-Vector((d[0], -d[2], d[1]))).to_track_quat("-Z", "Y").to_euler()
 
 
+def lamp(at, power, colour, size):
+    l = bpy.data.lights.new("lamp", "POINT")
+    l.energy = power
+    l.color = colour
+    l.shadow_soft_size = size
+    o = bpy.data.objects.new("lamp", l)
+    sc.collection.objects.link(o)
+    o.location = (at[0], -at[2], at[1])
+
+
 def air(top, low, power=1.0):
     w = bpy.data.worlds.new("w")
     sc.world = w

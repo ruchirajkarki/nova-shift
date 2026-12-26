@@ -4,6 +4,8 @@ render_mode unshaded, shadows_disabled, cull_disabled;
 // to 24 up. It is far off, so it is a little out of focus.
 uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_enable;
 uniform float dim = 1.0;
+// How much of the way round it goes, in degrees. In its middle is what lies straight ahead.
+uniform float wide = 360.0;
 global uniform float hush;
 varying vec3 to;
 
@@ -14,7 +16,7 @@ void vertex() {
 void fragment() {
 	vec3 d = normalize(to);
 	float up = asin(clamp(d.y, -1.0, 1.0)) * 57.29578;
-	vec2 at = vec2(atan(d.x, -d.z) * 0.15915 + 0.5, clamp((24.0 - up) / 96.0, 0.002, 0.998));
+	vec2 at = vec2(atan(d.x, -d.z) * 57.29578 / wide + 0.5, clamp((24.0 - up) / 96.0, 0.002, 0.998));
 	vec3 c = textureLod(picture, at, 0.0).rgb;
 	vec2 s = SCREEN_UV - 0.5;
 	c *= dim * (1.08 - dot(s, s) * 1.3);

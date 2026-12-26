@@ -51,7 +51,7 @@ func open(show: Show) -> void:
 	Look.weigh(quality.lite, quality.full)
 	for old in _parts.get_children():
 		old.queue_free()
-	var place := Look.place(show.room)
+	var place := Look.place(show.room.chapter)
 	_space = Space.new(show.room, place, quality.dust)
 	_nova = NovaFigure.new()
 	_sparks = Things.Sparks.new()

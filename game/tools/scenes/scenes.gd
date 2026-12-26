@@ -11,8 +11,11 @@ const SIZE := {
 	"end-1": Vector2(600, 250), "end-2": Vector2(300, 250), "end-3": Vector2(300, 250),
 	"tear-1": Vector2(600, 250), "tear-2": Vector2(600, 250),
 	"leave-1": Vector2(600, 250), "leave-2": Vector2(600, 250),
-	"nova": Vector2(200, 250),
+	"nova": Vector2(200, 250), "court": Vector2(256, 256),
 }
+## The chapter whose place each world is pictured in, and how that world hangs behind the map.
+const CHAPTER := [0, 0, 2, 4, 9]
+const PAGE := ["", "line", "flat", "deep", "open"]
 ## Points of the photograph for each point of the page.
 const SHARP := 4.0
 
@@ -20,6 +23,7 @@ var _set: Node3D
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
 var _place: Look.Place
+var _scenery: Scenery
 
 
 func _ready() -> void:
@@ -52,6 +56,8 @@ func _ready() -> void:
 		RenderingServer.global_shader_parameter_set("nova_glow", 0.0)
 		RenderingServer.global_shader_parameter_set("nova_shade", 0.0)
 		call(name_.replace("-", "_"))
+		if _scenery:
+			_scenery.update(0, _camera)
 		for i in 4:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -66,10 +72,15 @@ func nova() -> void:
 	_nova(Vector3.ZERO, 0.3)
 
 
+## The Deep with nobody in it, for tools/map_pictures.py.
+func court() -> void:
+	_look(3, Vector3(0, 4, 0), 34, 0.16, 0.5, 40, -0.5)
+
+
 ## Which world it is in, and where the camera stands: what it looks at, from how far, from
 ## how high and from which side.
-func _look(world: int, at: Vector3, far: float, lift := 0.0, turn := 0.0, wide := 26.0) -> void:
-	_place = Look.world(world)
+func _look(world: int, at: Vector3, far: float, lift := 0.0, turn := 0.0, wide := 26.0, ground := -1.5) -> void:
+	_place = Look.place(CHAPTER[world])
 	RenderingServer.global_shader_parameter_set("from_above", _place.above)
 	RenderingServer.global_shader_parameter_set("from_below", _place.below)
 	RenderingServer.global_shader_parameter_set("sun", _place.sun)
@@ -79,10 +90,16 @@ func _look(world: int, at: Vector3, far: float, lift := 0.0, turn := 0.0, wide :
 	_camera.transform = Transform3D(Basis(across, back.cross(across), back), at + back * far)
 	_camera.fov = wide
 	_camera.far = 900
+	_scenery = null
+	if _place.scenery:
+		_scenery = Scenery.new(_place.scenery)
+		_scenery.position.y = ground + 0.5
+		_set.add_child(_scenery)
+		return
 	var round_ := world > 2
 	var look := Look.material(
 		preload("res://shaders/round.gdshader") if round_ else preload("res://shaders/far.gdshader"),
-		{"picture": Space.PICTURE[world]}
+		{"picture": _place.picture, "wide": _place.wide}
 	)
 	var sky := Look.mesh(Shapes.sphere(64) if round_ else Shapes.quad(), look)
 	if round_:
@@ -186,15 +203,13 @@ func _line(from: float, to: float) -> void:
 
 ## One of the worlds, seen from outside: as thin as a page.
 func _page(world: int, at: Vector3, turn: float, size: Vector2) -> void:
-	var picture: Texture2D = Space.PICTURE[world]
 	var page := Node3D.new()
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_texture = picture
+	paint.albedo_texture = load("res://art/sky/%s.webp" % PAGE[world])
 	paint.albedo_color = Color(1.9, 1.9, 1.9)
-	if world > 2:
-		paint.uv1_scale = Vector3(0.16, 0.75, 1)
-		paint.uv1_offset = Vector3(0.62, 0.12, 0)
+	paint.uv1_scale = Vector3(0.72, 1, 1)
+	paint.uv1_offset = Vector3(0.14, 0, 0)
 	var face := MeshInstance3D.new()
 	face.mesh = QuadMesh.new()
 	(face.mesh as QuadMesh).size = size
@@ -262,7 +277,7 @@ func deep_2() -> void:
 
 
 func deep_3() -> void:
-	_look(3, Vector3(1.5, -0.6, 0), 40, 0.42, -0.3)
+	_look(3, Vector3(1.5, -0.6, 0), 40, 0.42, -0.3, 26, -9)
 	_isle(Vector3i(8, 1, 7), Vector3(-5.5, -1, 0))
 	_isle(Vector3i(5, 1, 5), Vector3(5.5, 1, -4))
 	_isle(Vector3i(4, 1, 4), Vector3(13, -3, 1))
@@ -306,7 +321,7 @@ func builder_1() -> void:
 
 
 func builder_2() -> void:
-	_look(4, Vector3(0.2, 0.2, 0), 21, 0.05)
+	_look(4, Vector3(0.4, 1.2, 0), 29, 0.05)
 	_isle(Vector3i(11, 1, 6), Vector3(0, -5, 0))
 	_builder(Vector3(1.8, 1.9, 0), -0.7, 0.4)
 	_stones(Vector3i(3, 3, 2), Vector3(-3.2, -3, 0.6))
@@ -323,7 +338,7 @@ func builder_3() -> void:
 
 
 func end_1() -> void:
-	_look(4, Vector3(0, 1.4, 0), 25, 0.08)
+	_look(4, Vector3(0, 2.3, 0), 36, 0.08)
 	_isle(Vector3i(17, 1, 6), Vector3(0, -2, 0))
 	_builder(Vector3(-3.6, 5.0 - 0.35, 0), 0.95, 0.42, 1.72, Vector2(0.4, -0.3))
 	_nova(Vector3(3.0, 0.02, 0.5), -0.95, {}, {"head": Vector3(-0.3, 0, 0)})

@@ -49,7 +49,7 @@ var _shades: Shades
 
 func _init(show: Show) -> void:
 	var stage := show.stage()
-	_place = Look.place(show.room)
+	_place = Look.place(show.room.chapter)
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
 	for wall in stage.walls:
