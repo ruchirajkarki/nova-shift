@@ -214,9 +214,9 @@ if HOUR == "morning":
     haze(0.0026, (0.92, 0.90, 0.72))
     sun(SUN, 14.0, (1.0, 0.86, 0.60), 0.7)
     air((0.36, 0.47, 0.46), (0.16, 0.20, 0.13), 0.7)
-    photo(f"{OUT}/forest", SIZE, SAMP, -0.35)
+    photo(f"{OUT}/forest", SIZE, SAMP, -0.35, 1.3)
 else:
     haze(0.012, (0.80, 0.88, 0.92))
     sun(SUN, 3.0, (0.72, 0.85, 1.0), 6.0)
     air((0.42, 0.54, 0.62), (0.22, 0.30, 0.32), 0.8)
-    photo(f"{OUT}/forest-mist", SIZE, SAMP, -0.2)
+    photo(f"{OUT}/forest-mist", SIZE, SAMP, -0.2, 1.3)

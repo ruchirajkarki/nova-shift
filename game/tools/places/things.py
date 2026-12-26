@@ -190,7 +190,8 @@ def fern(seed, mat, fronds=9, L=3.0):
     return hide(mesh("fern", V, F, mat))
 
 
-def shoot(path, wide, tall, samples, exposure):
+def shoot(path, wide, tall, samples, exposure, rich=1.0):
+    """`rich` is how much stronger its colours and its darks are made afterwards."""
     cy.samples = samples
     cy.use_denoising = True
     cy.denoiser = "OPENIMAGEDENOISE"
@@ -203,9 +204,11 @@ def shoot(path, wide, tall, samples, exposure):
     sc.render.image_settings.file_format = "PNG"
     sc.render.filepath = path + ".png"
     bpy.ops.render.render(write_still=True)
-    from PIL import Image
+    from PIL import Image, ImageEnhance
 
-    Image.open(path + ".png").convert("RGB").save(path + ".webp", quality=88, method=6)
+    im = Image.open(path + ".png").convert("RGB")
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(rich)).enhance((1 + rich) / 2)
+    im.save(path + ".webp", quality=88, method=6)
 
 
 def camera(at):
@@ -219,11 +222,11 @@ def camera(at):
     return cam
 
 
-def photo(path, size, samples, exposure=0.0):
+def photo(path, size, samples, exposure=0.0, rich=1.0):
     """What stands behind a room that is only ever seen from the front, 70 cells wide, as the game sees it:
     level with the middle of the picture, from a hundred cells in front of it."""
     camera((0, 0, 100)).angle = 2 * math.atan(35 / 100)
-    shoot(path, size, size, samples, exposure)
+    shoot(path, size, size, samples, exposure, rich)
 
 
 LOW, HIGH = -72, 24  # how far down and up the pictures all round go, in degrees
