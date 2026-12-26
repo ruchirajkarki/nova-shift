@@ -43,13 +43,15 @@ void fragment() {
 	vec3 p = inside / whole;
 	float bend = 0.045 * sin(p.x * 5.1 + p.z * 3.3 + 1.0) + 0.022 * sin(p.z * 11.0 - p.y * 7.0 + w)
 		+ (lay.x - lay.z) * 0.05 + (c.g - 0.05) * 0.16;
-	float off = dot(p, SHEET) + w / whole * 0.42 - 0.16 + bend;
-	float wide = 0.075 + 0.018 * sin(p.x * 8.0 - p.z * 6.0);
+	float off = dot(p, SHEET) + w / whole * 0.10 - 0.20 * length(p) + bend;
+	// Never so wide or so near the end of a small slice that it looks like an eye.
+	float wide = (0.070 + 0.018 * sin(p.x * 8.0 - p.z * 6.0)) * clamp(length(p) * 1.25, 0.45, 1.0);
 	float soft = 0.012;
 	float vein = smoothstep(wide + soft, wide - soft, abs(off));
 	// A thread beside it.
 	vein = max(vein, 0.8 * smoothstep(0.012 + soft, 0.012 - soft, abs(off - 0.17 + bend * 0.6)));
 	vec3 quartz = mix(vec3(0.80, 0.77, 0.70), vec3(0.62, 0.60, 0.56), smoothstep(0.0, wide, abs(off)));
+	quartz = mix(quartz, vec3(0.75, 0.06, 0.09), fire * 0.8);
 	c = mix(c, quartz * (0.72 + c.g * 3.0), vein * 0.94);
 #ifdef LITE
 	vec3 n = d;
@@ -62,6 +64,6 @@ void fragment() {
 #ifdef LITE
 	light += sun * 0.35 * pow(max(0.0, dot(n, normalize(v + KEY))), 48.0);
 #endif
-	light += vec3(1.0, 0.12, 0.16) * vein * fire * 1.4;
+	light += vec3(1.0, 0.12, 0.16) * vein * fire * 1.1;
 	ALBEDO = light;
 }

@@ -242,7 +242,7 @@ def snow(s, p, half, lean, edge, seed):
     c = mix(c, rgb("cfdaea"), frost * 0.7)
     wild = fbm(s * 1.5, 4, seed + 40)
     soft = fbm(s * 4, 2, seed + 41)
-    top = up * smooth(0.035, -0.035, edge - 0.075 - np.clip(wild + 0.10, -0.1, 1) * 0.75 * (0.5 + seed % 3 * 0.5))
+    top = up * smooth(0.075, -0.045, edge - 0.085 - np.clip(wild + 0.12, -0.1, 1) * 0.40 * (0.6 + seed % 3 * 0.4) + value(s * 13, seed + 42) * 0.02)
     drop = half[1] - p[..., 1]
     hang = side * smooth(0.02, -0.02, drop - 0.09 - 0.16 * np.clip(fbm(s * np.array([1.8, 0.4, 1.8]), 3, seed + 44) + 0.2, 0, 1))
     white = np.maximum(top, hang)
