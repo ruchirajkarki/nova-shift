@@ -2,6 +2,7 @@ class_name RoomScreen
 extends Control
 ## One room being played: the rules, the history for undo, and the buttons over the picture.
 
+const _COIN := preload("res://art/marks/coin.svg")
 ## A minute without getting closer, and the hint button lights up.
 const STUCK_AFTER := 60.0
 const LOOK_EVERY := 5.0
@@ -107,6 +108,9 @@ func _init(m: Node, r: Room, i: int) -> void:
 	_undo = Ui.quiet_button("Undo", undo)
 	_restart = Ui.quiet_button("Restart", restart)
 	_hint = Ui.quiet_button("Hint", help)
+	_hint.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.add_theme_constant_override("icon_max_width", 16)
+	_hint.add_theme_constant_override("h_separation", 3)
 	_menu = Ui.quiet_button("Menu", pause)
 	for b: Button in [_undo, _restart, _hint, _menu]:
 		b.focus_mode = FOCUS_NONE
@@ -360,17 +364,47 @@ func help() -> void:
 	if state.won or _over or _demo or show_.lost > 0:
 		return
 	_walk.clear()
+	Sound.play("tap")
+	var price := _hint_price()
+	if price > Game.coins:
+		_need_coins()
+		return
 	_light(false)
 	_stuck = 0
 	_restarts = 0
-	Sound.play("tap")
 	_asked += 1
 	# First the idea, and then a clip of the next stretch from exactly here.
-	_say(room.nudge if _asked == 1 else "Looking for a way…")
+	var looking := "Looking for a way…"
+	if price:
+		looking = "Looking for a way. This hint costs %d of your %s." % [price, Ui.plural(Game.coins, "coin")]
+	_say(room.nudge if _asked == 1 else looking)
 	_read = 3.0 if _asked == 1 else 0.0
 	_way_on = null
 	_want_hint = true
 	_search()
+
+
+func _hint_price() -> int:
+	return Game.hint_price(room)
+
+
+func _pay_hint() -> void:
+	Game.pay_hint(room)
+
+
+## A hint costs more than he has. Nothing starts by itself: he can watch an ad, or go back.
+func _need_coins() -> void:
+	_peek(0)
+	_down.clear()
+	_keys.hold(-1)
+	var all := _sheet()
+	all.add_child(Ui.heading("Another hint?", 30))
+	all.add_child(Coins.new(func() -> void:
+		_close()
+		help()))
+	all.add_child(Ui.quiet_button("Back to the room", func() -> void:
+		Sound.play("tap")
+		_close(), 16))
 
 
 ## Plays the next stretch of the way, with nothing of it counted.
@@ -379,6 +413,7 @@ func _watch(by: Solver) -> void:
 	if acts.is_empty():
 		_say(Words.hint(by.acts, state, by.sure))
 		return
+	_pay_hint()
 	_peek(0)
 	show_.lean = Vector2.ZERO
 	_down.clear()
@@ -633,6 +668,9 @@ func _refresh() -> void:
 	_undo.disabled = _past.is_empty() or not playing
 	_restart.disabled = _undo.disabled
 	_hint.disabled = not playing
+	var price := _hint_price()
+	_hint.text = "Hint %d" % price if price else "Hint"
+	_hint.icon = _COIN if price else null
 	_ladder.visible = playing and room.dims.size() > 1
 	_ladder.set_to(room.dims, state.dim, show_.peek, state.shifts)
 	_stick.visible = Settings.touch and playing and not Settings.tap
