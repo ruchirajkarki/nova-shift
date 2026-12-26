@@ -133,6 +133,7 @@ func _add(thing: Thing) -> void:
 
 func _burst(what: String, at: Vector3) -> void:
 	var flat := 0.8 if show_.dim() <= 2 else 0.0
+	at -= _sparks.position
 	match what:
 		"hit":
 			_sparks.burst(at, Look.ROSE, 60, 7, flat)
@@ -170,6 +171,7 @@ func _process(delta: float) -> void:
 		slabs.update(show_, dt)
 	for thing in _things:
 		thing.update(show_, dt)
+	_sparks.position = show_.rise(show_.layer)
 	_sparks.update(show_, dt)
 	_space.update(show_, dt, rig)
 

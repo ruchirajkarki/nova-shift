@@ -322,7 +322,7 @@ func extent(box: Box4, row := -1) -> Extent:
 		if on:
 			e.low[depth] = p[depth] - PAPER
 			e.high[depth] = p[depth] + PAPER
-	e.here = here and (row < 0 or row == state.at.w or is_open())
+	e.here = here and (row < 0 or row == state.at.w or in_rows())
 	if d == 4 and not here and row < 0:
 		var body := Rules.body_of(state)
 		e.near = box.from.w <= body.to.w and box.to.w >= body.from.w

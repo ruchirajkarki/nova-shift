@@ -200,6 +200,7 @@ class Balls extends Thing:
 		var layer := 0.0
 		## The layer it is cut by in a room that shows them in rows, or -1 for his.
 		var row := -1
+		var here := 0.0
 
 		func size(at: float) -> float:
 			var off := at - layer
@@ -235,7 +236,7 @@ class Balls extends Thing:
 		for o in _orbs:
 			o.layer = Look.ease_to(o.layer, o.ball.layer(state.beat), 9, dt)
 			if o.row >= 0:
-				_update_row(show, o)
+				_update_row(show, o, dt)
 				continue
 			var r := o.size(show.layer)
 			o.mesh.visible = r > 0.02
@@ -255,8 +256,10 @@ class Balls extends Thing:
 
 
 	## The slice of it in one layer of an open room. A dashed ring is what it will be a beat from now.
-	func _update_row(show: Show, o: Orb) -> void:
-		var r := o.size(o.row) if show.is_open() or o.row == show.state.at.w else 0.0
+	func _update_row(show: Show, o: Orb, dt: float) -> void:
+		var on := show.in_rows() or o.row == show.state.at.w
+		o.here = 1.0 if on else Look.ease_to(o.here, 0.0, 16, dt)
+		var r := o.size(o.row) * o.here
 		var at := Vector3(o.ball.at) + show.rise(o.row)
 		o.mesh.position = at
 		o.mesh.visible = r > 0.02

@@ -179,8 +179,9 @@ func update(show: Show, dt: float) -> void:
 	var speed := 50.0 if show.still else 8.5
 	if _row >= 0:
 		visible = show.is_open() or _row == show.state.at.w
-		# A layer comes out from behind the one he was in, whole.
-		speed = 1000.0
+		# A layer comes out from behind the one he was in, whole. When he folds back, the others
+		# go where they are: squashed onto his, they would show things that aren't there.
+		speed = 1000.0 if show.in_rows() or _row == show.state.at.w or show.still else 16.0
 		var to := show.rise(_row)
 		if position != to:
 			position = to

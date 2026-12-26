@@ -30,6 +30,7 @@ var _tail := PackedVector3Array()
 var _strip := ImmediateMesh.new()
 var _blink := 2.0
 var _started := false
+var _open := 0.0
 
 
 ## All of him, standing still.
@@ -142,6 +143,11 @@ func _draw_wisp(show: Show, dt: float, camera: Camera3D) -> void:
 	head.y += (1 - show.spark) * 1.12 * show.upright
 	head.x -= (sin(show.yaw) if along_x else 0.0) * 0.2 * (1 - show.spark)
 	_tail[0] = head
+	# While a room opens or folds, the trail goes along with the row he is in.
+	var moved := show.rise(show.layer) * (1 - _open / show.open) if show.open > 0 else Vector3.ZERO
+	_open = show.open
+	for i in range(1, WISP):
+		_tail[i] += moved
 	if not _started:
 		_started = true
 		_tail.fill(head)
