@@ -95,9 +95,6 @@ jobs:
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/;0,/^architectures\/x86_64=false/s//architectures\/x86_64=true/' export_presets.cfg
           ~/godot/godot --headless --export-release Android build/emulator.apk
-          sed -i 's/^enabled=PackedStringArray.*/enabled=PackedStringArray()/' project.godot
-          rm -r android/build/src/main/java/flatborn
-          ~/godot/godot --headless --export-release Android build/plain.apk
           ls -la build
       - name: On an emulator
         timeout-minutes: 14
@@ -119,20 +116,16 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
-          adb root > /dev/null; sleep 60; adb wait-for-device
-          echo "::notice title=memory::$(adb shell cat /proc/meminfo | head -3 | tr -s ' \r\n' ' ')"
-          out=""
-          for i in 1 2 3 4 5 6 7 8 9; do for v in plain emulator; do
-            adb uninstall $app > /dev/null 2>&1; adb install game/build/$v.apk > /dev/null; adb logcat -b all -c || true
-            adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 9
-            if [ "$(adb shell pidof $app | wc -w)" = 1 ]; then out="$out $v+"; else
-              out="$out $v-DEAD"; adb logcat -d -b all > dead.txt
-              adb shell dmesg | grep -iE "oom|killed process|out of memory|lowmem" | tail -4 | cut -c1-250 >> oom.txt
-              grep -E "signal 9|has died|am_kill|am_proc_died|Kill '" dead.txt | cut -c1-200 | tail -8 >> kills.txt
+          out=""; d=0
+          for i in $(seq 1 22); do
+            adb uninstall $app > /dev/null 2>&1; adb install game/build/emulator.apk > /dev/null; adb logcat -b all -c || true
+            adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 8
+            if [ "$(adb shell pidof $app | wc -w)" = 1 ]; then out="$out +"; else
+              d=$((d+1)); out="$out DEAD"; adb logcat -d -b all > dead.txt
+              pid=$(grep -E "am_proc_died|has died" dead.txt | grep $app | grep -oE "pid [0-9]+|\[0,[0-9]+" | grep -oE "[0-9]+$" | head -1)
+              echo "::notice title=dead $d pid $pid::$(grep -E "^[^ ]+ [^ ]+ +$pid " dead.txt | cut -c7-14,32-190 | tail -32 | tr '\r\n' '  ')"
+              echo "::notice title=around $d::$(grep -n -m1 -E "Process $app .* has died" dead.txt | cut -d: -f1 | xargs -I{} sh -c 'head -{} dead.txt | tail -30' | cut -c7-18,20-180 | tr '\r\n' '  ')"
+              [ $d = 3 ] && break
             fi
-          done; done
+          done
           echo "::notice title=turns::$out"
-          touch oom.txt kills.txt
-          echo "::notice title=oom::x $(tr '\r\n' '  ' < oom.txt | tail -c 2500)"
-          echo "::notice title=kills::x $(tr '\r\n' '  ' < kills.txt | tail -c 2500)"
-          echo "::notice title=memory after::$(adb shell cat /proc/meminfo | head -3 | tr -s ' \r\n' ' ') $(adb shell dumpsys meminfo $app | grep -E "TOTAL PSS|Graphics|EGL|GL mtrack" | tr -s ' \r\n' ' ')"
