@@ -64,7 +64,9 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
-          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
+          # Android won't install a lower number over a higher one, and builds from before this
+          # repo went up to 14.
+          sed -i "s/^version\/code=.*/version\/code=$((100 + GITHUB_RUN_NUMBER))/" export_presets.cfg
       - name: Read the project in
         run: timeout 300 ~/godot/godot --headless --import
       - name: The rules match, and every room can be done
