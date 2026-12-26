@@ -192,7 +192,10 @@ func _ready() -> void:
 	main.enter(flat, flat - 1)
 	await _wait(0.4)
 	_check("a new world starts with its scene", main.screen is ComicScreen)
-	Game.done[Game.free_data.after] = Game.done["up"]
+	Game.done["keeper"] = Game.done["up"]
+	_check("free play waits for the last boss", not Game.is_free())
+	Game.done["builder"] = Game.done["up"]
+	_check("and opens after it", Game.is_free())
 	main.open_free()
 	await _wait(0.4)
 	r = main.screen

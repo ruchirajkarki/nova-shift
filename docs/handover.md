@@ -10,6 +10,8 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
 - The app is on the branch `builds`: `nova-shift.apk` (about 44 MB) and `nova-shift-small.apk` (about 32 MB, with the engine
   from `engine.yml`). Every push to `main` that touches `game/` makes a new build. The build number is the run number of the App
   workflow.
+- Free play opens after the last boss (`FREE_AFTER` in `rules/src/free.ts`), as the owner chose. Until build 8 it was the first
+  one. Who had it open there finds it closed until the Builder is done; the lights and people found stay in the save.
 - Newest changes: a guardian's light is solid red where it looks now and dashed where it looks next, and voices finish while
   Nova moves (`Sound.say` takes over, `Sound.remark` waits for its turn and gets stale after four seconds).
 - `old-web/` is the first version of the game, kept to look things up. Nothing uses it.
