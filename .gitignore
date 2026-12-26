@@ -1,0 +1,9 @@
+node_modules/
+.godot/
+build/
+.DS_Store
+.env*
+# Keys that sign a release for a store never belong here. Only the test key does.
+*.keystore
+*.jks
+!game/android-test-key/test.keystore

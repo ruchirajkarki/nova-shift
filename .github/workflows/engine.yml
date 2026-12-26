@@ -1,0 +1,95 @@
+# Builds the Godot that Nova Shift runs on, from Godot's own source, with only what the game
+# uses: about half the size to download. Runs only when this file changes, or by hand. The
+# result waits on its own branch, engine, for app.yml.
+name: Engine
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/engine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # only for the engine branch, see the last job
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.7.2-stable
+  ONLY: >-
+    target=template_release debug_symbols=no optimize=size extra_suffix=slim
+    modules_enabled_by_default=no module_gdscript_enabled=yes module_freetype_enabled=yes
+    module_ogg_enabled=yes module_vorbis_enabled=yes module_mp3_enabled=yes
+    module_webp_enabled=yes module_text_server_fb_enabled=yes disable_physics_2d=yes
+    disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes
+    disable_xr=yes openxr=no
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        platform: [android, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Get the source from Godot's own releases
+        run: |
+          from=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSLO "$from/godot-$GODOT.tar.xz"
+          curl -fsSLO "$from/godot-$GODOT.tar.xz.sha256"
+          sha256sum --check godot-$GODOT.tar.xz.sha256
+          tar xf godot-$GODOT.tar.xz && mv godot-$GODOT godot
+          python3 -m pip install --user scons
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android
+        if: matrix.platform == 'android'
+        # With the NDK that this machine already has.
+        run: |
+          cd godot
+          ndk=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)
+          grep -n "return \"[0-9.]*\"" platform/android/detect.py
+          sed -i "s/return \"2[0-9]\.[0-9.]*\"/return \"$ndk\"/" platform/android/detect.py
+          scons platform=android arch=arm64 vulkan=no swappy=no $ONLY -j"$(nproc)"
+          mkdir ../out
+          cp platform/android/java/lib/libs/release/arm64-v8a/libgodot_android.so ../out
+      - name: Web
+        if: matrix.platform == 'web'
+        run: |
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk
+          ./emsdk/emsdk install 4.0.20 && ./emsdk/emsdk activate 4.0.20
+          source ./emsdk/emsdk_env.sh
+          cd godot
+          scons platform=web threads=no $ONLY -j"$(nproc)"
+          ls -la bin
+          mkdir ../out
+          cp bin/*.zip ../out/web_nothreads_release.zip
+      - run: ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.platform }}
+          path: out
+          retention-days: 7
+
+  keep:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-*
+          merge-multiple: true
+          path: engine
+      - run: |
+          cd engine
+          echo "Godot $GODOT for Nova Shift, built by run $GITHUB_RUN_ID from $GITHUB_SHA" > README.md
+          git init -q -b builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Godot $GODOT with only what Nova Shift uses"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds:engine

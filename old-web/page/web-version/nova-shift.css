@@ -1,0 +1,76 @@
+.ns-panel {
+  opacity: 0;
+}
+.ns-panel-in {
+  opacity: 1;
+  animation: ns-panel 0.5s ease-out backwards;
+}
+@media (min-width: 640px) {
+  .ns-panel {
+    grid-area: var(--place);
+  }
+}
+.ns-rise {
+  animation: ns-rise 0.45s ease-out backwards;
+}
+.ns-pulse {
+  animation: ns-pulse 2.6s ease-in-out infinite;
+}
+@keyframes ns-panel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ns-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes ns-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-pulse {
+    animation: none;
+  }
+}
+/* Dark enough under the menu's words, and clear over the room. */
+.ns-shade {
+  background: linear-gradient(
+    to bottom,
+    rgb(11 12 10 / 0.72),
+    rgb(11 12 10 / 0) 30%,
+    rgb(11 12 10 / 0) 48%,
+    rgb(11 12 10 / 0.88) 72%
+  );
+}
+.ns-shade[data-side="true"] {
+  background: linear-gradient(
+    to right,
+    rgb(11 12 10 / 0.86),
+    rgb(11 12 10 / 0.6) 26rem,
+    transparent 40rem
+  );
+}
+.ns-shade[data-open="true"] {
+  background: rgb(11 12 10 / 0.86);
+}
+.ns-shade[data-side="true"][data-open="true"] {
+  background: linear-gradient(to right, rgb(11 12 10 / 0.94) 28rem, rgb(11 12 10 / 0.35) 42rem);
+}
+/* A held finger is a move here, never a selection or a callout. */
+.ns-game {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}

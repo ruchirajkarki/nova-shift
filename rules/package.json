@@ -1,0 +1,22 @@
+{
+  "name": "@nova-shift/rules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nova Shift rules: one room with up to four axes, a body as wide as the dimension it is in, four powers, time in beats, a solver that proves every room, the rooms, the story and the save. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "par": "tsx scripts/par.ts",
+    "godot": "tsx scripts/godot.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

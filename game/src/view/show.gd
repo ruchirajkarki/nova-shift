@@ -1,0 +1,301 @@
+class_name Show
+extends RefCounted
+## What is on screen right now, easing towards what the rules say. The rules jump from
+## step to step; everything drawn reads from here instead, so it moves.
+
+## Something to see happened: hit, gone, key, goal, shift, refuse, power, stage, land.
+signal moment(what: String, at: Vector3)
+
+## Half the thickness of a cut-out in the Flat.
+const PAPER := 0.36
+
+var room: Room
+var state: State
+## Looking at another dimension without going there. 0 when not.
+var peek := 0
+## Where he is drawn.
+var at := Vector3.ZERO
+var layer := 0.0
+## 1 right after a beat, falling to 0: how far moving things still have to go.
+var lag := 0.0
+## 1 a spark, 0 a body.
+var spark := 1.0
+## 1 a paper cut-out, 0 solid.
+var flat := 0.0
+## 1 in two places at once.
+var twin := 0.0
+## -1 feet up, 1 feet down.
+var upright := 1.0
+## Which way he faces, round the up axis.
+var yaw := 0.0
+## Quarter turns, eased.
+var turn := 0.0
+var hush := 0.0
+var shake := 0.0
+var hop := 1.0
+var hop_left := false
+var since_move := 0.0
+var time := 0.0
+var won := 0.0
+## Seconds left of being caught: he is still where it happened, and then back at the start.
+var lost := 0.0
+var lost_by := ""
+var _after: State
+var _drop := 0.0
+## 0 while there is no body, right after he was caught, to 1.
+var form := 1.0
+## Set by a drag: how far the player has leaned the camera.
+var lean := Vector2.ZERO
+## Less movement, for those who asked for it.
+var still := false
+
+## Cells a second for one step on its own, and for a walk. A walk is one even glide: each
+## step ends just as the next one begins.
+const STROLL := 5.6
+const WALK := 1 / Repeater.NEXT
+## A step this soon after the last one is part of a walk.
+const SOON := 0.24
+## How long a player gets to see what caught him.
+const LOST := 1.15
+
+var _face := 0.0
+var _speed := STROLL
+
+
+func _init(r: Room, s: State) -> void:
+	room = r
+	state = s
+	jump(s)
+
+
+func stage() -> Room.Stage:
+	return room.stages[state.stage]
+
+
+func dim() -> int:
+	return peek if peek else state.dim
+
+
+func say(what: String, where := at) -> void:
+	moment.emit(what, where)
+
+
+## Everything at once where it belongs, for a new room.
+func jump(s: State) -> void:
+	state = s
+	at = Vector3(s.at.x, s.at.y, s.at.z)
+	layer = s.at.w
+	lag = 0
+	turn = s.turn
+	upright = -s.fall
+	won = 0
+	_face = _aim(1)
+	yaw = _face
+	_settle_form(1)
+
+
+## Back to an earlier moment, for undo and restart. He glides there.
+func jump_to(s: State) -> void:
+	lost = 0
+	form = 1
+	state = s
+	lag = 0
+	won = 0
+	peek = 0
+
+
+## The way he looks along the line.
+func _aim(side: int) -> float:
+	var r := Rules.right_of(state.turn)
+	var way := side * r.y
+	if r.x == 0:
+		return PI / 2 if way > 0 else -PI / 2
+	return 0.0 if way > 0 else PI
+
+
+func step(o: Rules.Outcome) -> void:
+	var old := state
+	var next := o.state
+	var same := next.stage == old.stage
+	var beat := next.beat != old.beat and same
+	var hit := o.has("hit")
+	state = next
+	if hit:
+		_lose(o, next)
+		return
+	if beat:
+		lag = 1
+	var dx := next.at.x - old.at.x
+	var dz := next.at.z - old.at.z
+	if (dx or dz) and same:
+		if next.dim >= 3:
+			_face = signf(dx) * PI / 2 if dx else (0.0 if dz > 0 else PI)
+		else:
+			var r := Rules.right_of(next.turn)
+			_face = _aim(signi((dx if r.x == 0 else dz) * r.y))
+	if next.moves != old.moves:
+		_speed = clampf(1 / since_move, STROLL * 0.7, WALK) if since_move < SOON else STROLL
+		hop = 0
+		hop_left = not hop_left
+		since_move = 0
+	if next.turn != old.turn:
+		_face -= PI / 2
+	if next.dim != old.dim and same:
+		say("shift")
+	if o.has("key"):
+		say("key")
+	if o.has("fell") and o.value("fell") > 1:
+		say("land")
+	if o.has("gone"):
+		var p: Vector4i = o.value("gone")
+		say("gone", Vector3(p.x, p.y, p.z))
+	if o.has("stage"):
+		say("stage")
+		if not still:
+			shake = 1.4
+		lag = 0
+	if next.won and not old.won:
+		say("goal")
+
+
+## Caught. Nothing jumps: he stays where it happened until it can be seen what did it.
+func _lose(o: Rules.Outcome, next: State) -> void:
+	for e: Array in o.events:
+		if e[0] == "hit":
+			lost_by = e[2]
+			state = e[3]
+			state.stage = next.stage
+	_after = next
+	_drop = 0
+	lag = 1
+	hop = 0
+	since_move = 0
+	lost = LOST
+	if lost_by != "void":
+		say("hit", Vector3(state.at.x, state.at.y, state.at.z))
+		if not still:
+			shake = 1
+
+
+func _give_back() -> void:
+	if lost_by == "void":
+		say("hit")
+	state = _after
+	at = Vector3(state.at.x, state.at.y, state.at.z)
+	layer = state.at.w
+	turn = state.turn
+	upright = -state.fall
+	lag = 0
+	form = 0
+	say("shift")
+
+
+func _settle_form(k: float) -> void:
+	var d := dim()
+	spark = lerpf(spark, 1.0 if d == 1 else 0.0, k)
+	flat = lerpf(flat, 1.0 if d == 2 else 0.0, k)
+	twin = lerpf(twin, 1.0 if d == 4 else 0.0, k)
+
+
+## Along the floor he goes at an even pace, up and down he eases, and far away he hurries.
+func _glide(dt: float) -> void:
+	var goal := Vector3(state.at.x, state.at.y, state.at.z)
+	if still:
+		at = goal
+		return
+	var left := Vector2(goal.x - at.x, goal.z - at.z)
+	var far := left.length()
+	if far > 0:
+		var go := minf(far, _speed * dt * maxf(1, far * 0.9))
+		at.x += left.x / far * go
+		at.z += left.y / far * go
+	if lost > 0 and lost_by == "void":
+		return
+	at.y = Look.ease_to(at.y, goal.y, 8.0 if absf(goal.y - at.y) > 1.2 else 15.0, dt)
+
+
+func tick(dt: float) -> void:
+	time += dt
+	since_move += dt
+	form = minf(1, form + dt * 2.6)
+	if lost > 0:
+		lost -= dt
+		if lost <= 0:
+			_give_back()
+	_glide(dt)
+	if lost > 0 and lost_by == "void":
+		# Out through the gap, faster and faster.
+		_drop += dt * 26
+		at.y += state.fall * _drop * maxf(0, LOST - lost - 0.12)
+	layer = Look.ease_to(layer, state.at.w, 9, dt)
+	lag = 0.0 if still else maxf(0, lag - dt * _speed)
+	_settle_form(1 - exp(-(40.0 if still else 8.0) * dt))
+	upright = Look.ease_to(upright, -state.fall, 9, dt)
+	var ahead := fposmod(state.turn - turn, 4.0)
+	turn = Look.ease_to(turn, turn + (ahead - 4 if ahead > 2 else ahead), 60.0 if still else 5.5, dt)
+	yaw = Look.ease_to(yaw, yaw + wrapf(_face - yaw, -PI, PI), 12, dt)
+	hush = Look.ease_to(hush, 1.0 if state.held else 0.0, 7, dt)
+	hop = minf(1, hop + dt * _speed)
+	shake = maxf(0, shake - dt * 2.4)
+	won = won + dt if state.won else 0.0
+
+
+## Which way the drawn world has turned, in radians.
+func angle() -> float:
+	return turn * PI / 2
+
+
+## What a box shows of itself in the slice being looked at.
+class Extent:
+	var low := Vector3.ZERO
+	var high := Vector3.ZERO
+	## It crosses this slice.
+	var here := false
+	## In 4D: it is in the next layer, and he would touch it.
+	var near := false
+
+
+func extent(box: Box4) -> Extent:
+	var d := dim()
+	var p := state.at
+	var depth := 2 if Rules.line_axis(state.turn) == 0 else 0
+	var e := Extent.new()
+	e.low = Vector3(box.from.x - 0.5, box.from.y - 0.5, box.from.z - 0.5)
+	e.high = Vector3(box.to.x + 0.5, box.to.y + 0.5, box.to.z + 0.5)
+	var here := box.from.w <= p.w and p.w <= box.to.w
+	if d == 1:
+		var level := box.from.y <= p.y and p.y <= box.to.y
+		here = here and level
+		if level:
+			e.low.y = p.y - 0.62
+			e.high.y = p.y + 0.62
+	if d <= 2:
+		var on := box.from[depth] <= p[depth] and p[depth] <= box.to[depth]
+		here = here and on
+		if on:
+			e.low[depth] = p[depth] - PAPER
+			e.high[depth] = p[depth] + PAPER
+	e.here = here
+	if d == 4 and not here:
+		var body := Rules.body_of(state)
+		e.near = box.from.w <= body.to.w and box.to.w >= body.from.w
+	return e
+
+
+## Too far along to matter in a place bigger than the picture.
+func is_far(p: Vector4i) -> bool:
+	return stage().free and absf(p.x - at.x) > 19
+
+
+## Is this single place in the slice being looked at?
+func in_slice(p: Vector4i) -> bool:
+	var d := dim()
+	var me := state.at
+	if d < 4 and p.w != me.w:
+		return false
+	if d == 4 and absi(p.w - me.w) > 1:
+		return false
+	var depth := 2 if Rules.line_axis(state.turn) == 0 else 0
+	if d <= 2 and p[depth] != me[depth]:
+		return false
+	return d > 1 or p.y == me.y

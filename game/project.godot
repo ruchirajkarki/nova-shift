@@ -1,0 +1,108 @@
+; Engine configuration file.
+; Nova Shift: one project for the Android app and a browser version.
+
+config_version=5
+
+[application]
+
+config/name="Nova Shift"
+config/version="0.1.0"
+config/description="A small light finds one more direction."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.043, 0.047, 0.039, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+
+[autoload]
+
+Page="*res://src/page.gd"
+Settings="*res://src/settings.gd"
+Game="*res://src/game.gd"
+Sound="*res://src/sound.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+window/energy_saving/keep_screen_on=true
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=false
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.043, 0.047, 0.039, 1)
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+hush={
+"type": "float",
+"value": 0.0
+}
+clock={
+"type": "float",
+"value": 0.0
+}
+nova_at={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+nova_glow={
+"type": "float",
+"value": 1.0
+}
+nova_shade={
+"type": "float",
+"value": 0.0
+}
+goal_at={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+from_above={
+"type": "color",
+"value": Color(0.8, 0.8, 0.8, 1)
+}
+from_below={
+"type": "color",
+"value": Color(0.1, 0.1, 0.12, 1)
+}
+grain={
+"type": "sampler2D",
+"value": "res://art/grain.png"
+}
+around={
+"type": "sampler2D",
+"value": "res://art/real/around-flat.webp"
+}
+sun={
+"type": "color",
+"value": Color(1, 0.954, 0.876, 1)
+}
+
+[importer_defaults]
+
+texture={
+"svg/scale": 3.0,
+"mipmaps/generate": true,
+"process/fix_alpha_border": false,
+"compress/mode": 1,
+"compress/lossy_quality": 0.85
+}

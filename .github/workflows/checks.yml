@@ -1,0 +1,28 @@
+# The rules and rooms: tidy, typed, every room solved, and the same ones the game has.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:ci
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: The game has these rooms
+        run: pnpm godot && git diff --exit-code game/data

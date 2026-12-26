@@ -1,0 +1,134 @@
+# Builds the Android app to install on a phone, and a browser version. Puts nothing in a store.
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths: ["game/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # only for the builds branch, see the last step
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.7.2-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Keep Godot between runs
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}-android-web-1
+      - name: Get Godot from its own releases
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot/get && cd ~/godot/get
+          from=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSLO "$from/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -fsSLO "$from/Godot_v${GODOT}_export_templates.tpz"
+          curl -fsSLO "$from/SHA512-SUMS.txt"
+          sha512sum --check --ignore-missing --strict SHA512-SUMS.txt
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip" -d ..
+          mv "../Godot_v${GODOT}_linux.x86_64" ../godot
+          mkdir -p ../templates
+          unzip -q -j "Godot_v${GODOT}_export_templates.tpz" \
+            templates/version.txt templates/android_release.apk templates/web_nothreads_release.zip \
+            -d ../templates
+          cd .. && rm -r get
+      - name: Set Godot up
+        run: |
+          at=~/.local/share/godot/export_templates/${GODOT/-/.}
+          mkdir -p "$at" ~/.config/godot
+          cp ~/godot/templates/* "$at"
+          cat > ~/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
+      - name: Read the project in
+        run: timeout 300 ~/godot/godot --headless --import
+      - name: The rules match, and every room can be done
+        run: timeout 300 ~/godot/godot --headless --script tests/run.gd
+      - name: A hint from anywhere, soon
+        run: timeout 300 ~/godot/godot --headless --script tests/hints.gd
+      - name: Every line has its voice
+        run: timeout 60 ~/godot/godot --headless res://tests/voices.tscn
+      - name: Android app
+        # Signed with the test key from this folder, so a new build installs over an old one.
+        # A build for a store needs a key of its own, kept out of the repo.
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --export-release Android build/nova-shift.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/nova-shift.apk
+      - name: The game's own smaller engine
+        # From engine.yml. Only the engine itself changes: the rest of the Android
+        # template stays Godot's own.
+        run: |
+          at=~/.local/share/godot/export_templates/${GODOT/-/.}
+          git clone -q --depth 1 -b engine \
+            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
+          cd "$RUNNER_TEMP/engine"
+          mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
+          zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
+          cp web_nothreads_release.zip "$at"
+      - name: Android app, small
+        # A third smaller to download. The full one stays until this one has been on real phones.
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+        run: |
+          ~/godot/godot --headless --export-release Android build/nova-shift-small.apk
+          ls -la build
+      - name: Browser version
+        run: |
+          ~/godot/godot --headless --export-release Web build/web/index.html
+          ls -la build/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-shift-android
+          path: game/build/*.apk
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-shift-web
+          path: game/build/web
+          retention-days: 30
+      - name: Put both on the builds branch
+        # One commit with the newest builds and nothing else, so it never grows. The app can
+        # be downloaded from there as a plain .apk, and the browser version read with git.
+        run: |
+          mkdir -p "$RUNNER_TEMP/builds" && cd "$RUNNER_TEMP/builds"
+          cp "$GITHUB_WORKSPACE"/game/build/*.apk .
+          cp -r "$GITHUB_WORKSPACE/game/build/web" web
+          echo "Nova Shift, build $GITHUB_RUN_NUMBER, from $GITHUB_REF_NAME at $GITHUB_SHA" > README.md
+          git init -q -b builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Nova Shift build $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds
