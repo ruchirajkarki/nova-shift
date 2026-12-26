@@ -1,4 +1,4 @@
-# Nova Shift
+# Flatborn
 
 A puzzle game about Nova, a small light who keeps finding one more direction. The same room is real in 1D, 2D, 3D
 and 4D at once: fold down to a line or unfold into 4D, and it has a different way out. 50 rooms, four guardians, two
@@ -6,8 +6,8 @@ endings and a free play world, made in Godot for Android.
 
 ## Get the app
 
-The newest build is on the branch [`builds`](https://github.com/ruchirajkarki/nova-shift/tree/builds): `nova-shift.apk`, or
-`nova-shift-small.apk`, which downloads faster. These are signed with a test key, for trying the game out.
+The newest build is on the branch [`builds`](https://github.com/ruchirajkarki/nova-shift/tree/builds): `flatborn.apk`, or
+`flatborn-small.apk`, which downloads faster. These are signed with a test key, for trying the game out.
 
 ## Work on it
 

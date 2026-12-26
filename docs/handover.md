@@ -1,13 +1,16 @@
 # Hand-over, 26 December 2026
 
-For whoever goes on with Nova Shift and knows nothing about it yet. Read `AGENTS.md` first, then this, and then the
+For whoever goes on with Flatborn and knows nothing about it yet. Read `AGENTS.md` first, then this, and then the
 parts of `docs/design.md` you need. Delete this file once everything under "Left to do" is done.
 
 ## Where it stands
 
+- The game is called Flatborn since 26 December 2026, and its hero is still Nova. Before, it was Nova Shift: the repo and the
+  test page on Khelghar still say so, and the app is on `builds` under both names. The app's id changed with the name, to
+  `np.info.ruchirajkarki.flatborn`, so it installs beside the old one and starts from the beginning.
 - The whole game is in Godot 4.7.2 (`game/`): 60 rooms in ten chapters, four big bosses, two endings and free play.
 - All 216 lines the game can say are recorded and in the app, with captions.
-- The app is on the branch `builds`: `nova-shift.apk` (about 44 MB) and `nova-shift-small.apk` (about 32 MB, with the engine
+- The app is on the branch `builds`: `flatborn.apk` (about 46 MB) and `flatborn-small.apk` (about 34 MB, with the engine
   from `engine.yml`). Every push to `main` that touches `game/` makes a new build. The build number is the run number of the App
   workflow.
 - Free play opens after the last boss (`FREE_AFTER` in `rules/src/free.ts`), as the owner chose. Until build 8 it was the first
@@ -91,7 +94,6 @@ and ceiling in different layers (`seam`). More rooms or places come only after t
 - For the ads: an AdMob account of the owner's own, its app and ad place under `[ads]`, Google's consent message set up there, a
   privacy policy, and Google Play's forms on data, ads and the age of the players.
 - A new signing key that never comes near this repo. `game/android-test-key` is public.
-- The owner still has to say whether the name stays. It is close to Nova Drift, a space shooter.
 
 ## How to build, test and take pictures
 

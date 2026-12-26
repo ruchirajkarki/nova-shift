@@ -91,8 +91,8 @@ jobs:
           unzip -q ~/godot/templates/android_source.zip -d android/build
           touch android/build/.gdignore
           echo "${GODOT/-/.}" > android/.build_version
-          mkdir -p android/build/src/main/java/novashift
-          cp addons/nova_ads/NovaAds.java android/build/src/main/java/novashift
+          mkdir -p android/build/src/main/java/flatborn
+          cp addons/nova_ads/NovaAds.java android/build/src/main/java/flatborn
           # Google's kit brings far more code than one ad needs: leave out what nobody calls.
           cp addons/nova_ads/keep.pro android/build
           sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
@@ -106,8 +106,8 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
           mkdir -p build/web
-          ~/godot/godot --headless --export-release Android build/nova-shift.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/nova-shift.apk
+          ~/godot/godot --headless --export-release Android build/flatborn.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/flatborn.apk
       - name: The game's own smaller engine
         # From engine.yml. Only the engine itself changes: the rest of the Android
         # project stays Godot's own.
@@ -127,7 +127,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
-          ~/godot/godot --headless --export-release Android build/nova-shift-small.apk
+          ~/godot/godot --headless --export-release Android build/flatborn-small.apk
           ls -la build
       - name: Browser version
         run: |
@@ -135,13 +135,13 @@ jobs:
           ls -la build/web
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-shift-android
+          name: flatborn-android
           path: game/build/*.apk
           compression-level: 0
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-shift-web
+          name: flatborn-web
           path: game/build/web
           retention-days: 30
       - name: Put both on the builds branch
@@ -151,10 +151,12 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/builds" && cd "$RUNNER_TEMP/builds"
           cp "$GITHUB_WORKSPACE"/game/build/*.apk .
+          # The same files again under the old name, which links out there still use.
+          cp flatborn.apk nova-shift.apk && cp flatborn-small.apk nova-shift-small.apk
           cp -r "$GITHUB_WORKSPACE/game/build/web" web
-          echo "Nova Shift, build $GITHUB_RUN_NUMBER, from $GITHUB_REF_NAME at $GITHUB_SHA" > README.md
+          echo "Flatborn, build $GITHUB_RUN_NUMBER, from $GITHUB_REF_NAME at $GITHUB_SHA" > README.md
           git init -q -b builds
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Nova Shift build $GITHUB_RUN_NUMBER"
+          git add -A && git commit -qm "Flatborn build $GITHUB_RUN_NUMBER"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds
