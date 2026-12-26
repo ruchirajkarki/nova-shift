@@ -86,38 +86,7 @@ jobs:
           cp addons/nova_ads/keep.pro android/build
           sed -i "/^    buildTypes {/,/^    flavorDimensions/ s/^        release {/&\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'/" android/build/build.gradle
           grep -q "minifyEnabled true" android/build/build.gradle
-      - name: Android app
-        # Signed with the test key from this folder, so a new build installs over an old one.
-        # A build for a store needs a key of its own, kept out of the repo.
-        env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
-        run: |
-          mkdir -p build/web
-          ~/godot/godot --headless --export-release Android build/flatborn.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/flatborn.apk
-      - name: The game's own smaller engine
-        # From engine.yml. Only the engine itself changes: the rest of the Android
-        # project stays Godot's own.
-        run: |
-          at=~/.local/share/godot/export_templates/${GODOT/-/.}
-          git clone -q --depth 1 -b engine \
-            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
-          cd "$RUNNER_TEMP/engine"
-          mkdir -p jni/arm64-v8a && cp libgodot_android.so jni/arm64-v8a
-          zip -q "$GITHUB_WORKSPACE/game/android/build/libs/release/godot-lib.template_release.aar" \
-            jni/arm64-v8a/libgodot_android.so
-          cp web_nothreads_release.zip "$at"
-      - name: Android app, small
-        # A third smaller to download. The full one stays until this one has been on real phones.
-        env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
-        run: |
-          ~/godot/godot --headless --export-release Android build/flatborn-small.apk
-          ls -la build; unzip -v build/flatborn.apk | sort -rn | head -30
+      - run: mkdir -p build/web
       - name: One for the emulator
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
@@ -126,9 +95,6 @@ jobs:
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/;0,/^architectures\/x86_64=false/s//architectures\/x86_64=true/' export_presets.cfg
           ~/godot/godot --headless --export-release Android build/emulator.apk
-          sed -i 's/^enabled=PackedStringArray.*/enabled=PackedStringArray()/' project.godot
-          rm -r android/build/src/main/java/flatborn
-          ~/godot/godot --headless --export-release Android build/plain.apk
           ls -la build
       - name: On an emulator
         timeout-minutes: 14
@@ -138,8 +104,6 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "::notice title=size::$(cd game/build && stat -c '%n %s' *.apk | tr '\n' ' ')"
-          echo "::notice title=inside::$(unzip -v game/build/flatborn.apk | awk '$8 ~ /dex$/ {d+=$3} $8 ~ /^lib/ {l+=$3} $8 ~ /^assets/ {a+=$3} $8 ~ /^res/ {r+=$3} END {print "dex " d ", lib " l ", assets " a ", res " r}')"
-          echo "::notice title=may::$(aapt2 dump permissions game/build/flatborn.apk | tr '\n' ' ')"
           image="system-images;android-34;google_apis;x86_64"
           sdkmanager --install emulator platform-tools "$image" < /dev/null > sdk.log 2>&1 || true
           echo "::notice title=sdk::$(ls "$ANDROID_HOME/system-images/android-34/google_apis" 2>&1 | tr '\n' ' ') kvm $(ls -l /dev/kvm) $(tr '\r\n' '  ' < sdk.log | tail -c 300)"
@@ -151,26 +115,18 @@ jobs:
           for i in $(seq 1 100); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
           echo "::notice title=boot::$i $(adb devices | tr '\n' ' ') $(tr '\r\n' '  ' < shots/emulator.log | tail -c 700)"
           app=np.info.ruchirajkarki.flatborn
-          for v in emulator; do
-            adb install -r game/build/$v.apk > /dev/null
-            t=""
-            for i in 1 2 3 4; do
-              adb shell am force-stop $app; sleep 1.5
-              t="$t $(adb shell am start -W -n $app/com.godot.game.GodotAppLauncher | awk '/TotalTime/ {print $2}')"; sleep 3
-            done
-            all="$all | $v:$t ms, $(adb shell dumpsys meminfo $app | awk '/TOTAL PSS/ {print $3}') KB"
-          done
-          echo "::notice title=start::$all"
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
           adb shell am start -n $app/com.godot.game.GodotAppLauncher
           for i in $(seq 1 40); do sleep 3
             adb logcat -d | grep -q "TRY ended" && break
-            if [ $i -gt 14 ]; then
-              adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'clickable="true"' | sed -E 's/.*text="([^"]*)".*class="([^"]*)".*content-desc="([^"]*)".*bounds="([^"]*)".*/\1|\2|\3|\4/' > seen.txt
-              xy=$(grep -iE "close|skip|dismiss" seen.txt | head -1 | grep -oE "[0-9]+,[0-9]+" | tr ',' ' ' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+            if [ $i -gt 9 ]; then
+              adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'clickable="true"' | sed -E 's/.*text="([^"]*)".*class="([^"]*)".*content-desc="([^"]*)".*bounds="([^"]*)".*/\1|\2|\3|\4/' > seen.txt; cat seen.txt >> all.txt
+              xy=$(grep -iE "close|skip|dismiss|got it" seen.txt | head -1 | grep -oE "[0-9]+,[0-9]+" | tr ',' ' ' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
               [ -n "$xy" ] && adb shell input tap $xy || adb shell input keyevent BACK
             fi
           done
-          adb logcat -d | grep -E " TRY |NovaAds|FATAL EXC|AndroidRuntime: " | cut -c32-260 | tail -16 > last.log; echo "::notice title=log::$(tr '\r\n' '  ' < last.log)"
-          echo "::notice title=seen::$(tr '\n' ' ' < seen.txt | cut -c1-900) tap $xy"
+          adb logcat -d | grep -E "godot +: TRY |NovaAds +:|FATAL EXC" | cut -c32-260 | tail -16 > last.log; echo "::notice title=log::$(tr '\r\n' '  ' < last.log)"
+          echo "::notice title=seen::$(tr '\n' ' ' < <(sort all.txt | uniq -c) | cut -c1-1500) tap $xy"
           adb logcat -d | grep "TRY ended"
