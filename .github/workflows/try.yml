@@ -1,15 +1,12 @@
 # Builds the Android app to install on a phone, and a browser version. Puts nothing in a store.
-name: App
+name: Try
 
 on:
   push:
-    # A branch called try/… gets an app too, but it isn't published.
-    branches: [main, "try/**"]
-    paths: ["game/**", ".github/workflows/app.yml"]
-  workflow_dispatch:
+    branches: ["try/**"]
 
 permissions:
-  contents: write # only for the builds branch, see the last step
+  contents: read
 
 concurrency:
   group: app-${{ github.ref }}
@@ -70,14 +67,6 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=$((100 + GITHUB_RUN_NUMBER))/" export_presets.cfg
       - name: Read the project in
         run: timeout 300 ~/godot/godot --headless --import
-      - name: The rules match, and every room can be done
-        run: timeout 300 ~/godot/godot --headless --script tests/run.gd
-      - name: A hint from anywhere, soon
-        run: timeout 300 ~/godot/godot --headless --script tests/hints.gd
-      - name: Every line has its voice
-        run: timeout 60 ~/godot/godot --headless res://tests/voices.tscn
-      - name: A new player gets through the guide
-        run: timeout 120 ~/godot/godot --headless res://tests/guide.tscn
       - name: Godot's Android project, with our side of the ads
         run: |
           mkdir -p android/build
@@ -117,33 +106,19 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
           ~/godot/godot --headless --export-release Android build/nova-shift-small.apk
-          ls -la build
-      - name: Browser version
+          ls -la build; unzip -v build/nova-shift.apk | sort -rn | head -30
+      - name: One for the emulator
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/android-test-key/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
         run: |
-          ~/godot/godot --headless --export-release Web build/web/index.html
-          ls -la build/web
+          sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/;0,/^architectures\/x86_64=false/s//architectures\/x86_64=true/' export_presets.cfg
+          ~/godot/godot --headless --export-release Android build/emulator.apk
+          ls -la build
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-shift-android
+          name: apks
           path: game/build/*.apk
           compression-level: 0
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nova-shift-web
-          path: game/build/web
-          retention-days: 30
-      - name: Put both on the builds branch
-        if: github.ref == 'refs/heads/main'
-        # One commit with the newest builds and nothing else, so it never grows. The app can
-        # be downloaded from there as a plain .apk, and the browser version read with git.
-        run: |
-          mkdir -p "$RUNNER_TEMP/builds" && cd "$RUNNER_TEMP/builds"
-          cp "$GITHUB_WORKSPACE"/game/build/*.apk .
-          cp -r "$GITHUB_WORKSPACE/game/build/web" web
-          echo "Nova Shift, build $GITHUB_RUN_NUMBER, from $GITHUB_REF_NAME at $GITHUB_SHA" > README.md
-          git init -q -b builds
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Nova Shift build $GITHUB_RUN_NUMBER"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" builds
+          retention-days: 3
