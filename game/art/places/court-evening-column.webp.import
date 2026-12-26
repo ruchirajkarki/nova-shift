@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/court-evening-column.webp-593a33011a6e3af298e
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

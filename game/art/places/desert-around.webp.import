@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/desert-around.webp-26351c84f0855c3a809bb43f21
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

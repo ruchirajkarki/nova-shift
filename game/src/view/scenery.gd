@@ -5,11 +5,12 @@ extends Node3D
 ## room and the camera is left out.
 
 const FROM := "res://art/places/"
-## The hour of a place, where it isn't bright day: the light in the shadow of the room, and the sky.
+## The hour of a place, where it isn't bright day: the light in the shadow of the room, the sky, the water.
 const HOURS := {
 	"court-evening": {
 		"shaded_light": Color(0.10, 0.09, 0.14),
 		"top": Color("39477f"), "low": Color("e79a6c"), "cloud": Color("f0a889"),
+		"deep": Color("16303a"),
 	},
 }
 ## What stands further than this towards the camera, seen from the room's middle, is in the
@@ -109,7 +110,7 @@ func _add(mesh: Mesh, wears: String) -> Stand:
 			if wears == "floor":
 				_floor = look
 		"water", "points":
-			look = Look.material(Look.shader("place_" + wears))
+			look = Look.material(Look.shader("place_" + wears), HOURS.get(_name, {}) if wears == "water" else {})
 		_:
 			look = Look.material(Look.shader("place_lit"), {"picture": _picture(wears)})
 			if wears == "sides":

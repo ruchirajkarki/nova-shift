@@ -190,25 +190,15 @@ def fern(seed, mat, fronds=9, L=3.0):
     return hide(mesh("fern", V, F, mat))
 
 
-def photo(path, size, samples, exposure=0.0, look="AgX - Medium High Contrast"):
-    """What stands behind a room that is only ever seen from the front, 70 cells wide, as the game sees it:
-    level with the middle of the picture, from a hundred cells in front of it."""
-    cam = bpy.data.cameras.new("c")
-    co = bpy.data.objects.new("c", cam)
-    sc.collection.objects.link(co)
-    sc.camera = co
-    co.location = (0, -100, 0)
-    co.rotation_euler = (math.pi / 2, 0, 0)
-    cam.angle = 2 * math.atan(35 / 100)
-    cam.clip_end = 3000
+def shoot(path, wide, tall, samples, exposure):
     cy.samples = samples
     cy.use_denoising = True
     cy.denoiser = "OPENIMAGEDENOISE"
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.03
-    sc.render.resolution_x = sc.render.resolution_y = size
+    sc.render.resolution_x, sc.render.resolution_y = wide, tall
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = look
+    sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = exposure
     sc.render.image_settings.file_format = "PNG"
     sc.render.filepath = path + ".png"
@@ -216,3 +206,35 @@ def photo(path, size, samples, exposure=0.0, look="AgX - Medium High Contrast"):
     from PIL import Image
 
     Image.open(path + ".png").convert("RGB").save(path + ".webp", quality=88, method=6)
+
+
+def camera(at):
+    cam = bpy.data.cameras.new("c")
+    co = bpy.data.objects.new("c", cam)
+    sc.collection.objects.link(co)
+    sc.camera = co
+    co.location = (at[0], -at[2], at[1])
+    co.rotation_euler = (math.pi / 2, 0, 0)
+    cam.clip_end = 5000
+    return cam
+
+
+def photo(path, size, samples, exposure=0.0):
+    """What stands behind a room that is only ever seen from the front, 70 cells wide, as the game sees it:
+    level with the middle of the picture, from a hundred cells in front of it."""
+    camera((0, 0, 100)).angle = 2 * math.atan(35 / 100)
+    shoot(path, size, size, samples, exposure)
+
+
+LOW, HIGH = -72, 24  # how far down and up the pictures all round go, in degrees
+
+
+def view_round(path, wide, samples, degrees=360, exposure=0.0):
+    """What lies under and round a room that hangs in the air, seen from there. `degrees` is how much of the way
+    round it goes, with the way the camera looks at first in the middle."""
+    cam = camera((0, 0, 0))
+    cam.type = "PANO"
+    cam.panorama_type = "EQUIRECTANGULAR"
+    cam.latitude_min, cam.latitude_max = math.radians(LOW), math.radians(HIGH)
+    cam.longitude_min, cam.longitude_max = -math.radians(degrees / 2), math.radians(degrees / 2)
+    shoot(path, wide, round(wide * (HIGH - LOW) / degrees), samples, exposure)
