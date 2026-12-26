@@ -370,6 +370,7 @@ class Folk extends Thing:
 		var float_ := 0.12 * sin(show.time * 0.9 + _seed) if data.kind in ["open", "watcher"] else 0.0
 		position = Vector3(at.x, at.y + float_, at.z)
 		var to := show.at - position
+		position += show.rise(at.w)
 		var flat: bool = data.kind in ["flat", "king", "keeper"]
 		var want := show.angle() if flat else atan2(to.x, to.z)
 		_body.rotation.y = lerp_angle(_body.rotation.y, want, 1 - exp(-4 * dt))

@@ -266,6 +266,8 @@ class Balls extends Thing:
 		var on := show.in_rows() or o.row == show.state.at.w
 		o.here = 1.0 if on else Look.ease_to(o.here, 0.0, 16, dt)
 		var r := o.size(o.row) * o.here
+		if show.is_far(Vector4i(o.ball.at.x, o.ball.at.y, o.ball.at.z, o.row)):
+			r = 0
 		var at := Vector3(o.ball.at) + show.rise(o.row)
 		o.mesh.position = at
 		o.mesh.visible = r > 0.02
@@ -321,7 +323,7 @@ class Guides extends Thing:
 			_line_look.set_shader_parameter("from", -0.5)
 			_line_look.set_shader_parameter("to", size[axis] - 0.5)
 			_line_look.set_shader_parameter("axis", 1.0 if axis else 0.0)
-		var on := show.dim() >= 3 and show.room.dims.has(2)
+		var on := show.dim() >= 3 and show.room.dims.has(2) and not (show.stage().free and show.is_open())
 		_sheet_fade = Look.ease_to(_sheet_fade, 1.0 if on else 0.0, 6, dt)
 		_sheet.visible = _sheet_fade > 0.02
 		if _sheet.visible:

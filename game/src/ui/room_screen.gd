@@ -534,7 +534,7 @@ func _go_to(at: Vector2) -> void:
 		if show_.in_rows():
 			row = _row_at(from, ray)
 			here += show_.rise(row)
-			sheet = Plane(Vector3.UP, 0.5 + show_.rise(row).y)
+			sheet = Plane(Vector3.UP, (body.from.y - 0.5 if state.fall < 0 else body.to.y + 0.5) + show_.rise(row).y)
 		elif state.dim >= 3:
 			sheet = Plane(Vector3.UP, body.from.y - 0.5 if state.fall < 0 else body.to.y + 0.5)
 		var hit: Variant = sheet.intersects_ray(from, ray)
@@ -550,18 +550,23 @@ func _go_to(at: Vector2) -> void:
 		Sound.play("refuse", 0.7)
 
 
+func _middle_of_rows() -> float:
+	return (_stage().part.from.z + _stage().part.to.z) / 2.0
+
+
 ## The row under the finger: the one whose floor, or the air a body high above it, is there.
 func _row_at(from: Vector3, ray: Vector3) -> int:
 	var best := state.at.w
 	var least := INF
-	var part := _stage().part
-	var middle := (part.from.z + part.to.z) / 2.0
+	var back := show_.back()
 	for w in room.size.w:
+		if not show_.sees(w):
+			continue
 		var up := show_.rise(w)
-		var hit: Variant = Plane(Vector3.BACK, up.z + middle).intersects_ray(from, ray)
+		var hit: Variant = Plane(back, up.dot(back) + (_middle_of_rows() if not _stage().free else show_.at.dot(back))).intersects_ray(from, ray)
 		if hit == null:
 			continue
-		var off := absf((hit as Vector3).y - up.y - 1.5)
+		var off := absf((hit as Vector3).y - up.y - state.at.y + 0.5)
 		if off < least:
 			least = off
 			best = w
@@ -821,7 +826,7 @@ func _place_words() -> void:
 	var beside := _lies_open() and not tall
 	if beside:
 		x = safe.position.x + 16
-		wide = safe.size.x * 0.29
+		wide = safe.size.x * (0.35 if _stage().free else 0.29)
 		y = _stick.position.y - 6 if _stick.visible else safe.end.y - 24
 	if tall:
 		# Over the buttons, since there is no room between them.

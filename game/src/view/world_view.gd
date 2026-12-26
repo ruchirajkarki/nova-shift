@@ -103,8 +103,9 @@ func _build_stage() -> void:
 			_things.remove_at(i)
 	var by_rows := show_.by_rows()
 	var rows := show_.room.size.w if by_rows else 1
-	for row in rows:
-		_slabs.append(Slabs.new(show_, row if by_rows else -1))
+	var free := show_.stage().free
+	for row in 1 if free else rows:
+		_slabs.append(Slabs.new(show_, row if by_rows and not free else -1))
 		_parts.add_child(_slabs[row])
 	_space.stand(_slabs[0].shades())
 	var stage := show_.stage()
@@ -163,6 +164,11 @@ func _process(delta: float) -> void:
 	if show_.state.stage != _stage:
 		_build_stage()
 	show_.tick(dt)
+	if show_.stage().free and show_.is_open() and _slabs.size() == 1:
+		# Not before he needs them.
+		for row in show_.room.size.w:
+			_slabs.append(Slabs.new(show_, row, _slabs[0]))
+			_parts.add_child(_slabs[-1])
 	RenderingServer.global_shader_parameter_set("clock", fmod(show_.time, 3600.0))
 	RenderingServer.global_shader_parameter_set("hush", show_.hush)
 	RenderingServer.global_shader_parameter_set("nova_at", show_.spot())

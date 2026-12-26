@@ -59,10 +59,11 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 		high[other] = low[other] + 0.8
 	if span:
 		for axis in [0, 2] if deep else [line]:
-			low[axis] = show.at[axis] - span / 2
-			high[axis] = show.at[axis] + span / 2
-		low.y = show.at.y - 3
-		high.y = show.at.y + 4
+			var wide := Show.STRIP if rows and axis != line else span
+			low[axis] = show.at[axis] - wide / 2
+			high[axis] = show.at[axis] + wide / 2
+		low.y = show.at.y - (2.5 if rows else 3.0)
+		high.y = show.at.y + (1.5 if rows else 4.0)
 	var half := tan(deg_to_rad(fov) / 2)
 	_low = _low.lerp(low, k)
 	_high = _high.lerp(high, k)
@@ -71,15 +72,16 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var across := Vector3(cos(turned), 0, -sin(turned))
 	var up := back.cross(across)
 	# All the rows of an open room, from the first to the last.
-	var last := show.rise(size.w - 1)
-	var middle := (_low + _high + last) / 2
+	var start := show.rise(show.first)
+	var last := show.rise(show.rows_seen() - 1)
+	var middle := (_low + _high + last) / 2 + start
 	var sx := half * aspect * (1 - side * 2 - absf(push))
 	var sy := half * (1 - top - bottom)
 	var reach := 4.0
 	for i in 16 if show.by_rows() else 8:
 		var c := Vector3(
 			_high.x if i & 1 else _low.x, _high.y if i & 2 else _low.y, _high.z if i & 4 else _low.z
-		) - middle + (last if i & 8 else Vector3.ZERO)
+		) - middle + start + (last if i & 8 else Vector3.ZERO)
 		var z := c.dot(back)
 		reach = maxf(reach, maxf(absf(c.dot(across)) / sx + z, absf(c.dot(up)) / sy + z))
 	away = reach if _fresh else lerpf(away, reach, k)

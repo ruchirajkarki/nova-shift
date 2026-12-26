@@ -10,6 +10,11 @@ signal moment(what: String, at: Vector3)
 ## near side. A phone on its side has less height for them.
 const RISE := Vector2(2.2, 0.7)
 const RISE_LOW := Vector2(1.15, 0.45)
+## In free play: how deep the strip round him is, how many layers of it are shown, and how far
+## along it goes.
+const STRIP := 5.0
+const SEEN := 5
+const FAR := 15.0
 ## Half the thickness of a cut-out in the Flat.
 const PAPER := 0.36
 
@@ -55,6 +60,11 @@ var _after: State
 var _drop := 0.0
 ## 0 while there is no body, right after he was caught, to 1.
 var form := 1.0
+## In free play: the part of the place that is shown, all of it or a strip round him once it
+## lies open, and the first of the rows on screen.
+var low := Vector3.ONE * -INF
+var high := Vector3.ONE * INF
+var first := 0.0
 var _roof := false
 var _roof_of := -1
 ## Set by a drag: how far the player has leaned the camera.
@@ -98,13 +108,21 @@ func say(what: String, where := spot()) -> void:
 func rise(row: float) -> Vector3:
 	if open <= 0 or not by_rows():
 		return Vector3.ZERO
-	var s := stage()
+	if stage().free:
+		return (Vector3.UP * apart.x - back() * (STRIP + apart.y)) * row * open
 	# Under a roof each row needs all of its own height, or the roof before it would hide it.
-	return Vector3(0, maxf(apart.x, room.size.y - 1.7) if is_roofed() else apart.x, -(s.depth() + apart.y)) * row * open
+	return Vector3(0, maxf(apart.x, room.size.y - 1.7) if is_roofed() else apart.x, -(stage().depth() + apart.y)) * row * open
+
+
+## Towards who is looking, along the floor.
+func back() -> Vector3:
+	return Vector3(sin(angle()), 0, cos(angle()))
 
 
 ## Is this stage one that can lie open?
 func by_rows() -> bool:
+	if stage().free:
+		return true
 	return room.rows and (stage().dims.has(4) or not room.dims.has(4))
 
 
@@ -115,6 +133,32 @@ func is_roofed() -> bool:
 		var top := room.size.y - 1
 		_roof = stage().part.to.y == top and stage().walls.any(func(w: Box4) -> bool: return w.from.y == top)
 	return _roof
+
+
+## How many rows are on the screen when it lies open.
+func rows_seen() -> int:
+	return mini(room.size.w, SEEN) if stage().free else room.size.w
+
+
+## Is this row one of them?
+func sees(row: int) -> bool:
+	return not stage().free or row > first - 0.6 and row < first + SEEN - 0.4
+
+
+## Free play is far too big to lie open all at once.
+func _cut_strip(k: float) -> void:
+	first = lerpf(first, clampf(state.at.w - (SEEN - 1) / 2.0, 0, room.size.w - SEEN), k)
+	# Narrow long before the rows are apart.
+	var shut := pow(1 - open, 3)
+	var depth := 2 if Rules.line_axis(state.turn) == 0 else 0
+	low = Vector3.ONE * -INF
+	high = Vector3.ONE * INF
+	if open <= 0:
+		return
+	low[depth] = at[depth] - STRIP / 2 - shut * 25
+	high[depth] = at[depth] + STRIP / 2 + shut * 25
+	low.y = at.y - 2.5 - shut * 12
+	high.y = at.y + 2.0 + shut * 12
 
 
 ## Where he is drawn.
@@ -149,6 +193,8 @@ func jump(s: State) -> void:
 	upright = -s.fall
 	won = 0
 	open = 1.0 if in_rows() else 0.0
+	if stage().free:
+		_cut_strip(1)
 	bump = 0
 	_face = _aim(1)
 	yaw = _face
@@ -292,6 +338,8 @@ func tick(dt: float) -> void:
 	open = Look.ease_to(open, 1.0 if in_rows() else 0.0, 40.0 if still else 4.2, dt)
 	if absf(open - roundf(open)) < 0.001:
 		open = roundf(open)
+	if stage().free:
+		_cut_strip(1.0 if still else 1 - exp(-6 * dt))
 	bump = maxf(0, bump - dt * 1.6)
 	lag = 0.0 if still else maxf(0, lag - dt * _speed)
 	_settle_form(1 - exp(-(40.0 if still else 8.0) * dt))
@@ -336,6 +384,17 @@ func extent(box: Box4, row := -1) -> Extent:
 		e.low = e.low.max(Vector3(part.from.x - 0.5, part.from.y - 0.5, part.from.z - 0.5))
 		e.high = e.high.min(Vector3(part.to.x + 0.5, part.to.y + 0.5, part.to.z + 0.5))
 		here = here and box.touches(part)
+	if stage().free:
+		var part := e.high.min(high) - e.low.max(low)
+		# A sliver of something isn't worth showing.
+		here = here and part[part.min_axis_index()] > 0.05
+		if here:
+			e.low = e.low.max(low)
+			e.high = e.high.min(high)
+		if row >= 0:
+			# Nothing of the rest of the place, five times over.
+			var line := 2 - depth
+			here = here and e.high[line] > at[line] - FAR and e.low[line] < at[line] + FAR
 	if d == 1:
 		var level := box.from.y <= p.y and p.y <= box.to.y
 		here = here and level
@@ -357,7 +416,10 @@ func extent(box: Box4, row := -1) -> Extent:
 
 ## Too far along to matter in a place bigger than the picture.
 func is_far(p: Vector4i) -> bool:
-	return stage().free and absf(p.x - at.x) > 19
+	if not stage().free:
+		return false
+	var q := Vector3(p.x, p.y, p.z)
+	return absf(p.x - at.x) > 19 or is_open() and (not sees(p.w) or q != q.clamp(low, high))
 
 
 ## Is this single place in the slice being looked at?

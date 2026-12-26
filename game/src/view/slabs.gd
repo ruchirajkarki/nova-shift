@@ -48,11 +48,15 @@ var _page := false
 var _shades: Shades
 ## The one layer this is, in a room that shows its layers in rows, or -1.
 var _row := -1
+var _meshes := {}
 
 
-func _init(show: Show, row := -1) -> void:
+## `like` has the same stones laid already.
+func _init(show: Show, row := -1, like: Slabs = null) -> void:
 	var stage := show.stage()
 	_row = row
+	if like:
+		_meshes = like._meshes
 	_place = Look.place(show.room.chapter)
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
@@ -167,7 +171,9 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 	s.wall_look.set_shader_parameter("tint", tint)
 	# The same stones for the same wall, whichever of its layers this is.
 	var seed_ := s.box.from.x + (_slabs.size() if _row < 0 else size.x)
-	s.wall = Look.mesh(Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page), s.wall_look)
+	if not _meshes.has(s.box):
+		_meshes[s.box] = Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page)
+	s.wall = Look.mesh(_meshes[s.box], s.wall_look)
 	add_child(s.wall)
 	if _shades and _is_floor(s.box):
 		s.dark = 0
@@ -195,7 +201,9 @@ func _is_open(s: Slab, show: Show) -> bool:
 func update(show: Show, dt: float) -> void:
 	var speed := 50.0 if show.still else 8.5
 	if _row >= 0:
-		visible = show.is_open() or _row == show.state.at.w
+		visible = (show.is_open() and show.sees(_row)) or _row == show.state.at.w and not show.stage().free
+		if not visible:
+			return
 		# A layer comes out from behind the one he was in, whole. When he folds back, the others
 		# go where they are: squashed onto his, they would show things that aren't there.
 		speed = 1000.0 if show.in_rows() or _row == show.state.at.w or show.still else 16.0
@@ -205,6 +213,10 @@ func update(show: Show, dt: float) -> void:
 			for s in _slabs:
 				if s.wall_look:
 					s.wall_look.set_shader_parameter("lifted", to)
+	elif show.stage().free:
+		visible = not show.is_open()
+		if not visible:
+			return
 	for s in _slabs:
 		if s.mover:
 			s.box = s.mover.box(show.state.beat)
@@ -293,12 +305,19 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 	var seam := 0.5 if whole else (0.09 if s.wall else 0.03)
 	if s.wall:
 		s.core_look.set_shader_parameter("tint", s.tint * (0.3 if whole else 1.0))
-	var half := (s.high - s.low - Vector3.ONE * seam) / 2 * (0.4 + 0.6 * s.here)
+	var low := s.low
+	var high := s.high
+	if _row >= 0 and show.stage().free and s.wall and not whole:
+		# It only fills the cut: its own stones stay on top.
+		for axis in 3:
+			low[axis] += 0.0 if low[axis] > s.box.from[axis] - 0.49 else 0.2
+			high[axis] -= 0.0 if high[axis] < s.box.to[axis] + 0.49 else 0.2
+	var half := (high - low - Vector3.ONE * seam) / 2 * (0.4 + 0.6 * s.here)
 	if s.here < 1:
 		half *= s.here
 	s.core_look.set_shader_parameter("size_half", half)
 	s.core.custom_aabb = AABB(-half, half * 2)
-	s.core.position = (s.low + s.high) / 2
+	s.core.position = (low + high) / 2
 
 
 ## Keeps of a wall only what this slice has of it. True when that is all of it.

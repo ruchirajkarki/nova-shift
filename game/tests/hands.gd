@@ -127,7 +127,7 @@ func _ready() -> void:
 	await _drag(0, stack.get_center(), stack.position + Vector2(30, 14))
 	await _wait(1.2)
 	_touch(0, stack.position, false)
-	_check("the layers slide (%d)" % r.state.at.w, r.state.at.w == 7)
+	_check("the layers slide (%d)" % r.state.at.w, r.state.at.w == r.room.size.w - 2)
 
 	r = await _open("passing")
 	r.do(Rules.SHIFT + 4)
