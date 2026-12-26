@@ -12,6 +12,12 @@ parts of `docs/design.md` you need. Delete this file once everything under "Left
   workflow.
 - Free play opens after the last boss (`FREE_AFTER` in `rules/src/free.ts`), as the owner chose. Until build 8 it was the first
   one. Who had it open there finds it closed until the Builder is done; the lights and people found stay in the save.
+- Extra hints cost coins, and an ad gives coins, as the owner chose. The first hint in a room is free. All the numbers are at the
+  top of `game/src/ui/coins.gd`; only a hint that was shown is paid for. `game/src/ads.gd` asks an Android plugin called
+  `NovaAds` for the ad. **That plugin isn't there yet:** Google's ads kit comes with AdMob's terms, so it waits for the owner's
+  yes. Without it there are no coins to earn, and hints stay free. `NOVA_ADS=earned`, `closed` or `none` pretends on a computer.
+- The ad places in `game/project.godot` under `[ads]` are Google's own test ads. The real ones go beside them as `app.store` and
+  `rewarded.store`, which only an export with the feature `store` reads. A build for testing must never ask for a real ad.
 - Newest changes: a guardian's light is solid red where it looks now and dashed where it looks next, and voices finish while
   Nova moves (`Sound.say` takes over, `Sound.remark` waits for its turn and gets stale after four seconds).
 - `old-web/` is the first version of the game, kept to look things up. Nothing uses it.

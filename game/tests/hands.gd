@@ -54,6 +54,61 @@ func _open(id: String) -> RoomScreen:
 	return main.screen
 
 
+## A clip from its start to its end.
+func _clip(r: RoomScreen) -> bool:
+	r.help()
+	await _until(func() -> bool: return r._demo != null)
+	var came := r._demo != null
+	if came:
+		r._demo.ended.emit()
+	return came
+
+
+## Extra hints cost coins where there are ads, and ads give coins to whoever watches to the end.
+func _coins() -> void:
+	Game.coins = 1
+	var r := await _open("thin")
+	_check("no ads, no price", r._hint.text == "Hint" and Game.hint_price(r.room) == 0)
+	Ads._pretend = "none"
+	Game.hinted = []
+	r = await _open("thin")
+	_check("the first hint is free", await _clip(r) and Game.coins == 1 and r._hint.text == "Hint 1")
+	r = await _open("thin")
+	_check("once in a room, not once a visit", r._hint.text == "Hint 1")
+	_check("the next one costs a coin", await _clip(r) and Game.coins == 0)
+	r.help()
+	_check("no coins, no clip, and an offer", r._demo == null and r._solver == null and r._over != null)
+	var offer: Coins = r._over.find_children("*", "Coins", true, false)[0]
+	offer._ask()
+	await _wait(0.5)
+	_check("no ad says so: %s" % offer._note.text, Game.coins == 0 and offer._note.text == Coins._ENDED[Ads.NONE])
+	Ads._pretend = "closed"
+	offer._ask()
+	await _wait(0.5)
+	_check("one closed early gives nothing", Game.coins == 0 and not offer._watch.disabled)
+	Ads._pretend = "earned"
+	offer._ask()
+	r.back()
+	await _wait(0.5)
+	_check("back is always there", r._over == null and r._demo == null)
+	_check("what was watched counts even then", Game.coins == Coins.AD)
+	Game.coins = 0
+	r.help()
+	offer = r._over.find_children("*", "Coins", true, false)[0]
+	offer._ask()
+	await _until(func() -> bool: return r._demo != null)
+	_check("coins, and then the hint he asked for", r._demo != null and Game.coins == Coins.AD - Coins.HINT)
+	var kept := Game.to_save()
+	Game.coins = 0
+	Game.read(JSON.parse_string(JSON.stringify(kept)))
+	_check("the save keeps them", Game.coins == Coins.AD - Coins.HINT and Game.hinted.has("thin"))
+	kept.erase("coins")
+	kept.erase("hinted")
+	Game.read(kept)
+	_check("an old save starts with some", Game.coins == Coins.FIRST and Game.hinted.is_empty())
+	Ads._pretend = ""
+
+
 func _ready() -> void:
 	Game.forget()
 	Game.done = {}
@@ -159,6 +214,7 @@ func _ready() -> void:
 	await _until(func() -> bool: return r._demo == null)
 	_check("and it counts for nothing", r._demo == null and r.state == mine[0] and r._past.size() == mine[1])
 
+	await _coins()
 	Settings.tap = true
 	r = await _open("drifter")
 	_check("tap to move has no joystick", not r._stick.visible)

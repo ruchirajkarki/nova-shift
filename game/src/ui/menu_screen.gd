@@ -90,6 +90,9 @@ func _lay_out() -> void:
 			Game.forget()
 			_open("menu")) if Game.done else Panels.settings(back))
 		return
+	if _page == "coins":
+		all.add_child(Panels.coins(back))
+		return
 	if _page == "how":
 		all.alignment = BoxContainer.ALIGNMENT_BEGIN
 		all.add_child(Panels.how(back, func() -> void: main.open_guide()))
@@ -120,6 +123,8 @@ func _lay_out() -> void:
 		rows.add_child(Ui.row("Rooms", func() -> void: main.open_map()))
 	if Game.is_free():
 		rows.add_child(Ui.row("Free play", func() -> void: main.open_free()))
+	if Ads.here() and n > 0:
+		rows.add_child(Ui.row("Coins: %d" % Game.coins, func() -> void: _open("coins")))
 	rows.add_child(Ui.row("How to play", func() -> void: _open("how")))
 	rows.add_child(Ui.row("Settings", func() -> void: _open("settings")))
 	rows.add_child(Ui.row("Sound on" if Settings.sound else "Sound off", func() -> void:

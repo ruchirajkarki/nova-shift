@@ -27,6 +27,9 @@ var scenes: Array = []
 var last := ""
 ## What became of the guide: NEW, SKIPPED or DONE.
 var guided := NEW
+var coins := Coins.FIRST
+## The rooms whose free hint he has had.
+var hinted: Array = []
 
 
 func _ready() -> void:
@@ -75,6 +78,8 @@ func read(x: Variant) -> bool:
 	met = free.get("met", []) if free is Dictionary and free.get("met") is Array else []
 	last = str(x.get("last") if x.get("last") else "")
 	guided = clampi(int(x.get("guided", NEW)), NEW, DONE)
+	coins = maxi(int(x.get("coins", Coins.FIRST)), 0)
+	hinted = x.get("hinted") if x.get("hinted") is Array else []
 	return true
 
 
@@ -82,6 +87,7 @@ func to_save() -> Dictionary:
 	return {
 		"version": 1, "done": done, "scenes": scenes, "last": last if last else null,
 		"free": {"lights": lights, "met": met}, "guided": guided,
+		"coins": coins, "hinted": hinted,
 	}
 
 
@@ -95,6 +101,7 @@ func save() -> void:
 		file.close()
 
 
+## Everything but his coins: some of them took him an ad.
 func forget() -> void:
 	done = {}
 	scenes = []
@@ -102,6 +109,27 @@ func forget() -> void:
 	lights = 0
 	met = []
 	guided = NEW
+	hinted = []
+	save()
+
+
+## What the next hint in this room costs.
+func hint_price(room: Room) -> int:
+	return Coins.HINT if Ads.here() and hinted.has(room.id) else 0
+
+
+## Only a hint that was shown is paid for.
+func pay_hint(room: Room) -> void:
+	if not Ads.here():
+		return
+	coins -= hint_price(room)
+	if not hinted.has(room.id):
+		hinted.append(room.id)
+	save()
+
+
+func earn() -> void:
+	coins += Coins.AD
 	save()
 
 

@@ -18,8 +18,15 @@ config/icon="res://icon.png"
 
 Page="*res://src/page.gd"
 Settings="*res://src/settings.gd"
+Ads="*res://src/ads.gd"
 Game="*res://src/game.gd"
 Sound="*res://src/sound.gd"
+
+[ads]
+
+app="ca-app-pub-3940256099942544~3347511713"
+rewarded="ca-app-pub-3940256099942544/5224354917"
+for_children=true
 
 [debug]
 
