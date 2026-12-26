@@ -802,9 +802,16 @@ func _process(delta: float) -> void:
 
 ## Looks for the best way on from here, beside the game where that can be done.
 func _search() -> void:
+	if _solver:
+		_solver.stop()
 	_solver = Solver.new(room, state)
 	if OS.has_feature("threads"):
 		_solver.start(_solved)
+
+
+func _exit_tree() -> void:
+	if _solver:
+		_solver.stop()
 
 
 ## Is he getting anywhere?
