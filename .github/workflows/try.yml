@@ -120,12 +120,14 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
-          echo "::notice title=flags::$(grep -A40 'name="configChanges"' "$ANDROID_HOME/platforms/android-36/data/res/values/attrs_manifest.xml" | grep -oE 'flag name="[a-zA-Z]+" value="[0-9a-fx]+"' | tr '\n' ' ')"
+          echo "::notice title=flags::$(grep -A170 'name="configChanges"' "$ANDROID_HOME/platforms/android-36/data/res/values/attrs_manifest.xml" | grep -oE 'flag name="[a-zA-Z]+" value="[0-9a-fx]+"' | tail -14 | tr '\n' ' ')"
+          set +e
           adb install -r game/build/emulator.apk > /dev/null
           again() { adb logcat -b all -d | grep -E "wm_relaunch|am_relaunch" | grep $app | cut -c20-240 | tr '\r\n' '  '; }
           alive() { sleep 6; if [ "$(adb shell pidof $app)" = "$was" ]; then echo "alive"; else echo "DEAD"; fi; }
           adb logcat -b all -c || true
-          adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 12; was=$(adb shell pidof $app); out="started $was"
+          adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 12; was=$(adb shell pidof $app); out="started $was $(again)"
+          if [ -z "$was" ]; then adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 12; was=$(adb shell pidof $app); out="$out, once more $was"; fi
           adb shell settings put system font_scale 1.3; out="$out | letters $(alive) $(again)"
           adb shell cmd uimode night yes; out="$out | night $(alive) $(again)"
           adb shell settings put secure font_weight_adjustment 300; out="$out | bold $(alive) $(again)"
