@@ -98,6 +98,9 @@ GUIDE = {
     "tip-2": "In two dimensions you can climb. Flip turns up and down over.",
     "tip-3": "In three dimensions you can walk around things. Turn swings the room by a quarter.",
     "tip-4": "In four dimensions you can slip past walls. Phase makes you one layer thin.",
+    "guide-light": "The green light is the way out. Walk into it.",
+    "guide-undo": "A shift uses up one of these. Undo takes back your last step, and gives the shift back. Try it.",
+    "guide-done": "That is all you need for now. Whenever something new comes, I will be there to show you.",
     "stuck": "Would you like a hint? The button at the top is lit.",
     "sideways": "Turn your phone on its side for a closer look.",
 }

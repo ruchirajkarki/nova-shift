@@ -5,8 +5,11 @@ extends Node
 signal loaded
 
 const FILE := "user://save.json"
+enum { NEW, SKIPPED, DONE }
 
 var rooms: Array[Room] = []
+## The rooms a new player learns in, before the story.
+var guide: Array[Room] = []
 var menu_room: Room
 var menu_walk := PackedInt32Array()
 ## Free play: one big place with nothing to win. {after, places, folk} as in the data.
@@ -22,12 +25,16 @@ var done := {}
 var scenes: Array = []
 ## The room he was last in.
 var last := ""
+## What became of the guide: NEW, SKIPPED or DONE.
+var guided := NEW
 
 
 func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rooms.json"))
 	for d: Dictionary in data.rooms:
 		rooms.append(Room.from_data(d))
+	for d: Dictionary in data.guide:
+		guide.append(Room.from_data(d))
 	menu_room = Room.from_data(data.menu)
 	menu_walk = PackedInt32Array(data.menu.walk)
 	free_data = data.free
@@ -66,12 +73,15 @@ func read(x: Variant) -> bool:
 	lights = int(free.get("lights", 0)) if free is Dictionary else 0
 	met = free.get("met", []) if free is Dictionary and free.get("met") is Array else []
 	last = str(x.get("last") if x.get("last") else "")
+	guided = clampi(int(x.get("guided", NEW)), NEW, DONE)
 	return true
 
 
-## The same shape as the web version's save, so either can read the other.
 func to_save() -> Dictionary:
-	return {"version": 1, "done": done, "scenes": scenes, "last": last if last else null, "free": {"lights": lights, "met": met}}
+	return {
+		"version": 1, "done": done, "scenes": scenes, "last": last if last else null,
+		"free": {"lights": lights, "met": met}, "guided": guided,
+	}
 
 
 func save() -> void:
@@ -90,6 +100,7 @@ func forget() -> void:
 	last = ""
 	lights = 0
 	met = []
+	guided = NEW
 	save()
 
 
@@ -116,6 +127,17 @@ func record(room: Room, s: State) -> void:
 		done[room.id] = {
 			"moves": s.moves, "shifts": s.used_shifts, "powers": s.used_powers, "stars": stars,
 		}
+	save()
+
+
+## Only somebody who has never played is led through the guide without asking for it.
+func is_new() -> bool:
+	return guided == NEW and done.is_empty()
+
+
+## A guide once finished stays finished, even when he looks in again and leaves halfway.
+func had_guide(finished: bool) -> void:
+	guided = DONE if finished or guided == DONE else SKIPPED
 	save()
 
 

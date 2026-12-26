@@ -188,7 +188,7 @@ const DIMS := [
 ]
 
 
-static func how(back: Callable) -> Control:
+static func how(back: Callable, guide := Callable()) -> Control:
 	var all := panel("How to play", back)
 	Sound.hush()
 	for i in 5:
@@ -198,6 +198,10 @@ static func how(back: Callable) -> Control:
 		"Reach the green light. When there is no way through, change dimension: the same room has another way out.",
 		16, Color(Ui.CHALK, 0.88), true
 	))
+	if guide.is_valid():
+		all.add_child(Ui.space(4))
+		all.add_child(Ui.main_button("Play the guide", guide))
+		all.add_child(Ui.space(4))
 	for i in 4:
 		all.add_child(Ui.rule())
 		var line := HBoxContainer.new()

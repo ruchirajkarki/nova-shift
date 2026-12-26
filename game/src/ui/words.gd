@@ -55,6 +55,13 @@ const HOW := {
 	],
 }
 
+## New in the guide. The rest of what it says is in HOW already.
+const LIGHT := "The green light is the way out. Walk into it."
+const UNDO := "A shift uses up one of these. Undo takes back your last step, and gives the shift back. Try it."
+const READY := "That is all you need for now. Whenever something new comes, I will be there to show you."
+
+const SIDEWAYS := "This room is long. Hold your phone sideways, like for a film, and it gets bigger. If nothing happens, switch on Auto-rotate in your phone's settings."
+
 ## When a guardian cracks, by how many times are left.
 const MORE := ["", "Once more.", "It cracked. Twice more.", "It cracked. Three more."]
 

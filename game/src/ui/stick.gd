@@ -36,6 +36,10 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 
 
+func is_held() -> bool:
+	return _finger >= 0
+
+
 func let_go() -> void:
 	_finger = -1
 	_lean = Vector2.ZERO

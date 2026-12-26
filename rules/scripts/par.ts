@@ -1,10 +1,10 @@
 /** Prints the best way through every room, and says where a player could get stuck. */
 
-import { buildRoom, LEVELS, POWER_OF, solveRoom, survey } from "../src/index";
+import { buildRoom, GUIDE, LEVELS, POWER_OF, solveRoom, survey } from "../src/index";
 
 /** Ids, or the start of them. Nothing means every room. */
 const only = process.argv.slice(2).filter((a) => a !== "--");
-for (const level of LEVELS) {
+for (const level of [...GUIDE, ...LEVELS]) {
   if (only.length && !only.some((id) => level.id.startsWith(id))) continue;
   const room = buildRoom(level);
   const began = performance.now();

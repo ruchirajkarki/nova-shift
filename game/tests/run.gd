@@ -18,7 +18,7 @@ func _read(path: String) -> Variant:
 func _init() -> void:
 	var rooms := {}
 	var data: Dictionary = _read("res://data/rooms.json")
-	for d: Dictionary in data.rooms:
+	for d: Dictionary in data.rooms + data.guide:
 		rooms[d.id] = Room.from_data(d)
 	var free := Room.new()
 	free.shape(data.free)

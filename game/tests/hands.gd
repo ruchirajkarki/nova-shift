@@ -57,6 +57,9 @@ func _open(id: String) -> RoomScreen:
 func _ready() -> void:
 	Game.forget()
 	Game.done = {}
+	# Without a graphics card a picture takes so long that one push looks like two.
+	Settings.picture = 0
+	Settings.apply()
 	main = load("res://main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main)
 	await _wait(0.5)
@@ -67,7 +70,21 @@ func _ready() -> void:
 	await _wait(0.05)
 	_touch(0, _mid(play), false)
 	await _wait(0.4)
-	_check("Play opens the first room", main.screen is RoomScreen and main.screen.room.id == "ahead")
+	_check("Play opens the guide", main.screen is GuideScreen)
+	var g: RoomScreen = main.screen
+	var push := _mid(g._stick)
+	_touch(0, push, true)
+	await _drag(0, push, push + Vector2(50, 0))
+	await _wait(0.4)
+	_touch(0, push + Vector2(50, 0), false)
+	await _wait(0.1)
+	_check("a push on the stick is what it waited for (%s)" % g._coach._title.text, g._coach._now == 1)
+	var skip: Button = g._tools.get_children().filter(func(b: Button) -> bool: return b.text == "Skip guide")[0]
+	_touch(0, _mid(skip), true)
+	await _wait(0.05)
+	_touch(0, _mid(skip), false)
+	await _wait(0.4)
+	_check("Skip opens the first room", main.screen.room.id == "ahead" and Game.guided == Game.SKIPPED)
 
 	var r := await _open("turn")
 	var stick := _mid(r._stick)
