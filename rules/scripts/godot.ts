@@ -111,7 +111,7 @@ const shape = (room: Room) => ({
 
 const data = (level: LevelText) => {
   const room = buildRoom(level);
-  const { id, world, chapter, name, story, nudge, boss, par } = level;
+  const { id, world, chapter, name, story, nudge, boss, rows, par } = level;
   return {
     id,
     world,
@@ -120,6 +120,7 @@ const data = (level: LevelText) => {
     story,
     nudge,
     boss: boss ?? "",
+    ...(rows ? { rows } : {}),
     par,
     ...shape(room),
   };

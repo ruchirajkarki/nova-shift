@@ -257,6 +257,33 @@ static func _stands_on(room: Room, s: State, box: Box4) -> bool:
 const NOWHERE := Vector4i(-9999, 0, 0, 0)
 
 
+## The layers in which something is in the way of this step, for showing why it was refused.
+static func blocked_rows(room: Room, s: State, what: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if s.dim != 4 or what > KATA:
+		return out
+	var at := s.at
+	if what == ANA or what == KATA:
+		at.w += 1 if what == ANA else -1
+	else:
+		var way := right_of(s.turn) if what <= LEFT else far_of(s.turn)
+		at[way.x] += way.y if what == RIGHT or what == FAR else -way.y
+	var box := body_box(at, 4, s.turn, s.thin)
+	var stage := room.stages[s.stage]
+	for w in range(box.from.w, box.to.w + 1):
+		var one := Box4.new(box.from, box.to)
+		one.from.w = w
+		one.to.w = w
+		var hit := stage.walls.any(func(b: Box4) -> bool: return b.touches(one))
+		hit = hit or stage.movers.any(func(m: Room.Mover) -> bool: return m.box(s.beat).touches(one))
+		hit = hit or stage.balls.any(func(b: Room.Ball) -> bool: return not b.moving and _ball_touches(b, s.beat, one))
+		hit = hit or stage.gates.any(func(g: Room.Gate) -> bool: return g.shut(s.beat) and g.touches(one))
+		hit = hit or stage.doors.any(func(d: Room.Door) -> bool: return not (s.keys & (1 << d.key)) and d.touches(one))
+		if hit:
+			out.append(w)
+	return out
+
+
 ## Where he lands from here, or NOWHERE if there is nothing below. A line has no down.
 static func _land(
 	room: Room, s: State, at: Vector4i, dim: int, turn: int, thin: bool, was: Box4

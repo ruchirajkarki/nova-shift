@@ -30,6 +30,8 @@ func _ready() -> void:
 		asked["unfold-%d" % (dim + 1)] = dim > 0
 	for i in 5:
 		asked["tip-%d" % i] = true
+	for i in 3:
+		asked["three-%d" % i] = true
 	for line: String in ["no-room", "stuck", "sideways", "guide-light", "guide-undo", "guide-done"]:
 		asked[line] = true
 	var none: Array[String] = []

@@ -34,6 +34,8 @@ func _ready() -> void:
 					main.world.rig.cut()
 					main.screen._listen()
 					main.screen._refresh()
+					for a in parts[2].split(",") if parts.size() > 2 else PackedStringArray():
+						main.screen.do(int(a))
 			"done":
 				for r: Room in Game.rooms.slice(0, int(parts[1])):
 					Game.done[r.id] = {"moves": 9, "shifts": 0, "powers": 0, "stars": [true, true, false]}
