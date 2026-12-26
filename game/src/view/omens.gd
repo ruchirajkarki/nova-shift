@@ -4,7 +4,7 @@ extends Thing
 ## which steps would get him caught. Nothing in this game may hit a player unseen.
 
 const DOTS := 24
-const WAYS := [Rules.RIGHT, Rules.LEFT, Rules.FAR, Rules.NEAR]
+const WAYS := [Rules.RIGHT, Rules.LEFT, Rules.FAR, Rules.NEAR, Rules.WAIT, Rules.ANA, Rules.KATA]
 
 var _dots: Array[Look.Halo] = []
 var _frame_look := Look.material(Look.FRAME_SHADER, {"tint": Color(Look.CHALK, 0), "dashes": 1.0, "thick": 0.05})
@@ -27,7 +27,7 @@ func _init() -> void:
 	add_child(_bad)
 	var arrow := PrismMesh.new()
 	arrow.size = Vector3(0.62, 0.5, 0.12)
-	for i in 5:
+	for i in WAYS.size():
 		var mark := Look.mesh(arrow, _mark_look)
 		_marks.append(mark)
 		add_child(mark)
@@ -85,19 +85,25 @@ func _warn(show: Show) -> void:
 	_mark_look.set_shader_parameter("tint", Color(Look.ROSE, beat))
 	var angle := show.angle()
 	var on := show.lost <= 0 and not show.peek
-	for i in 5:
+	for i in WAYS.size():
 		var mark := _marks[i]
-		var what: int = WAYS[i] if i < 4 else Rules.WAIT
-		mark.visible = on and _risks.has(what)
+		var what: int = WAYS[i]
+		mark.visible = on and _risks.has(what) and (i < 5 or show.in_rows())
 		if not mark.visible:
 			continue
 		if i == 4:
 			mark.basis = Basis(Vector3.UP, angle) * Basis(Vector3.BACK, PI)
-			mark.position = show.at + Vector3(0, 2.05 if show.dim() > 1 else 1.3, 0)
+			mark.position = show.spot() + Vector3(0, 2.05 if show.dim() > 1 else 1.3, 0)
+			continue
+		if i > 4:
+			# To the next row, on the side he isn't walking to.
+			var by := (show.rise(1) - show.rise(0)) * (0.42 if i == 5 else -0.42)
+			mark.position = show.spot() + by + Vector3(-1.5, 0.4, 0)
+			mark.basis = Basis(Vector3.BACK, 0.0 if i == 5 else PI)
 			continue
 		var turn: float = angle + [0.0, PI, PI / 2, -PI / 2][i]
 		var out := Vector3(cos(turn), 0, -sin(turn))
-		mark.position = show.at + out * 2.15
+		mark.position = show.spot() + out * 2.15
 		if show.dim() >= 3:
 			mark.position.y -= 1.2
 			mark.basis = Basis(Vector3.UP, turn - PI / 2) * Basis(Vector3.RIGHT, -PI / 2)

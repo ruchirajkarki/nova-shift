@@ -11,6 +11,7 @@ var _of := {}
 var _rest := {}
 var _skin := Look.skinned("skin", "nova")
 var _balls: Array[ShaderMaterial] = []
+var _others: Array[Other] = []
 var _pace := 0.0
 var _phase := 0.0
 var _was := Vector3.ZERO
@@ -38,6 +39,8 @@ func _init() -> void:
 	var head := BoneAttachment3D.new()
 	head.bone_name = _bones.get_bone_name(_of["head"])
 	_bones.add_child(head)
+	for i in 2:
+		_others.append(Other.new(mesh, _bones))
 	var joint := _bones.get_bone_global_rest(_of["head"]).origin
 	for at: Vector3 in EYES:
 		var look := Look.real("eye")
@@ -49,6 +52,46 @@ func _init() -> void:
 		head.add_child(ball)
 
 
+## In an open room there are three of him, one in each layer he fills, all doing the same. The
+## other two borrow his bones, so they cost nothing but their own points.
+class Other:
+	var body: MeshInstance3D
+	var look := Look.material(preload("res://shaders/other.gdshader"))
+	var halo := Look.Halo.new(Look.EMBER, 3.4, 0.0)
+	var here := 0.0
+
+	func _init(from: MeshInstance3D, bones: Skeleton3D) -> void:
+		body = Look.mesh(from.mesh, look)
+		body.skin = from.skin
+		body.custom_aabb = from.custom_aabb
+		body.top_level = true
+		bones.add_child(body)
+		body.skeleton = NodePath("..")
+		halo.top_level = true
+		bones.add_child(halo)
+
+
+func _show_others(show: Show, dt: float) -> void:
+	for i in 2:
+		var o := _others[i]
+		var side := 1 if i else -1
+		var on := show.in_rows() and not show.state.thin and show.lost <= 0
+		o.here = Look.ease_to(o.here, 1.0 if on else 0.0, 7, dt)
+		var by := show.rise(show.layer + side) - show.rise(show.layer)
+		var bad := show.bump if show.bumped.has(show.state.at.w + side) else 0.0
+		o.body.visible = o.here > 0.03 and show.open > 0.05
+		o.halo.visible = o.body.visible
+		if not o.body.visible:
+			continue
+		var from := _bones.global_transform
+		from.origin += by + Vector3(sin(bad * 34) * bad * 0.14, 0, 0)
+		o.body.global_transform = from
+		o.look.set_shader_parameter("fade", o.here * show.open)
+		o.look.set_shader_parameter("bad", bad)
+		o.halo.global_position = global_position + by + Vector3(0, -0.5, 0)
+		o.halo.shine(o.here * show.open * (0.2 + bad * 0.5))
+
+
 func _turn(bone: String, x: float, y := 0.0, z := 0.0) -> void:
 	_bones.set_bone_pose_rotation(_of[bone], Quaternion.from_euler(Vector3(x, y, z)))
 
@@ -56,6 +99,8 @@ func _turn(bone: String, x: float, y := 0.0, z := 0.0) -> void:
 func update(show: Show, dt: float, camera: Camera3D) -> void:
 	super(show, dt, camera)
 	RenderingServer.global_shader_parameter_set("nova_shade", (1 - show.spark) * show.form)
+	if show.room.rows:
+		_show_others(show, dt)
 	if not _figure.visible or dt <= 0:
 		return
 	_figure.position.y = (show.form * (1 - show.spark) - 1) * 0.4

@@ -6,6 +6,10 @@ extends RefCounted
 ## Something to see happened: hit, gone, key, goal, shift, refuse, power, stage, land.
 signal moment(what: String, at: Vector3)
 
+## How far apart the rows of an open room are: up, and between one's far side and the next one's
+## near side.
+const RISE := 2.2
+const GAP := 0.7
 ## Half the thickness of a cut-out in the Flat.
 const PAPER := 0.36
 
@@ -13,7 +17,7 @@ var room: Room
 var state: State
 ## Looking at another dimension without going there. 0 when not.
 var peek := 0
-## Where he is drawn.
+## Where he is, easing. In an open room he is drawn at spot().
 var at := Vector3.ZERO
 var layer := 0.0
 ## 1 right after a beat, falling to 0: how far moving things still have to go.
@@ -24,6 +28,13 @@ var spark := 1.0
 var flat := 0.0
 ## 1 in two places at once.
 var twin := 0.0
+## 1 when a room with rows lies open: all its layers beside each other.
+var open := 0.0
+## The layers something was in his way in, and how much of that is still to be seen.
+var bumped := PackedInt32Array()
+var bump := 0.0
+## RISE, or less on a low screen.
+var up := RISE
 ## -1 feet up, 1 feet down.
 var upright := 1.0
 ## Which way he faces, round the up axis.
@@ -76,8 +87,35 @@ func dim() -> int:
 	return peek if peek else state.dim
 
 
-func say(what: String, where := at) -> void:
+func say(what: String, where := spot()) -> void:
 	moment.emit(what, where)
+
+
+## How far a layer is moved aside while the room lies open: up and away, like the next step of a
+## stair. Nothing else about it changes, so what one sees there is what is there.
+func rise(row: float) -> Vector3:
+	return Vector3(0, up, -(room.size.z + GAP)) * row * open if room.rows else Vector3.ZERO
+
+
+## Where he is drawn.
+func spot() -> Vector3:
+	return at + rise(layer)
+
+
+## Does it lie open, or is it still closing? Shut, all the layers are in the same place.
+func is_open() -> bool:
+	return open > 0.01 or in_rows()
+
+
+## Are all the layers on screen?
+func in_rows() -> bool:
+	return room.rows and dim() == 4
+
+
+## A step was refused because of what is in these layers.
+func bump_into(rows: PackedInt32Array) -> void:
+	bumped = rows
+	bump = 1
 
 
 ## Everything at once where it belongs, for a new room.
@@ -89,6 +127,8 @@ func jump(s: State) -> void:
 	turn = s.turn
 	upright = -s.fall
 	won = 0
+	open = 1.0 if in_rows() else 0.0
+	bump = 0
 	_face = _aim(1)
 	yaw = _face
 	_settle_form(1)
@@ -172,7 +212,7 @@ func _lose(o: Rules.Outcome, next: State) -> void:
 	since_move = 0
 	lost = LOST
 	if lost_by != "void":
-		say("hit", Vector3(state.at.x, state.at.y, state.at.z))
+		say("hit", Vector3(state.at.x, state.at.y, state.at.z) + rise(state.at.w))
 		if not still:
 			shake = 1
 
@@ -228,6 +268,10 @@ func tick(dt: float) -> void:
 		_drop += dt * 26
 		at.y += state.fall * _drop * maxf(0, LOST - lost - 0.12)
 	layer = Look.ease_to(layer, state.at.w, 9, dt)
+	open = Look.ease_to(open, 1.0 if in_rows() else 0.0, 40.0 if still else 4.2, dt)
+	if absf(open - roundf(open)) < 0.001:
+		open = roundf(open)
+	bump = maxf(0, bump - dt * 1.6)
 	lag = 0.0 if still else maxf(0, lag - dt * _speed)
 	_settle_form(1 - exp(-(40.0 if still else 8.0) * dt))
 	upright = Look.ease_to(upright, -state.fall, 9, dt)
@@ -255,9 +299,12 @@ class Extent:
 	var near := false
 
 
-func extent(box: Box4) -> Extent:
+## `row` is the layer to look at, or -1 for the one he is in.
+func extent(box: Box4, row := -1) -> Extent:
 	var d := dim()
 	var p := state.at
+	if row >= 0:
+		p.w = row
 	var depth := 2 if Rules.line_axis(state.turn) == 0 else 0
 	var e := Extent.new()
 	e.low = Vector3(box.from.x - 0.5, box.from.y - 0.5, box.from.z - 0.5)
@@ -275,8 +322,8 @@ func extent(box: Box4) -> Extent:
 		if on:
 			e.low[depth] = p[depth] - PAPER
 			e.high[depth] = p[depth] + PAPER
-	e.here = here
-	if d == 4 and not here:
+	e.here = here and (row < 0 or row == state.at.w or is_open())
+	if d == 4 and not here and row < 0:
 		var body := Rules.body_of(state)
 		e.near = box.from.w <= body.to.w and box.to.w >= body.from.w
 	return e
@@ -291,6 +338,8 @@ func is_far(p: Vector4i) -> bool:
 func in_slice(p: Vector4i) -> bool:
 	var d := dim()
 	var me := state.at
+	if in_rows():
+		return true
 	if d < 4 and p.w != me.w:
 		return false
 	if d == 4 and absi(p.w - me.w) > 1:

@@ -25,7 +25,27 @@ static func story(s: RoomScreen) -> Array[Lesson]:
 			out.append(Lesson.to_do_at_spot(Rules.POWER, words, power))
 		"thin":
 			out.append(Lesson.to_do_at_spot(DOWN, words, func(r: RoomScreen) -> bool: return r.state.dim == 1))
-		"up", "off-the-page", "passing", "drifter":
+		"passing":
+			var open := Lesson.to_do(Rules.SHIFT + 4, words, func(r: RoomScreen) -> bool: return r.state.dim == 4)
+			open.title = "The fourth direction"
+			var three := Lesson.to_do(Rules.ANA, Words.THREE[Settings.hands()], func(r: RoomScreen) -> bool: return r.state.at.w >= 4 or r.state.won)
+			three.title = "Three of you"
+			three.said = "three-%d" % Settings.hands()
+			out.append_array([open, three])
+		"next-door":
+			var floor_ := Lesson.new("Mind the gap", words)
+			floor_.patience = 6.0
+			floor_.press = func(r: RoomScreen) -> int:
+				if r.state.dim == 3:
+					return Rules.SHIFT + 4 if Rules.act(r.room, r.state, Rules.SHIFT + 4).ok else NONE
+				return Rules.ANA if r.state.at.w < 3 else Rules.RIGHT
+			floor_.done = func(r: RoomScreen) -> bool: return r.state.at.x > 5
+			out.append(floor_)
+		"one-layer":
+			var fold := Lesson.to_do_at_spot(Rules.SHIFT + 3, words, func(r: RoomScreen) -> bool: return r.state.dim == 3 and r.state.used_shifts > 1)
+			fold.title = "Room for one"
+			out.append(fold)
+		"up", "off-the-page", "drifter":
 			var to := int(s.room.dims[1])
 			out.append(Lesson.to_do(Rules.SHIFT + to, words, func(r: RoomScreen) -> bool: return r.state.dim == to))
 			# And the new way to move that comes with it.

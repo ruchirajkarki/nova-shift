@@ -42,9 +42,11 @@ const HOW := {
 		"In 3D, the round button turns the room by a quarter. The dashed sheet shows what you would keep.",
 	],
 	"passing": [
-		"Press 4. Then Q and E move you through the layers.",
-		"Swipe up into 4D. Then drag up and down the stack of layers on the right.",
+		"Press 4. The room opens into all of its layers, one above the other.",
+		"Swipe up. The room opens into all of its layers, one above the other.",
 	],
+	"next-door": ["One floor is enough: whoever stands on it holds up all three of you."],
+	"one-layer": ["One gap, and three of you. Fold back into 3D, and only the one in the middle is left."],
 	"drifter": [
 		"Press 4. The red mark on the stack is the layer it is in. Walk past while you are at the other end.",
 		"Swipe up into 4D. The red mark on the stack is the layer it is in. Walk past while you are at the other end.",
@@ -60,10 +62,20 @@ const LIGHT := "The green light is the way out. Walk into it."
 const UNDO := "A shift uses up one of these. Undo takes back your last step, and gives the shift back. Try it."
 const READY := "That is all you need for now. Whenever something new comes, I will be there to show you."
 
+## In a room that shows its layers in rows.
+const ONE_OF_YOU := "One of the three of you has no room there."
+
 const SIDEWAYS := "This room is long. Hold your phone sideways, like for a film, and it gets bigger. If nothing happens, switch on Auto-rotate in your phone's settings."
 
 ## When a guardian cracks, by how many times are left.
 const MORE := ["", "Once more.", "It cracked. Twice more.", "It cracked. Three more."]
+
+## The second thing to learn about 4D.
+const THREE := [
+	"There are three of you now. Press the up arrow until none of you has the ball in front.",
+	"There are three of you now. Push the joystick up until none of you has the ball in front.",
+	"There are three of you now. Tap a higher layer, until none of you has the ball in front.",
+]
 
 ## What caught him.
 const CAUGHT := {
@@ -96,6 +108,7 @@ const _POWER := [
 ## The recordings of what never changes: see tools/voice.py. What a line says stands here only
 ## where the words on screen are said in the same way.
 const SAID := {
+	ONE_OF_YOU: "one-of-you",
 	"The light would be on you.": "no-seen",
 	"There is nothing down there to land on.": "no-drop",
 	"There is nothing up there to land on.": "no-roof",

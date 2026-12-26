@@ -72,7 +72,10 @@ func _init() -> void:
 func update(show: Show, dt: float, camera: Camera3D) -> void:
 	var state := show.state
 	var time := show.time
-	position = show.at
+	position = show.spot()
+	var between := clampf(absf(state.at.w - show.layer), 0, 1)
+	# A hop from one row to the next.
+	position.y += sin(between * PI) * 0.7 * show.open
 	var body := (1 - show.spark) * ease(show.form, 0.4)
 	var along_x := Rules.line_axis(state.turn) == 0
 
@@ -104,7 +107,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	for i in 2:
 		var side := 1 if i else -1
 		var twin := _twins[i]
-		twin.visible = show.twin > 0.03
+		twin.visible = show.twin > 0.03 and not show.room.rows
 		twin.position = Vector3(
 			side * apart * (0.62 + 0.08 * sin(time * 1.7 + i)),
 			side * apart * 0.3 + _figure.position.y,
@@ -135,7 +138,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 
 func _draw_wisp(show: Show, dt: float, camera: Camera3D) -> void:
 	var along_x := Rules.right_of(show.state.turn).x == 0
-	var head := show.at
+	var head := position
 	head.y += (1 - show.spark) * 1.12 * show.upright
 	head.x -= (sin(show.yaw) if along_x else 0.0) * 0.2 * (1 - show.spark)
 	_tail[0] = head

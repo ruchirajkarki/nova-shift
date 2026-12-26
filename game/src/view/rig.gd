@@ -38,8 +38,9 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var line := 2 if Rules.line_axis(state.turn) else 0
 	var deep := d >= 3
 	var k := 1.0 if _fresh or show.still else 1 - exp(-5.2 * dt)
-	_lift = lerpf(_lift, ((0.85 if span else 0.62) if deep else (0.1 if d == 2 else 0.0)) + (show.lean.y if deep else 0.0), k)
-	_swing = lerpf(_swing, (-0.34 + show.lean.x) if deep else 0.0, k)
+	var rows := show.in_rows()
+	_lift = lerpf(_lift, ((0.85 if span else (0.72 if rows else 0.62)) if deep else (0.1 if d == 2 else 0.0)) + (show.lean.y if deep else 0.0), k)
+	_swing = lerpf(_swing, ((-0.1 if rows else -0.34) + show.lean.x) if deep else 0.0, k)
 	var turned := show.angle() + _swing
 
 	# What has to be in the picture.
@@ -50,7 +51,7 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 		high.y = state.at.y + 2.4
 	if deep:
 		# Empty air above the walls doesn't need a place in the picture.
-		high.y = minf(high.y, 5.5)
+		high.y = minf(high.y, 4.0 if show.room.rows else 5.5)
 	else:
 		var other := 2 - line
 		low[other] = state.at[other] - 0.4
@@ -68,20 +69,22 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var back := Vector3(sin(turned) * cos(_lift), sin(_lift), cos(turned) * cos(_lift))
 	var across := Vector3(cos(turned), 0, -sin(turned))
 	var up := back.cross(across)
-	var middle := (_low + _high) / 2
+	# All the rows of an open room, from the first to the last.
+	var last := show.rise(size.w - 1)
+	var middle := (_low + _high + last) / 2
 	var sx := half * aspect * (1 - side * 2 - absf(push))
 	var sy := half * (1 - top - bottom)
 	var reach := 4.0
-	for i in 8:
+	for i in 16 if show.room.rows else 8:
 		var c := Vector3(
 			_high.x if i & 1 else _low.x, _high.y if i & 2 else _low.y, _high.z if i & 4 else _low.z
-		) - middle
+		) - middle + (last if i & 8 else Vector3.ZERO)
 		var z := c.dot(back)
 		reach = maxf(reach, maxf(absf(c.dot(across)) / sx + z, absf(c.dot(up)) / sy + z))
 	away = reach if _fresh else lerpf(away, reach, k)
 	_fresh = false
 	# Leaning a little towards him keeps the picture alive without losing the room.
-	var aim := middle.lerp(show.at, 0.06 if deep else 0.03)
+	var aim := middle.lerp(show.spot(), 0.0 if rows else 0.06 if deep else 0.03)
 	aim += up * ((top - bottom) * half * away)
 	aim -= across * (push * half * aspect * away)
 	var from := aim + back * away

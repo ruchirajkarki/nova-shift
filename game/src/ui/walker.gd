@@ -8,16 +8,19 @@ const MOST := 320
 
 
 ## `goal` is a place in the room. Up and down only count between places equally near.
-static func way(room: Room, from: State, goal: Vector3) -> PackedInt32Array:
+## `row` is the layer it is in, in a room that lies open, or -1.
+static func way(room: Room, from: State, goal: Vector3, row := -1) -> PackedInt32Array:
 	var ways := [Rules.RIGHT, Rules.LEFT]
 	if from.dim >= 3:
 		ways.append_array([Rules.FAR, Rules.NEAR])
+	if row >= 0:
+		ways.append_array([Rules.ANA, Rules.KATA])
 	var nodes: Array = [[from, -1, -1, 0]]
 	var seen := {from.at: true}
 	# Places still to try, by the steps there and the steps left if nothing were in the way.
-	var open := {_far(from, goal): [0]}
+	var open := {_far(from, goal, row): [0]}
 	var best := 0
-	var least := _off(from, goal)
+	var least := _off(from, goal, row)
 	for n in MOST:
 		if open.is_empty() or least < 0.6:
 			break
@@ -32,12 +35,12 @@ static func way(room: Room, from: State, goal: Vector3) -> PackedInt32Array:
 				continue
 			seen[o.state.at] = true
 			nodes.append([o.state, index, what, node[3] + 1])
-			var off := _off(o.state, goal)
+			var off := _off(o.state, goal, row)
 			if off < least - 0.01:
 				least = off
 				best = nodes.size() - 1
 			if not o.state.won and o.state.stage == from.stage:
-				open.get_or_add(node[3] + 1 + _far(o.state, goal), []).append(nodes.size() - 1)
+				open.get_or_add(node[3] + 1 + _far(o.state, goal, row), []).append(nodes.size() - 1)
 	var acts := PackedInt32Array()
 	while nodes[best][1] >= 0:
 		acts.append(nodes[best][2])
@@ -46,15 +49,15 @@ static func way(room: Room, from: State, goal: Vector3) -> PackedInt32Array:
 	return acts
 
 
-static func _far(s: State, goal: Vector3) -> int:
+static func _far(s: State, goal: Vector3, row: int) -> int:
 	if s.dim >= 3:
-		return roundi(absf(goal.x - s.at.x) + absf(goal.z - s.at.z))
+		return roundi(absf(goal.x - s.at.x) + absf(goal.z - s.at.z)) + (absi(row - s.at.w) if row >= 0 else 0)
 	var line := Rules.line_axis(s.turn)
 	return roundi(absf(goal[line] - s.at[line]))
 
 
-static func _off(s: State, goal: Vector3) -> float:
+static func _off(s: State, goal: Vector3, row: int) -> float:
 	if s.dim >= 3:
-		return Vector2(goal.x - s.at.x, goal.z - s.at.z).length()
+		return Vector3(goal.x - s.at.x, goal.z - s.at.z, row - s.at.w if row >= 0 else 0).length()
 	var line := Rules.line_axis(s.turn)
 	return absf(goal[line] - s.at[line]) + 0.02 * absf(goal.y - s.at.y)

@@ -211,7 +211,18 @@ func _stage() -> Room.Stage:
 ## What the player does with a button, a key or the joystick.
 func do(what: int) -> void:
 	_walk.clear()
-	_act(what)
+	_act(_up_the_rows(what))
+
+
+## In a room that lies open and is no deeper than he is, up on the stick can only mean the row
+## that is up there on the screen.
+func _up_the_rows(what: int) -> int:
+	if room.rows and state.dim == 4 and room.size.z == 3:
+		if what == Rules.FAR:
+			return Rules.ANA
+		if what == Rules.NEAR:
+			return Rules.KATA
+	return what
 
 
 func _act(what: int) -> void:
@@ -221,6 +232,11 @@ func _act(what: int) -> void:
 	var o := Rules.act(room, old, what)
 	if not o.ok:
 		var words := Words.no(o.why, what, old)
+		if room.rows and o.why == Rules.WALL and old.dim == 4:
+			var rows := Rules.blocked_rows(room, old, what)
+			show_.bump_into(rows)
+			if not rows.is_empty() and not rows.has(old.at.w):
+				words = Words.ONE_OF_YOU
 		if words:
 			_say(words)
 		if what != Rules.SHIFT + old.dim:
@@ -408,7 +424,7 @@ func point(finger: Finger, what: int, times: int) -> void:
 
 ## Where a place he could stand at is on the screen.
 func _on_screen(s: State) -> Vector2:
-	return on_screen(Vector3(s.at.x, s.at.y, s.at.z))
+	return on_screen(Vector3(s.at.x, s.at.y, s.at.z) + show_.rise(s.at.w))
 
 
 func on_screen(at: Vector3) -> Vector2:
@@ -431,6 +447,9 @@ func gesture(finger: Finger, what: int) -> void:
 		var middle := size * Vector2(0.5, 0.55)
 		var by := Vector2(0, -(SWIPE * rungs + 40 * signi(rungs)) / 2)
 		finger.again(middle - by, middle + by)
+	elif (what == Rules.ANA or what == Rules.KATA) and _stick.visible and _up_the_rows(Rules.FAR) == Rules.ANA:
+		var to := Rules.FAR if what == Rules.ANA else Rules.NEAR
+		finger.again(_stick.position + _stick.size / 2, _stick.position + _stick.toward(to, true))
 	elif what == Rules.ANA or what == Rules.KATA:
 		var from := _slider.middle_of(state.at.w)
 		var to := _slider.middle_of(clampi(state.at.w + (3 if what == Rules.ANA else -3), 0, room.size.w - 1))
@@ -493,22 +512,45 @@ func _go_to(at: Vector2) -> void:
 	var ray := rig.project_ray_normal(at)
 	var here := Vector3(state.at.x, state.at.y, state.at.z)
 	var goal := _stage().goal
-	var place := Vector3(goal.x, goal.y, goal.z)
+	var place := Vector3(goal.x, goal.y, goal.z) + show_.rise(goal.w)
+	var row := goal.w if show_.in_rows() else -1
 	# The light itself is a place too, though it hangs above the floor.
 	if rig.unproject_position(place).distance_to(at) > 34:
 		var body := Rules.body_of(state)
 		var sheet := Plane(rig.basis.z, here)
-		if state.dim >= 3:
+		if show_.in_rows():
+			row = _row_at(from, ray)
+			here += show_.rise(row)
+			sheet = Plane(Vector3.UP, 0.5 + show_.rise(row).y)
+		elif state.dim >= 3:
 			sheet = Plane(Vector3.UP, body.from.y - 0.5 if state.fall < 0 else body.to.y + 0.5)
 		var hit: Variant = sheet.intersects_ray(from, ray)
 		if hit == null:
 			return
 		place = hit
-	_walk = Walker.way(room, state, place)
+	if row >= 0:
+		place -= show_.rise(row)
+	_walk = Walker.way(room, state, place, row)
 	_walk_in = 0
 	if _walk.is_empty():
 		show_.say("refuse")
 		Sound.play("refuse", 0.7)
+
+
+## The row under the finger: the one whose floor, or the air a body high above it, is there.
+func _row_at(from: Vector3, ray: Vector3) -> int:
+	var best := state.at.w
+	var least := INF
+	for w in room.size.w:
+		var up := show_.rise(w)
+		var hit: Variant = Plane(Vector3.BACK, up.z + (room.size.z - 1) / 2.0).intersects_ray(from, ray)
+		if hit == null:
+			continue
+		var off := absf((hit as Vector3).y - up.y - 1.5)
+		if off < least:
+			least = off
+			best = w
+	return best
 
 
 func _light(on: bool) -> void:
@@ -595,7 +637,7 @@ func _refresh() -> void:
 			var at := state.at
 			at.w = w
 			open.append(int(Rules.fits(room, state, Rules.body_box(at, 4, state.turn, state.thin), was)))
-		_slider.set_to(room.size.w, state.at.w, state.thin, open, 18 if size.y < 440 else 24)
+		_slider.set_to(room.size.w, state.at.w, state.thin, open, (28 if size.x > size.y else 30) if room.rows else (18 if size.y < 440 else 24), room.rows)
 		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
@@ -608,7 +650,10 @@ func _refresh() -> void:
 	if _how.text == "" and not _coach and _sideways():
 		_how.text = Words.SIDEWAYS
 	_how.visible = _story.visible and _how.text != ""
-	_under.visible = _story.visible and _story.text != "" or _how.visible
+	if room.rows and state.dim == 4:
+		# He has read it by now, and the rows need the place.
+		_story.visible = false
+	_under.visible = _story.visible and _story.text != "" or _how.visible and not (room.rows and state.dim == 4)
 	_mood()
 	_lay_out()
 
@@ -675,12 +720,18 @@ func _lay_out() -> void:
 	_slider.position = Vector2(b.x - _slider.size.x, size.y * (0.44 if not low else 0.38) - _slider.size.y / 2)
 	if low and Settings.touch:
 		_slider.position = Vector2(b.x - _slider.size.x - 112, b.y - _slider.size.y)
+	if room.rows:
+		# As big as a thumb needs, and where the thumb is.
+		_slider.position = b - _slider.size - (Vector2(112, 0) if _power.visible else Vector2.ZERO)
 	_stick.reset_size()
 	_stick.position = Vector2(a.x + 4, b.y - _stick.size.y - (0 if low else 10))
 	_power.reset_size()
 	_power.position = Vector2(b.x - _power.size.x, b.y - _power.size.y - (6 if low else 18))
 	_wait.reset_size()
-	_wait.position = Vector2(b.x - _wait.size.x, (_power.position.y - 8 if _power.visible else b.y) - _wait.size.y)
+	var over := _power.position.y - 8 if _power.visible else b.y
+	if room.rows and _slider.visible:
+		over = _slider.position.y - 8
+	_wait.position = Vector2(b.x - _wait.size.x, over - _wait.size.y)
 	_tide.reset_size()
 	_tide.position = Vector2(
 		safe.get_center().x - _tide.size.x / 2,
@@ -691,17 +742,24 @@ func _lay_out() -> void:
 	if tall:
 		rig.top = 0.2
 		rig.bottom = 0.27 if _stick.visible else 0.2
+		if room.rows and _slider.visible:
+			rig.bottom = (size.y - _slider.position.y + 30) / size.y
 		rig.side = 0.03
-		rig.push = -0.13 if four else 0.0
+		rig.push = -0.13 if four and not room.rows else 0.0
 	else:
 		# The corners belong to the buttons and the middle to the room, which may use all of
 		# the height. A flat room is square, so it stays clear of the thumbs as well.
 		var thumbs := _stick.visible and state.dim == 2
 		rig.top = 0.16 if _tide.visible else 0.08
-		rig.bottom = 0.05 if Settings.touch else 0.12
+		rig.bottom = (0.07 if room.rows else 0.05) if Settings.touch else 0.12
 		rig.side = 0.17 if thumbs else 0.05
 		rig.push = 0
-	if _coach and _coach.is_on():
+	show_.up = Show.RISE if tall else 1.5
+	if _coach and _coach.is_on() and room.rows and four and not tall:
+		# Beside the rows, over the slider.
+		rig.push = -0.08
+		_coach.lay(Rect2(b.x - 296, a.y + 34, 296, 0))
+	elif _coach and _coach.is_on():
 		rig.top = maxf(rig.top, _lay_coach(a, b, tall) / maxf(1, size.y) + 0.02)
 	_place_words()
 
@@ -734,18 +792,26 @@ func _place_words() -> void:
 	var wide := minf(safe.size.x - (32.0 if tall else 320.0), 560)
 	var x := safe.get_center().x - wide / 2
 	var y := safe.end.y - (40.0 if _demo else 16.0)
+	# The rows of an open room need all of the height, and leave the left side free.
+	var beside := room.rows and state.dim == 4 and not tall
+	if beside:
+		x = safe.position.x + 16
+		wide = safe.size.x * 0.29
+		y = _stick.position.y - 6 if _stick.visible else safe.end.y - 24
 	if tall:
 		# Over the buttons, since there is no room between them.
 		y = safe.end.y - (176.0 if Settings.touch else 24.0)
 		if not Settings.touch and _power.visible:
 			y = (_wait if _wait.visible else _power).position.y - 12
+		if room.rows and _slider.visible:
+			y = minf(y, (_wait if _wait.visible else _slider).position.y - 10)
 	if _note_box.visible:
 		var line := _note.get_theme_default_font().get_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var w := minf(wide, line + 32)
 		_note_box.size = Vector2(w, 0)
 		_note.size.x = w - 28
 		_note_box.size = Vector2(w, _note.get_line_count() * 22 + 18)
-		_note_box.position = Vector2(safe.get_center().x - w / 2, y - _note_box.size.y)
+		_note_box.position = Vector2(x + wide / 2 - w / 2, y - _note_box.size.y)
 		_story.modulate.a = 0.0
 		_how.modulate.a = 0.0
 		return
@@ -868,7 +934,7 @@ func _on_area(e: InputEvent) -> void:
 			_to = 0
 		elif finger == _finger:
 			_finger = -2
-			if _kind == "" and Settings.touch and Settings.tap and not _over:
+			if _kind == "" and Settings.touch and (Settings.tap or show_.in_rows()) and not _over and not _demo:
 				_go_to(e.position)
 			elif _kind == "swipe":
 				_end_swipe(e.position, e is InputEventScreenTouch and e.canceled)

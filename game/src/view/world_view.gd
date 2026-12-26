@@ -15,7 +15,8 @@ var rig := Rig.new()
 
 var _nova: NovaBody
 var _space: Space
-var _slabs: Slabs
+## One, or one for each layer of a room that shows them in rows.
+var _slabs: Array[Slabs] = []
 var _sparks: Things.Sparks
 var _things: Array[Thing] = []
 var _parts := Node3D.new()
@@ -58,7 +59,7 @@ func open(show: Show) -> void:
 	for part: Node3D in [_space, _nova, _nova.trail, _sparks]:
 		_parts.add_child(part)
 	_things = []
-	_slabs = null
+	_slabs = []
 	RenderingServer.global_shader_parameter_set("from_above", place.above)
 	RenderingServer.global_shader_parameter_set("from_below", place.below)
 	RenderingServer.global_shader_parameter_set("sun", place.sun)
@@ -93,21 +94,23 @@ func _start_count() -> void:
 
 func _build_stage() -> void:
 	_stage = show_.state.stage
-	if _slabs:
-		_slabs.queue_free()
+	for old in _slabs:
+		old.queue_free()
+	_slabs = []
 	for i in range(_things.size() - 1, -1, -1):
 		if _things[i].has_meta("stage"):
 			_things[i].queue_free()
 			_things.remove_at(i)
-	_slabs = Slabs.new(show_)
-	_parts.add_child(_slabs)
-	_space.stand(_slabs.shades())
+	for row in show_.room.size.w if show_.room.rows else 1:
+		_slabs.append(Slabs.new(show_, row if show_.room.rows else -1))
+		_parts.add_child(_slabs[row])
+	_space.stand(_slabs[0].shades())
 	var stage := show_.stage()
 	for thing: Thing in [
 		Things.Goal.new(stage, show_.room.id == "keeper" or stage.free),
 		Things.Keys.new(stage),
 		Things.Lamps.new(stage),
-		Things.Balls.new(stage),
+		Things.Balls.new(stage, show_.room.size.w if show_.room.rows else 1),
 		Movers.Beams.new(stage),
 		Movers.Plates.new(stage),
 		Movers.Follower.new(stage),
@@ -159,11 +162,12 @@ func _process(delta: float) -> void:
 	show_.tick(dt)
 	RenderingServer.global_shader_parameter_set("clock", fmod(show_.time, 3600.0))
 	RenderingServer.global_shader_parameter_set("hush", show_.hush)
-	RenderingServer.global_shader_parameter_set("nova_at", show_.at)
+	RenderingServer.global_shader_parameter_set("nova_at", show_.spot())
 	var size := get_viewport().get_visible_rect().size
 	rig.follow(show_, dt, size.x / maxf(1, size.y))
 	_nova.update(show_, dt, rig)
-	_slabs.update(show_, dt)
+	for slabs in _slabs:
+		slabs.update(show_, dt)
 	for thing in _things:
 		thing.update(show_, dt)
 	_sparks.update(show_, dt)

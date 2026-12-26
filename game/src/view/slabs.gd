@@ -46,9 +46,13 @@ var _place: Look.Place
 ## Nobody can walk round anything here: the whole room is one page.
 var _page := false
 var _shades: Shades
+## The one layer this is, in a room that shows its layers in rows, or -1.
+var _row := -1
 
-func _init(show: Show) -> void:
+
+func _init(show: Show, row := -1) -> void:
 	var stage := show.stage()
+	_row = row
 	_place = Look.place(show.room.chapter)
 	_page = show.room.size.z == 1
 	_lay_ground(stage)
@@ -110,6 +114,10 @@ func _core_of(kind: String) -> ShaderMaterial:
 
 func _add(show: Show, kind: String, box: Box4) -> Slab:
 	var s := Slab.new()
+	if _row >= 0 and not box is Room.Mover and (box.from.w > _row or box.to.w < _row):
+		# Not in this layer, now or ever: nothing to draw.
+		s.box = box
+		return s
 	s.box = box
 	s.core_look = _core_of(kind)
 	s.core = Look.mesh(Shapes.block(), s.core_look)
@@ -136,8 +144,12 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		if show.room.id != "hedge":
 			s.wall_look.set_shader_parameter("seam", Look.ROSE * 0.8)
 	s.tint = tint
+	if _row >= 0:
+		# In a narrow row a black shadow would look like a hole.
+		s.dark = 0.5
 	s.wall_look.set_shader_parameter("tint", tint)
-	var seed_ := _slabs.size() + s.box.from.x
+	# The same stones for the same wall, whichever of its layers this is.
+	var seed_ := s.box.from.x + (_slabs.size() if _row < 0 else size.x)
 	s.wall = Look.mesh(Masonry.block(Vector3i(size.x, size.y, size.z), seed_, _page), s.wall_look)
 	add_child(s.wall)
 	if _shades and _is_floor(s.box):
@@ -146,7 +158,7 @@ func _build(show: Show, s: Slab, kind: String) -> void:
 		s.wall_look.set_shader_parameter("shaded", _shades.part)
 	elif _shades:
 		s.wall_look.set_shader_parameter("stands", 1.0)
-	if not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
+	if _row < 0 and not _place.scenery and s.box.from.y == 0 and s.box.to.y == 0 and not _page and mini(size.x, size.z) >= 2:
 		s.rock = Look.mesh(
 			Shapes.underside(size.x + 0.9, size.z + 0.9, s.box.from.x + 2.0),
 			Look.skinned("rock", "rock", {"tint": tint, "across": 4.0})
@@ -165,10 +177,20 @@ func _is_open(s: Slab, show: Show) -> bool:
 
 func update(show: Show, dt: float) -> void:
 	var speed := 50.0 if show.still else 8.5
+	if _row >= 0:
+		visible = show.is_open() or _row == show.state.at.w
+		# A layer comes out from behind the one he was in, whole.
+		speed = 1000.0
+		var to := show.rise(_row)
+		if position != to:
+			position = to
+			for s in _slabs:
+				if s.wall_look:
+					s.wall_look.set_shader_parameter("lifted", to)
 	for s in _slabs:
 		if s.mover:
 			s.box = s.mover.box(show.state.beat)
-		var e := show.extent(s.box)
+		var e := show.extent(s.box, _row)
 		if s.gate or s.hatch or s.key >= 0:
 			_slide_open(s, e, _is_open(s, show), 50.0 if show.still else 15.0, dt)
 		s.here = Look.ease_to(s.here, 1.0 if e.here else 0.0, speed if s.laid else 1000.0, maxf(dt, 0.01))
@@ -298,7 +320,7 @@ func _mark(s: Slab, e: Show.Extent, show: Show, speed: float, dt: float) -> void
 	if s.mover and not show.state.held:
 		var ahead := s.mover.box(show.state.beat + 1)
 		if ahead.from != s.box.from:
-			to = show.extent(ahead)
+			to = show.extent(ahead, _row)
 			near = near or to.here or to.near
 	s.near = Look.ease_to(s.near, 1.0 if near else 0.0, speed, dt)
 	s.chalk.visible = s.near > 0.02

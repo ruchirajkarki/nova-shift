@@ -74,6 +74,18 @@ two depths and heights (`two-blades`), a lamp that never looks one way (`lightho
 (`hill`), a block that shoves him through the layers (`pushed`), a bridge for wide feet (`wide-and-thin`) and a tide with floor
 and ceiling in different layers (`seam`). More rooms or places come only after the owner has heard the ideas.
 
+### On trial: 4D in rows (branch `feat/clear-4d`)
+
+The owner found 4D no fun, because the shift can't be followed. Going into 4D changed next to nothing on screen, and the other
+layers were hidden until one tried them. On this branch a room marked `rows` in `rules/src/rooms/open.ts` lies open in 4D: every
+layer is a row, one above the other (`Show.rise`), and he stands in all three layers he fills (`NovaFigure.Other`). The rules are
+the same. What stops one of the three stops all, and a floor under one holds all, as before, but now it can be seen. The first
+seven rooms of the Open are rebuilt for it with five or six layers, so that each has something to plan. `trial.yml` builds an app
+with only these rooms, under its own name and ID, and puts it on the branch `trial-4d`.
+
+If the owner likes it: bring the other rooms with 4D over, take `trial` out of `game.gd` and `main.gd`, delete `trial.yml`, and
+record the lines that `tests/voices.tscn` names. `tests/film.tscn` takes a strip of pictures of one act.
+
 ### 4. Before a store
 
 - A credits page in the game (see `docs/credits.md`).

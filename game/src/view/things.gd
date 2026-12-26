@@ -24,9 +24,11 @@ class Goal extends Thing:
 		_here = Look.ease_to(_here, 0.0 if won else (1.0 if show.in_slice(_at) else 0.16), 8, dt)
 		visible = _here > 0.015 and not _hidden
 		var lamp := 0.0 if _hidden or show.dim() == 1 else maxf(0, _here - 0.16)
-		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y, _at.z, lamp))
+		var on := show.rise(_at.w)
+		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y + on.y, _at.z + on.z, lamp))
 		if not visible:
 			return
+		position = Vector3(_at.x, _at.y, _at.z) + show.rise(_at.w)
 		var t := show.time
 		_gem.basis = Basis.from_euler(Vector3(0.12, show.angle() + t * 0.5, 0.1))
 		_gem.position.y = sin(t * 1.3) * 0.12 * (1 - show.spark)
@@ -196,6 +198,8 @@ class Balls extends Thing:
 		var look: ShaderMaterial
 		var ghosts: Array[MeshInstance3D] = []
 		var layer := 0.0
+		## The layer it is cut by in a room that shows them in rows, or -1 for his.
+		var row := -1
 
 		func size(at: float) -> float:
 			var off := at - layer
@@ -203,10 +207,13 @@ class Balls extends Thing:
 
 	var _orbs: Array[Orb] = []
 
-	func _init(stage: Room.Stage) -> void:
-		for ball in stage.balls:
+	func _init(stage: Room.Stage, rows: int) -> void:
+		for n in stage.balls.size() * rows:
+			var ball := stage.balls[n % stage.balls.size()]
 			var o := Orb.new()
 			o.ball = ball
+			@warning_ignore("integer_division")
+			o.row = n / stage.balls.size() if rows > 1 else -1
 			o.layer = ball.layer(0)
 			o.look = Look.skinned("ball", "rock", {
 				"tint": Color("ff8a78") if ball.moving else Color("d9d2c4"), "fire": 1.0 if ball.moving else 0.0,
@@ -227,6 +234,9 @@ class Balls extends Thing:
 		var box := Rules.body_of(state)
 		for o in _orbs:
 			o.layer = Look.ease_to(o.layer, o.ball.layer(state.beat), 9, dt)
+			if o.row >= 0:
+				_update_row(show, o)
+				continue
 			var r := o.size(show.layer)
 			o.mesh.visible = r > 0.02
 			o.mesh.scale = Vector3.ONE * maxf(0.001, r)
@@ -242,6 +252,27 @@ class Balls extends Thing:
 					var look := ring.material_override as ShaderMaterial
 					look.set_shader_parameter("radius", s)
 					look.set_shader_parameter("tint", Color(Look.CHALK, 0.6 * show.twin))
+
+
+	## The slice of it in one layer of an open room. A dashed ring is what it will be a beat from now.
+	func _update_row(show: Show, o: Orb) -> void:
+		var r := o.size(o.row) if show.is_open() or o.row == show.state.at.w else 0.0
+		var at := Vector3(o.ball.at) + show.rise(o.row)
+		o.mesh.position = at
+		o.mesh.visible = r > 0.02
+		o.mesh.scale = Vector3.ONE * maxf(0.001, r)
+		o.look.set_shader_parameter("w", o.row - o.layer)
+		var off := o.row - o.ball.layer(show.state.beat + 1)
+		var next := sqrt(maxf(0, o.ball.r * o.ball.r - off * off))
+		var ring := o.ghosts[0]
+		o.ghosts[1].visible = false
+		ring.visible = o.ball.moving and show.open > 0.5 and next > r + 0.1
+		if ring.visible:
+			ring.position = at
+			ring.basis = Basis(Vector3.UP, show.angle()) * Basis.from_scale(Vector3.ONE * next * 2)
+			var look := ring.material_override as ShaderMaterial
+			look.set_shader_parameter("radius", next)
+			look.set_shader_parameter("tint", Color(Look.ROSE, 0.9))
 
 
 ## The line itself in 1D, and in 3D and 4D the sheet he would be left with if he went flat.

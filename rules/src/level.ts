@@ -31,6 +31,8 @@ export interface LevelText extends RoomText {
   nudge: string;
   /** A guardian: `small` ends a chapter, `big` ends a world. */
   boss?: "small" | "big";
+  /** In 4D all of its layers are shown at once, in rows. For a room with only a few of them. */
+  rows?: true;
   needs: readonly (Dim | PowerName)[];
   par: { moves: number; shifts: number; powers: number };
 }

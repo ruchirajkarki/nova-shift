@@ -126,6 +126,8 @@ var nudge := ""
 var boss := ""
 var par := {"moves": 0, "shifts": 0, "powers": 0}
 var size := Vector4i.ONE
+## In 4D all of its layers are shown at once, in rows.
+var rows := false
 var dims := PackedInt32Array([1])
 var stages: Array[Stage] = []
 ## The best way through, as acts. A hint only has to find the way back to it.
@@ -145,6 +147,7 @@ static func from_data(d: Dictionary) -> Room:
 	room.story = d.story
 	room.nudge = d.nudge
 	room.boss = d.get("boss", "")
+	room.rows = d.get("rows", false)
 	room.par = {"moves": int(d.par.moves), "shifts": int(d.par.shifts), "powers": int(d.par.powers)}
 	room.way = PackedInt32Array(d.get("way", []))
 	room.shape(d)
