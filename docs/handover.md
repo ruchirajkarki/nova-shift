@@ -80,6 +80,19 @@ and ceiling in different layers (`seam`). More rooms or places come only after t
 - A new signing key that never comes near this repo. `game/android-test-key` is public.
 - The owner still has to say whether the name stays. It is close to Nova Drift, a space shooter.
 
+## The stone, the walls and the balls (26 December)
+
+The owner asked for better walls, platform bricks and balls. `game/tools/sculpt/stones.py` now makes a pair of pictures for each
+kind of stone, straight from numpy, on nine shapes that all kinds share. `Look.KITS` and `Look.place(...).laid(...)` say which
+place gets which, and what lies in the joints. `Masonry` darkens each stone towards the ones beside it. The ball's vein and glow
+are in `real_ball.gdshader`, and its shadow on the floor in `shades.gdshader`.
+
+- **Speed**, on this kind of machine without a graphics card, at 1600 by 720: the same or up to a tenth less time for a frame
+  than before, at low, medium and high, because a stone has a quarter of the pieces. The pictures make up for them, so
+  after a change to `cuts` or `CUTS` make the shapes and all four kinds again.
+- **Size:** about 0.75 MB more. **Start:** the same.
+- **Not checked:** a real phone.
+
 ## How to build, test and take pictures
 
 Godot 4.7.2 has to be on the path as `godot`. Without a screen, put `xvfb-run -a` in front and add

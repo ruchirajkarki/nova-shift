@@ -724,7 +724,13 @@ The menu stands in the marble court, and free play in the snow at night. The map
 
 **[Built]**
 
-- **Platforms** are pale cut stone, laid in blocks that can be counted.
+- **Platforms and walls** are cut stone, laid in blocks that can be counted, and each place has its own: cream limestone dressed
+  by a mason in the marble court, grey granite with moss on its edges in the forest, blue-grey sea-worn stone with sand in its
+  joints on the beach, and dark granite with snow along its edges in the ice. The middle of a stone is always clean, so the way
+  reads at a glance, and what a place leaves behind lies in the joints.
+- **The great balls** are dark stone polished by the sea, with one white vein. The vein is a flat sheet through all four
+  dimensions, so in the next layer it lies a little further on, and the slices are seen to be one stone. In a ball that moves the
+  vein glows rose. A slice of it must never look like an eye: eyes belong to the guardians.
 - **Glass** walls let you see what is behind them and still read as solid.
 - **Guardians** are old, heavy things with eyes: bronze pleats, a hedge that looks back, a block with a brow, a tall stone builder.
 - **The way out** is a green crystal that lights the stone round it.
