@@ -21,6 +21,7 @@ Settings="*res://src/settings.gd"
 Ads="*res://src/ads.gd"
 Game="*res://src/game.gd"
 Sound="*res://src/sound.gd"
+Try="*res://src/try.gd"
 
 [ads]
 
