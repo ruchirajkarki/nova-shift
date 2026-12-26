@@ -120,7 +120,7 @@ def ring_floor(name, rows, mat):
 
 
 a, b, c_, d = MOAT
-E = 60.0
+E = 260.0
 inner = mesh("inner", [[-a, 0, -a], [a, 0, -a], [a, 0, a], [-a, 0, a]], [[0, 3, 2, 1]], white.m, False)
 outer = ring_floor("outer", [(d, 0), (E, 0)], white.m)
 curb1 = ring_floor(
