@@ -1,4 +1,4 @@
-# Nova Shift: game design document
+# Flatborn: game design document
 
 A puzzle game for Android about Nova, a small light on a line, who keeps finding one more direction. The same room is real
 in 1D, 2D, 3D and 4D at once. Nova folds down or unfolds up to find the way out.
@@ -26,13 +26,12 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 
 ### For the owner to choose
 
-| #   | The choice                                 | Today                                                                                                                                                                                    | Suggestion                                                                                               |
-| --- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 1   | Does the name stay?                        | Nova Shift, chosen by the owner. Close to it on Steam: NovaShift: Universe, an action game from September 2026, and Nova Drift, a space shooter. itch.io has a VR game called Nova Shift | Look for a new name before a store or an ad account knows this one. Nobody has checked trademarks        |
-| 2   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building                                                                                                     | Listen to the four big bosses first                                                                      |
-| 3   | Can chapters added later be skipped? (7.8) | There are none yet                                                                                                                                                                       | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension            |
-| 4   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                                                                                                                           | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for |
-| 5   | Is there a daily room?                     | Not built                                                                                                                                                                                | Not for the first release                                                                                |
+| #   | The choice                                 | Today                                                                                | Suggestion                                                                                               |
+| --- | ------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 1   | Do the characters' voices fit? (9.4)       | The owner likes the storyteller and the guide. The others were picked while building | Listen to the four big bosses first                                                                      |
+| 2   | Can chapters added later be skipped? (7.8) | There are none yet                                                                   | Yes. Otherwise a new player has to clear more and more rooms before seeing the next dimension            |
+| 3   | How do two players meet in co-op? (7.11)   | Not built. The first plan used Khelghar's rooms and voice chat                       | Decide when co-op begins, since playing over the internet needs a server that somebody runs and pays for |
+| 4   | Is there a daily room?                     | Not built                                                                            | Not for the first release                                                                                |
 
 ### Settled by the build, not by the owner
 
@@ -58,8 +57,9 @@ changed, but the rooms depend on the first six.
 | A browser game on the website Khelghar                     | **[Decided]** An Android app with a repo of its own and no website. A Play Store release comes later |
 | Deep space, dark glass, polished and stylized              | **[Decided]** Five realistic places (section 8)                                                      |
 | Three.js, with Tone.js for music and Howler.js for effects | **[Decided]** All of it in Godot. The sound files are made by our own scripts (9.5)                  |
+| The title Nova Shift                                       | **[Decided]** Flatborn. A game called NovaShift: Universe came out on Steam in September 2026.       |
 | Khelghar's coins                                           | **[Decided]** Coins of the game's own, earned by watching ads (7.7)                                  |
-| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. See choice 4                                                                     |
+| Khelghar's accounts, rooms with friends and voice chat     | Gone with the site. See choice 3                                                                     |
 
 ## What is built
 
@@ -76,8 +76,8 @@ Also in: the guide for new players, the main menu, a pause menu, settings and ho
 hints that light up when you are stuck and play as clips, a spoken story line before every room, the comic scenes, both endings, the
 scrolling map, free play, the music and the sound effects, and a save on the phone.
 
-Not in yet: ten more rooms, two for each place (asked for by the owner on 26 December 2026), coins and ads,
-co-op, bonus rooms in 5D and up, levels put together by a tool, a credits page, a setting for less movement, and a layout for left-handed players.
+Not in yet: coins and ads, co-op, bonus rooms in 5D and up, levels put together by a tool, a credits page, a setting for
+less movement, and a layout for left-handed players.
 
 **[Built]** Numbers the game had to pick:
 
@@ -136,7 +136,9 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 
 ## 1. High concept
 
-**[Decided]** The title is **Nova Shift**: Nova, and what he does. See choice 1.
+**[Decided]** The title is **Flatborn**: born in a small, flat world, and growing out of it. The hero is still
+Nova. The repo's name still says nova-shift. No game with the title Flatborn turned up in a search on 26 December 2026, but
+nobody has checked trademarks.
 
 > One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
@@ -605,7 +607,7 @@ are unlimited.
 **[Proposed]** What growing must not break:
 
 - **Nobody should have to clear hundreds of rooms on a line before seeing 2D.** The chapters from launch are the main
-  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 3).
+  road, and only they are needed for the big boss. Later ones are extra and free to skip (choice 2).
 - **Worlds don't grow evenly.** A line has few ideas in it, so the Line gets few new chapters. Most of the growth goes to
   the Deep and the Open, where powers and dimensions combine.
 - **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
@@ -654,9 +656,6 @@ dimension. You start from a big world map.
 **[Decided]** Free play opens after the last boss, the Builder. By then players have had 4D's gentle lessons, and have fought all
 four bosses before meeting them at rest.
 
-**What the game does differently:** it still opens after the first boss, the Keeper of the Line, until `FREE_AFTER` in
-`rules/src/free.ts` says `builder`. Take this paragraph out in that change.
-
 ### 7.11 Co-op, after launch
 
 **[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
@@ -678,7 +677,7 @@ lies. Neither can finish alone, so the real puzzle is explaining what you see to
 - **Its own rooms.** Co-op gets a small set made for two, and the solver checks that neither player could do it alone.
 - **A bot as partner,** so nobody needs a friend at hand.
 
-Two things to settle when it begins: how the phones find each other (choice 4), and whether a beat passes when both have
+Two things to settle when it begins: how the phones find each other (choice 3), and whether a beat passes when both have
 moved or whenever either does.
 
 ## 8. Art direction
@@ -846,7 +845,7 @@ Voices finish their line while Nova moves.
 - **The guide** is a friend sitting beside you, who explains controls, hints and what went wrong.
 - **The characters** each have a voice that fits what they are: the Keeper very low and certain, the King vain and a little silly,
   the Builder old and gentle, the flat ones prim and quick, Nova small and curious. The owner hasn't said yet whether they fit
-  (choice 2).
+  (choice 1).
 - Every spoken line is on the screen too, and voices can be switched off.
 - A short remark waits for its turn, and is dropped if it comes too late to matter.
 
