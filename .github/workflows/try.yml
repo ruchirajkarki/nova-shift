@@ -116,18 +116,15 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game/build/emulator.apk > /dev/null
           adb shell am force-stop $app; adb logcat -c
-          adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > first.txt 2>&1; sleep 14
-          echo "::notice title=first::$(tr '\r\n' '  ' < first.txt) | $(adb shell dumpsys activity activities | grep -m1 -i ResumedActivity) | $(adb shell dumpsys activity exit-info $app | grep -E "reason=|description=|status=" | head -4 | tr '\r\n' '  ')"
-          echo "::notice title=why::$(adb logcat -d | grep -E " [EFW] " | grep -iE "godot|flatborn|libc|DEBUG|AndroidRuntime|ActivityManager|ActivityTaskManager" | cut -c32-230 | tail -14 | tr '\r\n' '  ')"
-          adb shell dumpsys activity activities | grep -i ResumedActivity | grep -q $app || adb shell am start -W -n $app/com.godot.game.GodotAppLauncher
-          for i in $(seq 1 40); do sleep 3
-            adb logcat -d | grep -q "TRY ended" && break
-            if [ $i -gt 9 ]; then
-              adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n' | grep 'clickable="true"' | sed -E 's/.*text="([^"]*)".*class="([^"]*)".*content-desc="([^"]*)".*bounds="([^"]*)".*/\1|\2|\3|\4/' > seen.txt; cat seen.txt >> all.txt
-              xy=$(grep -iE "close|skip|dismiss|got it" seen.txt | head -1 | grep -oE "[0-9]+,[0-9]+" | tr ',' ' ' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-              [ -n "$xy" ] && adb shell input tap $xy || adb shell input keyevent BACK
-            fi
+          n=0; out=""
+          for i in 1 2 3 4 5 6 7 8; do
+            adb uninstall $app > /dev/null 2>&1; adb install game/build/emulator.apk > /dev/null; adb logcat -c
+            adb shell am start -W -n $app/com.godot.game.GodotAppLauncher > /dev/null; sleep 11
+            up=$(adb shell pidof $app | wc -w); front=$(adb shell dumpsys activity activities | grep -i topResumedActivity | grep -c $app || true)
+            said=$(adb logcat -d | grep -c "TRY ads here: true" || true)
+            why=$(adb shell dumpsys activity exit-info $app | grep -oE "reason=[^)]*\)" | tr '\r\n' '  ' || true)
+            out="$out | $i up $up front $front said $said $why"
+            [ "$up$front$said" = 111 ] && n=$((n+1))
           done
-          adb logcat -d | grep -E "godot *: TRY|NovaAds *:|FATAL EXC" | cut -c32-260 | tail -16 > last.log; echo "::notice title=log::$(tr '\r\n' '  ' < last.log)"
-          echo "::notice title=seen::exit $(adb shell dumpsys activity exit-info $app | grep -E "reason=|description=" | head -4 | tr '\r\n' '  ') $(tr '\n' ' ' < <(sort all.txt | uniq -c) | cut -c1-1500) tap $xy"
-          adb logcat -d | grep "TRY ended"
+          echo "::notice title=fresh::$n of 8 $out"
+          [ $n = 8 ]
