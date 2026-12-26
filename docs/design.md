@@ -29,11 +29,11 @@ so. If it doesn't say so, the game is wrong. The state of the work and how to bu
 Nothing is waiting on 26 December 2026. A new choice goes here. Anything marked [Proposed] still needs the owner's yes before it
 is built.
 
-### Being reworked
+### 4D, reworked
 
-**[Decided]** On 26 December 2026 the owner said that the 4D rooms aren't fun and their shifts aren't understandable. The rooms are
-being reworked, and the new design is still to come. Until then, what this document says about 4D describes them as they
-are now.
+**[Decided]** On 26 December 2026 the owner said that the 4D rooms aren't fun and their shifts aren't understandable. After trying
+seven rooms with all their layers side by side, the owner asked for all of them to be changed that way. This document describes
+them as they are since then (4.1, 5, 6 and 8.5).
 
 ### Settled by the build, not by the owner
 
@@ -242,12 +242,13 @@ him a new form:
 | 1D    | A dot of light                                  | Only his own fire, which blinks                                      |
 | 2D    | A flat shape, as if cut from paper              | The same creature, pressed almost flat and seen from the side        |
 | 3D    | A solid little figure                           | A small ember salamander on two legs, with a crest, gills and a tail |
-| 4D    | A shimmer who seems to be in two places at once | His body, with faint copies in the layers next to it                 |
+| 4D    | A shimmer who seems to be in two places at once | Three of him, one in each layer he fills, all doing the same         |
 
 **[Built]** What makes him one character in four bodies: the fire, the bright eyes and a wisp of light that trails behind him.
 He breathes, looks about, and settles when you stop to think.
 
-"Two places at once" is real. In 4D his body reaches one layer each way along the hidden direction (4.2).
+"Two places at once" is real. In 4D his body reaches one layer each way along the hidden direction (4.2). So there are three of him,
+and they move as one: what stops one of them stops all, and a floor under one of them holds all.
 
 ## 3. Core loop
 
@@ -349,7 +350,7 @@ and the last boss needs all four powers together.
 | 1D    | Forward and back only. Timing puzzles: gates that open and close, blocks that slide              | **Pause:** hold time still for a moment                                                      | Nothing yet |
 | 2D    | Seen from the side, with floors and ceilings                                                     | **Flip:** turn gravity over and walk on the ceiling                                          | Pause       |
 | 3D    | Depth, and a room you can turn                                                                   | **Turn:** rotate the world so that paths which look broken line up, like an optical illusion | Flip        |
-| 4D    | The same room in layers. A slider moves Nova through them. A wall in one may be gone in the next | **Phase:** pass through slices                                                               | Everything  |
+| 4D    | All the layers of a room at once, one row above the other. A wall in one may be gone in the next  | **Phase:** pass through slices                                                               | Everything  |
 
 **Each power bends the newest thing in Nova's world.** On the line all he has is before and after, so he bends time. In the Flat
 he has just met up and down, so he bends gravity. In the Deep it is the view, and in the Open the walls between the layers.
@@ -382,7 +383,7 @@ frozen is the deepest idea here, and the least used.
 | Move                       | Joystick on the left, or tap to move (a setting) | Arrow keys          |
 | Use the power              | One big button on the right                      | Space               |
 | Change dimension           | Swipe up or down                                 | 1, 2, 3, 4          |
-| Move through layers, in 4D | Slider on the right, under the thumb             | Q and E **[Built]** |
+| Move through layers, in 4D | Joystick up and down, slider, or tap a row       | Q and E **[Built]** |
 
 The left thumb is where Nova goes, the right thumb is what he is.
 
@@ -394,7 +395,8 @@ The left thumb is where Nova goes, the right thumb is what he is.
 - **Moves are clean steps,** one cell at a time, and repeat while held. Nova climbs one step by himself. There is no jump to time.
 - **Waiting a beat:** pull the stick down in 1D and 2D, press Wait a beat, tap Nova when tap to move is on, or press the down arrow.
 - **Drag sideways to lean the view** in 3D and 4D.
-- **The slider** shows which layers are open and which ones something dangerous is in.
+- **The slider** on the right shows the same rows as the screen, which three he is in, and which ones something dangerous is in.
+  Where a room is only as deep as he is, up and down on the joystick go from row to row as well.
 - **Upright or sideways:** the game plays both ways. Long rooms are bigger sideways, and the game says so.
 - Undo, restart, hint and menu stay at the top.
 
@@ -418,9 +420,9 @@ The left thumb is where Nova goes, the right thumb is what he is.
   skipped, is never shown twice, and can be played again from How to play.
 - **Every new thing is taught where it first appears,** in the same way: waiting, each dimension, moving through depth and
   layers, and each power. For what only helps in one place, the finger comes when he has stood there a while.
-- **What the game does differently in 4D:** the first room joins the three beats, since the ball there changes only as Nova goes
-  through the layers. Instead of a shadow of the whole object, rings show how big a ball will be one layer over, and the slider
-  shows the room as a stack of layers.
+- **What the game does differently in 4D:** instead of a shadow of the whole object, the whole object is there, a slice in each row.
+  The first room says that there are three of him now, and that one of them being stopped stops all. The second shows that one
+  floor is enough for the three, and the fourth that folding back to 3D leaves only the one in the middle.
 
 **[Proposed]** A teaching room holds a single idea, and the solver shows it can't be solved without that idea.
 
@@ -755,11 +757,12 @@ The menu stands in the marble court, and free play in the snow at night. The map
 | 1D        | One glowing line. Things on it are brighter the closer they are          |
 | 2D        | A side view, like a drawing you can walk in                              |
 | 3D        | A full 3D scene with a camera you can turn                               |
-| 4D        | A 3D slice of the layers. Things grow and shrink as they pass through it |
+| 4D        | The room lies open: every layer is a 3D room of its own, in rows         |
 | 5D and up | The same 3D slice, with faint shadows of what lies outside it            |
 
 **[Built]** The camera is level with the line in 1D, square to the page in 2D, and leans in from above in 3D and 4D. The whole
-room is always in the picture, except in free play.
+room is always in the picture, except in free play. In 4D the layers slide apart like the steps of a stair, and each is drawn as it
+is. Free play is too big for that, so there a strip round Nova opens into five rows, and goes along with him.
 
 What keeps it honest: a ball of radius `R` whose centre is `w` away along the fourth axis shows as a ball of radius
 `sqrt(R² - w²)`, and is gone once `w` is more than `R`. A straight-sided block doesn't change size: it is there, then gone. So

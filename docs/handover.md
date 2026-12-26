@@ -74,17 +74,23 @@ two depths and heights (`two-blades`), a lamp that never looks one way (`lightho
 (`hill`), a block that shoves him through the layers (`pushed`), a bridge for wide feet (`wide-and-thin`) and a tide with floor
 and ceiling in different layers (`seam`). More rooms or places come only after the owner has heard the ideas.
 
-### On trial: 4D in rows (branch `feat/clear-4d`)
+### 4D in rows
 
-The owner found 4D no fun, because the shift can't be followed. Going into 4D changed next to nothing on screen, and the other
-layers were hidden until one tried them. On this branch a room marked `rows` in `rules/src/rooms/open.ts` lies open in 4D: every
-layer is a row, one above the other (`Show.rise`), and he stands in all three layers he fills (`NovaFigure.Other`). The rules are
-the same. What stops one of the three stops all, and a floor under one holds all, as before, but now it can be seen. The first
-seven rooms of the Open are rebuilt for it with five or six layers, so that each has something to plan. `trial.yml` builds an app
-with only these rooms, under its own name and ID, and puts it on the branch `trial-4d`.
+The owner found 4D no fun, because the shift can't be followed: going into 4D changed next to nothing on screen, and the other
+layers were hidden until one tried them. Now a room marked `rows` in `rules/src/rooms/open.ts` lies open in 4D. Every layer is a
+row, one above the other (`Show.rise`), and he stands in all three layers he fills (`NovaFigure.Other`). The rules are the same.
+All 22 rooms with 4D are laid out for it: most are three deep, with five or six layers.
 
-If the owner likes it: bring the other rooms with 4D over, take `trial` out of `game.gd` and `main.gd`, delete `trial.yml`, and
-record the lines that `tests/voices.tscn` names. `tests/film.tscn` takes a strip of pictures of one act.
+- `Slabs` is there once for each layer (`_row`). Anything else that hangs in a layer is moved by `Show.rise(layer)`.
+- A room where he can't go into 4D himself, but things move through the layers (`pushed`), lies open all the time.
+- `part` in a stage crops what is shown to a cutaway (the Builder's last stage). Under a ceiling the rows stand further apart.
+- Free play opens only as a strip round him, five rows of it (`Show._cut_strip`), built the first time it is needed.
+- Lay a room out so that no layer is free from end to end, or he walks it in 3D. `pnpm par <id>` says whether 4D is needed.
+- `tests/film.tscn` takes a strip of pictures of one act.
+
+A picture of rooms in 4D, in milliseconds on a computer without a graphics card, 720 by 1600, against the heaviest room before
+(The Watcher): The Builder's last stage 40 against 37 at low, 85 against 73 at medium and 95 against 83 at high. The Sieve 33, 64
+and 71. Free play in 4D takes 60, 117 and 133, where in 3D it takes 44 at low and 91 at medium.
 
 ### 4. Before a store
 
